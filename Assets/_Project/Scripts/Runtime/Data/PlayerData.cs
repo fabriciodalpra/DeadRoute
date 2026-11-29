@@ -27,6 +27,12 @@ namespace DeadRoute.Data
         [Tooltip("Quedas permitidas antes da proxima ser morte (2 = a 3a queda mata).")]
         [Min(0)] [SerializeField] private int downsBeforeDeath = 2;
 
+        [Header("Armas iniciais (provisorio ate a mesa da safe room)")]
+        [Tooltip("Id da arma secundaria inicial (pistola).")]
+        [SerializeField] private byte startingSecondaryWeaponId = 1;
+        [Tooltip("Id da arma primaria inicial (0 = nenhuma).")]
+        [SerializeField] private byte startingPrimaryWeaponId = 3;
+
         [Header("Movimento")]
         [Min(0)] [SerializeField] private float rollCooldown = 3f;
 
@@ -40,5 +46,7 @@ namespace DeadRoute.Data
         public float ReviveInterruptDamage => reviveInterruptDamage;
         public int DownsBeforeDeath => downsBeforeDeath;
         public float RollCooldown => rollCooldown;
+        public byte StartingSecondaryWeaponId => startingSecondaryWeaponId;
+        public byte StartingPrimaryWeaponId => startingPrimaryWeaponId;
     }
 }

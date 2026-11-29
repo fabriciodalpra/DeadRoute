@@ -33,7 +33,7 @@ namespace DeadRoute.EditorTools
 
         private const string RegistryPath = "Assets/_Project/Data/DataRegistry.asset";
 
-        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard;
+        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy;
 
         [MenuItem("Dead Route/3. Gerar cena de teste (greybox)", priority = 3)]
         internal static void Build()
@@ -56,9 +56,12 @@ namespace DeadRoute.EditorTools
             SetupNetwork(playerPrefab);
             SetupGameRules();
             BuildTestHazard();
+            BuildTrainingDummies();
+            SetupTracers();
             SetupMobileControls();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            RefreshInSceneNetworkObjects(scene);
             AddSceneToBuild(ScenePath);
             Selection.activeObject = spawns;
             Debug.Log("[Dead Route] Cena gerada em " + ScenePath + ". Aperte Play e use 'Host local'.");
@@ -76,15 +79,17 @@ namespace DeadRoute.EditorTools
             _safeEnd = Mat("SafeRoom_End", new Color(0.25f, 0.65f, 0.35f));
             _player = Mat("Player", new Color(0.20f, 0.55f, 0.95f));
             _hazard = Mat("Hazard_Fire", new Color(0.95f, 0.35f, 0.05f));
+            _dummy = Mat("TrainingDummy", new Color(0.75f, 0.20f, 0.20f));
+            _tracer = Mat("Tracer", new Color(1f, 0.85f, 0.35f), "Universal Render Pipeline/Particles/Unlit");
         }
 
-        private static Material Mat(string name, Color color)
+        private static Material Mat(string name, Color color, string shaderName = "Universal Render Pipeline/Lit")
         {
             var path = $"{MaterialFolder}/GB_{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat == null)
             {
-                var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                var shader = Shader.Find(shaderName) ?? Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
                 mat = new Material(shader);
                 AssetDatabase.CreateAsset(mat, path);
             }
@@ -130,6 +135,7 @@ namespace DeadRoute.EditorTools
             root.AddComponent<PlayerInputReader>();
             var controller = root.AddComponent<PlayerController>();
             root.AddComponent<PlayerHealth>();
+            root.AddComponent<PlayerWeapons>();
             var lifeVisual = root.AddComponent<PlayerLifeVisual>();
             var lifeSo = new SerializedObject(lifeVisual);
             lifeSo.FindProperty("visual").objectReferenceValue = visual.transform;
@@ -292,6 +298,53 @@ namespace DeadRoute.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private static void SetupTracers()
+        {
+            var go = new GameObject("Tracers");
+            var pool = go.AddComponent<TracerPool>();
+            var so = new SerializedObject(pool);
+            so.FindProperty("material").objectReferenceValue = _tracer;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Alvos de treino para testar armas antes dos zumbis (M1). Cabeca com WeakPoint.
+        private static void BuildTrainingDummies()
+        {
+            var parent = new GameObject("TrainingDummies").transform;
+            var positions = new[] { new Vector3(-2.5f, 0f, -18f), new Vector3(0f, 0f, -16f), new Vector3(2.5f, 0f, -18f) };
+            for (var i = 0; i < positions.Length; i++)
+            {
+                var go = new GameObject($"Dummy_{i + 1}");
+                go.transform.SetParent(parent, false);
+                go.transform.position = positions[i];
+
+                var body = go.AddComponent<CapsuleCollider>();
+                body.height = 1.5f;
+                body.radius = 0.4f;
+                body.center = new Vector3(0f, 0.75f, 0f);
+
+                var head = new GameObject("Head", typeof(SphereCollider), typeof(WeakPoint));
+                head.transform.SetParent(go.transform, false);
+                head.transform.localPosition = new Vector3(0f, 1.65f, 0f);
+                head.GetComponent<SphereCollider>().radius = 0.25f;
+
+                var visual = new GameObject("Visual");
+                visual.transform.SetParent(go.transform, false);
+                var mesh = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                Object.DestroyImmediate(mesh.GetComponent<Collider>());
+                mesh.transform.SetParent(visual.transform, false);
+                mesh.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+                mesh.transform.localScale = new Vector3(0.8f, 0.9f, 0.8f);
+                mesh.GetComponent<Renderer>().sharedMaterial = _dummy;
+
+                go.AddComponent<NetworkObject>();
+                var dummy = go.AddComponent<TrainingDummy>();
+                var so = new SerializedObject(dummy);
+                so.FindProperty("visual").objectReferenceValue = visual.transform;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
         // Area de fogo na rua para testar dano, queda e sangramento (M1). Sai quando houver zumbis.
         private static void BuildTestHazard()
         {
@@ -329,6 +382,8 @@ namespace DeadRoute.EditorTools
 
             Stick(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
             Stick(canvasGo.transform, "RightStick", new Vector2(1f, 0f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
+            Button(canvasGo.transform, "Reload", new Vector2(1f, 0f), new Vector2(-520f, 140f), "<Gamepad>/buttonWest", "R");
+            Button(canvasGo.transform, "SwitchWeapon", new Vector2(1f, 0f), new Vector2(-470f, 330f), "<Gamepad>/buttonNorth", "Troca");
         }
 
         private static void Stick(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath)
@@ -359,6 +414,67 @@ namespace DeadRoute.EditorTools
             var stick = knob.AddComponent<OnScreenStick>();
             stick.controlPath = controlPath;
             stick.movementRange = 110f;
+        }
+
+        private static void Button(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath, string label)
+        {
+            var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            var go = new GameObject(name + "_Button", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(150f, 150f);
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = new Color(1f, 1f, 1f, 0.35f);
+
+            var text = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            text.transform.SetParent(go.transform, false);
+            var textRect = (RectTransform)text.transform;
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = textRect.offsetMax = Vector2.zero;
+            var t = text.GetComponent<Text>();
+            t.text = label;
+            t.alignment = TextAnchor.MiddleCenter;
+            t.fontSize = 36;
+            t.color = Color.white;
+            t.raycastTarget = false;
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var button = go.AddComponent<OnScreenButton>();
+            button.controlPath = controlPath;
+        }
+
+        /// <summary>
+        /// NetworkObjects criados numa cena ainda sem caminho ficam com GlobalObjectIdHash = 0 e nao spawnam.
+        /// Depois do primeiro save, recalcula (OnValidate do NGO) e salva de novo.
+        /// </summary>
+        private static void RefreshInSceneNetworkObjects(UnityEngine.SceneManagement.Scene scene)
+        {
+            var onValidate = typeof(NetworkObject).GetMethod("OnValidate",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            if (onValidate == null)
+            {
+                Debug.LogWarning("[Dead Route] NetworkObject.OnValidate nao encontrado; confira GlobalObjectIdHash dos objetos de cena.");
+                return;
+            }
+
+            var any = false;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                foreach (var networkObject in root.GetComponentsInChildren<NetworkObject>(true))
+                {
+                    onValidate.Invoke(networkObject, null);
+                    EditorUtility.SetDirty(networkObject);
+                    any = true;
+                }
+            }
+
+            if (!any) return;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
         private static void AddSceneToBuild(string path)

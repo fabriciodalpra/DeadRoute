@@ -33,7 +33,7 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 
 - [x] `Data/`: `WeaponData`, `EnemyData`, `ItemData`, `DifficultyData`, `PlayerData`, `DataRegistry` + menu **Dead Route > 4**
 - [x] Vida do jogador em `NetworkVariable`; dano validado no host (`PlayerHealth`, `HealthModel`, `DamageRules`, 18 testes EditMode)
-- [ ] Armas: hitscan com traçante, recarga, munição, troca de arma; uma de cada categoria em greybox
+- [~] Armas: hitscan com traçante, recarga, munição, troca de arma; uma de cada categoria em greybox (`PlayerWeapons` testado no host com pistola e submetralhadora; falta testar com clientes e as demais armas)
 - [ ] Corpo a corpo com empurrão; arremessáveis (molotov, granada, bomba de barulho)
 - [ ] Zumbi comum (Andarilho, Corredor) com NavMesh, ataque e morte; pool
 - [ ] `ZombieSyncManager`: sincronização compacta de muitos zumbis a 10–15 Hz

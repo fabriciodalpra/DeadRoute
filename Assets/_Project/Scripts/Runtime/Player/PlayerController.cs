@@ -32,11 +32,15 @@ namespace DeadRoute.Player
 
         public static PlayerController Local { get; private set; }
 
+        /// <summary>Direcao de mira no plano (normalizada). Usada pelas armas do dono.</summary>
+        public Vector3 AimDirection => _aimDirection.sqrMagnitude > 0.0001f ? _aimDirection : transform.forward;
+
         private CharacterController _cc;
         private PlayerInputReader _input;
         private PlayerHealth _health;
         private float _verticalVelocity;
         private Plane _groundPlane;
+        private Vector3 _aimDirection;
 
         private void Awake()
         {
@@ -125,6 +129,8 @@ namespace DeadRoute.Player
 
             if (look.sqrMagnitude < 0.0001f) return;
 
+            look.y = 0f;
+            _aimDirection = look.normalized;
             var target = Quaternion.LookRotation(look, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
         }

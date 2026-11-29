@@ -12,10 +12,19 @@ namespace DeadRoute.Player
         private InputAction _move;
         private InputAction _aim;
         private InputAction _sprint;
+        private InputAction _fire;
+        private InputAction _reload;
+        private InputAction _switchWeapon;
+
+        [Tooltip("No toque/gamepad, inclinar o joystick direito alem deste valor ja atira (GDD: mira e atira enquanto arrasta).")]
+        [Range(0.2f, 1f)] [SerializeField] private float aimFireThreshold = 0.6f;
 
         public Vector2 Move { get; private set; }
         public Vector2 AimStick { get; private set; }
         public bool Sprint { get; private set; }
+        public bool FireHeld { get; private set; }
+        public bool ReloadPressed { get; private set; }
+        public bool SwitchWeaponPressed { get; private set; }
 
         /// <summary>True quando o mouse se moveu por ultimo (teste no editor).</summary>
         public bool UsingMouse { get; private set; }
@@ -38,6 +47,19 @@ namespace DeadRoute.Player
             _sprint = new InputAction("Sprint", InputActionType.Button);
             _sprint.AddBinding("<Keyboard>/leftShift");
             _sprint.AddBinding("<Gamepad>/leftStickPress");
+
+            _fire = new InputAction("Fire", InputActionType.Button);
+            _fire.AddBinding("<Mouse>/leftButton");
+            _fire.AddBinding("<Gamepad>/rightTrigger");
+
+            // Botoes de toque (OnScreenButton) usam os mesmos caminhos do gamepad.
+            _reload = new InputAction("Reload", InputActionType.Button);
+            _reload.AddBinding("<Keyboard>/r");
+            _reload.AddBinding("<Gamepad>/buttonWest");
+
+            _switchWeapon = new InputAction("SwitchWeapon", InputActionType.Button);
+            _switchWeapon.AddBinding("<Keyboard>/q");
+            _switchWeapon.AddBinding("<Gamepad>/buttonNorth");
         }
 
         private void OnEnable()
@@ -45,6 +67,9 @@ namespace DeadRoute.Player
             _move?.Enable();
             _aim?.Enable();
             _sprint?.Enable();
+            _fire?.Enable();
+            _reload?.Enable();
+            _switchWeapon?.Enable();
         }
 
         private void OnDisable()
@@ -52,9 +77,15 @@ namespace DeadRoute.Player
             _move?.Disable();
             _aim?.Disable();
             _sprint?.Disable();
+            _fire?.Disable();
+            _reload?.Disable();
+            _switchWeapon?.Disable();
             Move = Vector2.zero;
             AimStick = Vector2.zero;
             Sprint = false;
+            FireHeld = false;
+            ReloadPressed = false;
+            SwitchWeaponPressed = false;
         }
 
         private void OnDestroy()
@@ -62,6 +93,9 @@ namespace DeadRoute.Player
             _move?.Dispose();
             _aim?.Dispose();
             _sprint?.Dispose();
+            _fire?.Dispose();
+            _reload?.Dispose();
+            _switchWeapon?.Dispose();
         }
 
         private void Update()
@@ -69,6 +103,10 @@ namespace DeadRoute.Player
             Move = Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
             AimStick = Vector2.ClampMagnitude(_aim.ReadValue<Vector2>(), 1f);
             Sprint = _sprint.IsPressed();
+            // ReadValue (e nao IsPressed): no editor, perder o foco no meio do clique deixa a acao "presa" em pressionada.
+            FireHeld = _fire.ReadValue<float>() > 0.5f || AimStick.sqrMagnitude >= aimFireThreshold * aimFireThreshold;
+            ReloadPressed = _reload.WasPressedThisFrame();
+            SwitchWeaponPressed = _switchWeapon.WasPressedThisFrame();
 
             if (AimStick.sqrMagnitude > 0.04f)
             {

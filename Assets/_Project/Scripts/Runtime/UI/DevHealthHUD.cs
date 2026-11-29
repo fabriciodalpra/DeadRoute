@@ -12,6 +12,7 @@ namespace DeadRoute.UI
         private const float ReferenceHeight = 720f;
 
         private PlayerHealth _health;
+        private PlayerWeapons _weapons;
         private PlayerController _cachedFor;
         private GUIStyle _label;
 
@@ -23,6 +24,7 @@ namespace DeadRoute.UI
             {
                 _cachedFor = local;
                 _health = local.GetComponent<PlayerHealth>();
+                _weapons = local.GetComponent<PlayerWeapons>();
             }
             if (_health == null || !_health.IsSpawned) return;
 
@@ -32,8 +34,9 @@ namespace DeadRoute.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             var height = Screen.height / scale;
 
-            GUILayout.BeginArea(new Rect(12, height - 150, 300, 140), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(12, height - 180, 320, 170), GUI.skin.box);
             GUILayout.Label(StatusText(), _label);
+            GUILayout.Label(WeaponText(), _label);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             GUILayout.BeginHorizontal();
@@ -42,6 +45,16 @@ namespace DeadRoute.UI
             GUILayout.EndHorizontal();
 #endif
             GUILayout.EndArea();
+        }
+
+        private string WeaponText()
+        {
+            if (_weapons == null) return "";
+            var weapon = _weapons.Equipped;
+            if (weapon == null) return "Sem arma";
+            var reserve = weapon.InfiniteAmmo ? "inf" : _weapons.Reserve.ToString();
+            var reload = _weapons.Reloading ? " <color=#ffd060>recarregando</color>" : "";
+            return $"{weapon.DisplayName}  {_weapons.Magazine}/{reserve}{reload}";
         }
 
         private string StatusText()

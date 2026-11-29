@@ -28,6 +28,12 @@
   (registro + dificuldade), `Presentation/PlayerLifeVisual` (caído deitado, morto some), `UI/DevHealthHUD`
   (vida + botões de teste no editor/dev build).
 - Testes: `Assets/_Project/Tests/EditMode` (Window > General > Test Runner, ou `run_tests` pelo MCP). 18 passando.
+- Armas: `Player/PlayerWeapons` (primária + secundária; dono desenha o traçante e pede o tiro, host valida cadência
+  com orçamento de 2 tiros, munição e posição, e faz o raycast), `Combat/HitscanResolver` (penetração, ponto fraco),
+  `Combat/SpreadPattern` (dispersão determinística por semente), `Presentation/TracerPool`, `Combat/TrainingDummy`
+  (3 alvos vermelhos na rua). Controles: mouse/gatilho ou joystick direito > 60% atira; R/Oeste recarrega; Q/Norte troca.
+  Arma inicial vem do `PlayerData` (pistola + submetralhadora, provisório até a mesa da safe room).
+- Testado em Play (host local): cadência limitada, recarga automática e manual, troca de arma, dano nos alvos.
 - Testado em Play (host local): fogo derruba, dano em caído mata, reviver volta com 1 + 29 temporária.
 
 ## O que existe
@@ -57,6 +63,13 @@
 5. Build Android em 2 celulares — **adiado pelo Fabricio para depois**; APK atual é anterior ao vínculo com o Unity Cloud, gerar de novo.
 6. ~~Git LFS~~ ativo (`git lfs install --local`).
 7. Começar M1 (ver `docs/ROADMAP.md`).
+
+## Pontos em aberto do M1
+
+- **Ponto fraco em top-down:** o tiro sai na horizontal a 1,2 m, então uma cabeça a 1,65 m nunca é atingida.
+  Precisa decidir como funciona o ponto fraco (colisor na altura do tiro, costas do inimigo, chance de crítico).
+- Tiros "semi-automáticos" disparam segurando, limitados pela cadência (melhor para toque); rever no playtest.
+- Gerador de cena recalcula `GlobalObjectIdHash` dos NetworkObjects de cena (senão ficam 0 e não spawnam).
 
 ## Riscos e pontos a verificar na primeira compilação
 
