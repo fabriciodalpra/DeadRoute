@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20cd45faaf1ba4fceabf262c92132827, type: 3}
+  m_Name: Weapon_Shotgun
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Data.WeaponData
+  id: 4
+  displayName: Espingarda
+  category: 3
+  slot: 0
+  damage: 15
+  pellets: 8
+  penetration: 1
+  weakPointMultiplier: 1.25
+  knockback: 2
+  fireRate: 1.2
+  range: 10
+  spreadDegrees: 14
+  automatic: 0
+  infiniteAmmo: 0
+  magazineSize: 8
+  maxReserveAmmo: 40
+  reloadTime: 3
+  comboHits: 1
+  durability: 0

@@ -8,7 +8,7 @@ Legenda: `[x]` feito · `[~]` código escrito, falta testar no Unity · `[ ]` a 
 
 ---
 
-## M0 — Fundação (2 semanas) ← ATUAL
+## M0 — Fundação (2 semanas) — falta só o teste em celulares
 
 Portão: **4 celulares na mesma sala online, andando sem lag perceptível.**
 
@@ -27,11 +27,11 @@ Portão: **4 celulares na mesma sala online, andando sem lag perceptível.**
 - [ ] Build Android e teste em 2+ celulares na mesma sala por 4G/Wi-Fi
 - [x] `git init` + primeiro commit; remoto `github.com/fabriciodalpra/DeadRoute` e Git LFS ativo
 
-## M1 — Combate (4 semanas)
+## M1 — Combate (4 semanas) ← ATUAL
 
 Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 
-- [ ] `Data/`: `WeaponData`, `EnemyData`, `ItemData`, `DifficultyData` (ScriptableObjects)
+- [x] `Data/`: `WeaponData`, `EnemyData`, `ItemData`, `DifficultyData`, `PlayerData`, `DataRegistry` + menu **Dead Route > 4**
 - [ ] Vida do jogador em `NetworkVariable`; dano validado no host
 - [ ] Armas: hitscan com traçante, recarga, munição, troca de arma; uma de cada categoria em greybox
 - [ ] Corpo a corpo com empurrão; arremessáveis (molotov, granada, bomba de barulho)

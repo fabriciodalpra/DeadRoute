@@ -12,6 +12,8 @@
 | D6 | 2026-11-29 | Pacotes instalados por script (`PackageInstaller`) na versão mais recente compatível; código do jogo condicionado por `versionDefines` | O projeto foi criado fora do editor; evita versões fixas erradas no `manifest.json` |
 | D7 | 2026-11-29 | Lobby de teste em IMGUI no M0; UI final em UI Toolkit no M3 | Rapidez agora, qualidade depois |
 | D9 | 2026-11-29 | Unity 6000.3.11f1 (Unity 6.3 LTS) | Versão instalada no Mac; resolve Q3 |
+| D10 | 2026-11-29 | Números que o GDD não define (velocidades, dano de zumbi, cadência, pentes, fogo amigo por dificuldade, escala por jogadores) foram chutados para playtest no `DataAssetsBuilder` | Precisa de valores para testar; ajustar nos assets de `Data/`, o gerador não sobrescreve |
+| D11 | 2026-11-29 | Rede manda ids `byte` de arma/inimigo/item; `DataRegistry` traduz id → asset | Pacotes pequenos (CONVENTIONS) |
 | D8 | 2026-11-29 | Câmera própria (`TopDownCamera`) em vez de Cinemachine no M0 | Menos dependências; Cinemachine pode entrar depois se precisar de shake/zoom avançado |
 
 ## Perguntas em aberto

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76e6611cb32be465289865c3bd552b34, type: 3}
+  m_Name: Item_Bandage
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Data.ItemData
+  id: 2
+  displayName: Atadura
+  kind: 1
+  slot: 5
+  useTime: 4
+  canMoveWhileUsing: 0
+  canUseOnAlly: 1
+  canGiveToAlly: 0
+  healAmount: 60
+  temporaryHealth: 0
+  temporaryDecayPerSecond: 0
+  healOverSeconds: 8
+  throwRange: 12
+  effectRadius: 4
+  effectDamage: 0
+  effectDuration: 0
+  luresZombies: 0
+  ammoRefillFraction: 1

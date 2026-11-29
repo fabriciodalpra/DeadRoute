@@ -26,6 +26,12 @@ namespace DeadRoute.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>Cria os ScriptableObjects iniciais (GDD) que ainda nao existem e refaz o DataRegistry.</summary>
+        public static void BuildData()
+        {
+            DataAssetsBuilder.Build();
+        }
+
         /// <summary>Gera um APK de desenvolvimento em Builds/Android/DeadRoute-dev.apk.</summary>
         public static void BuildAndroidDev()
         {

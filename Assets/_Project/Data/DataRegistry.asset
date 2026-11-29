@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c38377c8aae764aa5a01330cfb772179, type: 3}
+  m_Name: DataRegistry
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Data.DataRegistry
+  playerRules: {fileID: 11400000, guid: 247ff213201d34166bb2828f5b53716b, type: 2}
+  defaultDifficulty: {fileID: 11400000, guid: 33253edd32a454adc8a9e7bda8ff9ee1, type: 2}
+  difficulties:
+  - {fileID: 11400000, guid: 95a116178b91c4015a9cbdc435dd51e6, type: 2}
+  - {fileID: 11400000, guid: 33253edd32a454adc8a9e7bda8ff9ee1, type: 2}
+  - {fileID: 11400000, guid: 1ebad4ae1994c4a73b082afe86948015, type: 2}
+  - {fileID: 11400000, guid: 8e2b53e617c6448fbbe62758393d743e, type: 2}
+  weapons:
+  - {fileID: 11400000, guid: 170102c5432ca45afabf1e4b9fc4c23d, type: 2}
+  - {fileID: 11400000, guid: fffe83e8df23745bba98e9d02b6f2b24, type: 2}
+  - {fileID: 11400000, guid: b53c191083dad4b31b58fdc6cdc18def, type: 2}
+  - {fileID: 11400000, guid: c443308128ddd4ef491422804a1183d2, type: 2}
+  - {fileID: 11400000, guid: b84c33317de884914ace8758aff74de3, type: 2}
+  - {fileID: 11400000, guid: 33d540ae3db5d44be947345a21c07487, type: 2}
+  - {fileID: 11400000, guid: 0ee41b4d1f975497e918d86ff637205b, type: 2}
+  enemies:
+  - {fileID: 11400000, guid: 792cb8dcacb664eca978c618370f582d, type: 2}
+  - {fileID: 11400000, guid: ffa3d68e45ceb458193a2c8575d65014, type: 2}
+  - {fileID: 11400000, guid: 7b871d245765c46fc87237ff4f0683de, type: 2}
+  - {fileID: 11400000, guid: f8f1928efeafa43ee8e8bf5b5011b01d, type: 2}
+  - {fileID: 11400000, guid: 055b83aa353e6429fb7887081f94089a, type: 2}
+  - {fileID: 11400000, guid: 406a3cb78fb7541deac3d3ea74ba2393, type: 2}
+  - {fileID: 11400000, guid: 6a6bb2a3dd49d4b398e13f370f1dc140, type: 2}
+  items:
+  - {fileID: 11400000, guid: 59e437f1ef900493188a83092e6985b0, type: 2}
+  - {fileID: 11400000, guid: ec0dbcfbfebee480faf7bd0a7cb43789, type: 2}
+  - {fileID: 11400000, guid: 4bc1e4833ddc2481393cfea9f2a03710, type: 2}
+  - {fileID: 11400000, guid: 58c465549a4b0458e8f9a14d1ca0e8fa, type: 2}
+  - {fileID: 11400000, guid: fc3e7837bbb9f4ca5b446a23a5ff36d3, type: 2}
+  - {fileID: 11400000, guid: ed1a394aa24244b83953b5bb48c2d7c9, type: 2}

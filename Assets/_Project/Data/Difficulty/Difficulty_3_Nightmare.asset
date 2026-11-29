@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d291724ff7f445cbb4d7aa22192f662, type: 3}
+  m_Name: Difficulty_3_Nightmare
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Data.DifficultyData
+  displayName: Pesadelo
+  level: 3
+  damageTakenMultiplier: 2.5
+  hordeSizeMultiplier: 1.5
+  specialFrequencyMultiplier: 1.5
+  friendlyFire: 1
+  friendlyFireMultiplier: 0.5
+  enemyHealthByPlayers:
+  - 1
+  - 1
+  - 1.2
+  - 1.4
+  bossHealthByPlayers:
+  - 1
+  - 1
+  - 1.5
+  - 2

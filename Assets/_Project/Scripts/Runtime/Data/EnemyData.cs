@@ -1,0 +1,57 @@
+using UnityEngine;
+
+namespace DeadRoute.Data
+{
+    /// <summary>Inimigo comum ou especial (GDD seção 8). HP base para 2 jogadores; escala em <see cref="DifficultyData"/>.</summary>
+    [CreateAssetMenu(menuName = "Dead Route/Inimigo", fileName = "Enemy_")]
+    public class EnemyData : ScriptableObject
+    {
+        [Tooltip("Id curto enviado pela rede. Unico entre os inimigos do DataRegistry.")]
+        [SerializeField] private byte id;
+        [SerializeField] private string displayName = "Inimigo";
+        [SerializeField] private EnemyKind kind;
+        [Tooltip("Especiais tem silhueta, cor e som de aviso proprios e sempre dropam algo.")]
+        [SerializeField] private bool isSpecial;
+
+        [Header("Vida e movimento")]
+        [Min(1)] [SerializeField] private float maxHealth = 50f;
+        [Min(0)] [SerializeField] private float moveSpeed = 1.6f;
+        [Tooltip("Velocidade ao perseguir um jogador.")]
+        [Min(0)] [SerializeField] private float chaseSpeed = 3f;
+        [Tooltip("Distancia em que percebe um jogador sem barulho.")]
+        [Min(0)] [SerializeField] private float detectionRange = 12f;
+
+        [Header("Ataque")]
+        [Min(0)] [SerializeField] private float attackDamage = 8f;
+        [Min(0.1f)] [SerializeField] private float attackRange = 1.4f;
+        [Tooltip("Segundos entre ataques.")]
+        [Min(0.1f)] [SerializeField] private float attackInterval = 1.2f;
+
+        [Header("Drop")]
+        [Range(0, 1)] [SerializeField] private float dropChance = 0.03f;
+
+        public byte Id => id;
+        public string DisplayName => displayName;
+        public EnemyKind Kind => kind;
+        public bool IsSpecial => isSpecial;
+        public float MaxHealth => maxHealth;
+        public float MoveSpeed => moveSpeed;
+        public float ChaseSpeed => chaseSpeed;
+        public float DetectionRange => detectionRange;
+        public float AttackDamage => attackDamage;
+        public float AttackRange => attackRange;
+        public float AttackInterval => attackInterval;
+        public float DropChance => dropChance;
+
+#if UNITY_EDITOR
+        public void EditorSetup(byte newId, string name, EnemyKind newKind, bool special,
+            float hp, float speed, float chase, float detect,
+            float dmg, float atkRange, float atkInterval, float drop)
+        {
+            id = newId; displayName = name; kind = newKind; isSpecial = special;
+            maxHealth = hp; moveSpeed = speed; chaseSpeed = chase; detectionRange = detect;
+            attackDamage = dmg; attackRange = atkRange; attackInterval = atkInterval; dropChance = drop;
+        }
+#endif
+    }
+}
