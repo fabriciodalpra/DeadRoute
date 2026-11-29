@@ -33,6 +33,14 @@
   `Combat/SpreadPattern` (dispersão determinística por semente), `Presentation/TracerPool`, `Combat/TrainingDummy`
   (3 alvos vermelhos na rua). Controles: mouse/gatilho ou joystick direito > 60% atira; R/Oeste recarrega; Q/Norte troca.
   Arma inicial vem do `PlayerData` (pistola + submetralhadora, provisório até a mesa da safe room).
+- Zumbis: `AI/ZombieAgent` (IA no host: alvo mais perto entre vivos e caídos, persegue pelo NavMesh, ataca por
+  intervalo, morre, volta ao pool após 2,5 s; vida escala por dificuldade e nº de jogadores), `AI/ZombieSpawner`
+  (teste: mantém 12 vivos, nasce longe dos jogadores), `Net/NetworkObjectPool` (handler de prefab do NGO em todos
+  os aparelhos, 20 pré-criados), `Presentation/ZombieVisual`. Prefab `Prefabs/Zombie_Walker.prefab` com NetworkTransform
+  do host (só posição + giro Y). NavMesh assado pelo menu 3 (`Scenes/Greybox_Test_NavMesh.asset`); prefabs de rede em
+  `Settings/DR_NetworkPrefabs.asset`.
+- Testado em Play (host local): zumbis perseguem e atacam, tiro mata, pool reaproveita sem avisos.
+- Tiro sai do centro do corpo (traçante sai da arma): zumbi colado no jogador também é atingido.
 - Testado em Play (host local): cadência limitada, recarga automática e manual, troca de arma, dano nos alvos.
 - Testado em Play (host local): fogo derruba, dano em caído mata, reviver volta com 1 + 29 temporária.
 
@@ -68,6 +76,7 @@
 
 - **Ponto fraco em top-down:** o tiro sai na horizontal a 1,2 m, então uma cabeça a 1,65 m nunca é atingida.
   Precisa decidir como funciona o ponto fraco (colisor na altura do tiro, costas do inimigo, chance de crítico).
+- Balanceamento: 4 Andarilhos derrubam e matam um jogador parado em ~10 s no Normal; revisar no playtest.
 - Tiros "semi-automáticos" disparam segurando, limitados pela cadência (melhor para toque); rever no playtest.
 - Gerador de cena recalcula `GlobalObjectIdHash` dos NetworkObjects de cena (senão ficam 0 e não spawnam).
 

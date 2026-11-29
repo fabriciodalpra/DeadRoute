@@ -14,6 +14,7 @@
 | D9 | 2026-11-29 | Unity 6000.3.11f1 (Unity 6.3 LTS) | Versão instalada no Mac; resolve Q3 |
 | D10 | 2026-11-29 | Números que o GDD não define (velocidades, dano de zumbi, cadência, pentes, fogo amigo por dificuldade, escala por jogadores) foram chutados para playtest no `DataAssetsBuilder` | Precisa de valores para testar; ajustar nos assets de `Data/`, o gerador não sobrescreve |
 | D11 | 2026-11-29 | Rede manda ids `byte` de arma/inimigo/item; `DataRegistry` traduz id → asset | Pacotes pequenos (CONVENTIONS) |
+| D12 | 2026-11-29 | No M1 cada zumbi é um NetworkObject com NetworkTransform do host (posição + giro Y) vindo de pool; `ZombieSyncManager` só se o custo de rede pesar no teste com 50+ | Mais simples para começar; medir antes de otimizar |
 | D8 | 2026-11-29 | Câmera própria (`TopDownCamera`) em vez de Cinemachine no M0 | Menos dependências; Cinemachine pode entrar depois se precisar de shake/zoom avançado |
 
 ## Perguntas em aberto

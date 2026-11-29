@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DeadRoute.Combat;
 using DeadRoute.Core;
 using Unity.Netcode;
@@ -21,7 +22,12 @@ namespace DeadRoute.Player
         private readonly NetworkVariable<byte> _downs = new();
         private readonly NetworkVariable<float> _bleedOut = new();
 
+        private static readonly List<PlayerHealth> AllPlayers = new();
+
         private HealthModel _model;
+
+        /// <summary>Jogadores spawnados neste aparelho (a IA no host itera esta lista, sem Find).</summary>
+        public static IReadOnlyList<PlayerHealth> All => AllPlayers;
 
         public float Health => _health.Value;
         public float TemporaryHealth => _temporary.Value;
@@ -46,6 +52,7 @@ namespace DeadRoute.Player
         public override void OnNetworkSpawn()
         {
             _state.OnValueChanged += OnStateChanged;
+            if (!AllPlayers.Contains(this)) AllPlayers.Add(this);
 
             if (!IsServer) return;
 
@@ -63,6 +70,7 @@ namespace DeadRoute.Player
         public override void OnNetworkDespawn()
         {
             _state.OnValueChanged -= OnStateChanged;
+            AllPlayers.Remove(this);
         }
 
         private void OnStateChanged(LifeState previous, LifeState current)

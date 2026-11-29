@@ -6,7 +6,8 @@
         "Unity.Netcode.Runtime",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.AI.Navigation"
     ],
     "includePlatforms": [
         "Editor"
@@ -20,7 +21,8 @@
         "DR_NGO",
         "DR_INPUT",
         "DR_MPS",
-        "DR_URP"
+        "DR_URP",
+        "DR_NAV"
     ],
     "versionDefines": [
         {
@@ -42,6 +44,11 @@
             "name": "com.unity.render-pipelines.universal",
             "expression": "17.0.0",
             "define": "DR_URP"
+        },
+        {
+            "name": "com.unity.ai.navigation",
+            "expression": "2.0.0",
+            "define": "DR_NAV"
         }
     ],
     "noEngineReferences": false

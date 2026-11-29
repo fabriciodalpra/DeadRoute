@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using DeadRoute.Combat;
+using DeadRoute.Core;
+using DeadRoute.Data;
+using DeadRoute.Player;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace DeadRoute.AI
+{
+    /// <summary>
+    /// Zumbi comum (Andarilho, Corredor). IA, vida e ataque rodam só no host; clientes veem pela NetworkTransform.
+    /// Vem de um pool (<see cref="Net.NetworkObjectPool"/>): todo estado é reiniciado em OnNetworkSpawn.
+    /// No M1 cada zumbi é um NetworkObject; o ZombieSyncManager compacto entra se o custo de rede pesar.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent))]
+    public class ZombieAgent : NetworkBehaviour, IDamageable
+    {
+        private const float ThinkInterval = 0.25f;
+        // Ja perseguindo, so desiste alem desta distancia x alcance de deteccao.
+        private const float LoseInterestFactor = 2f;
+        private const float DespawnDelay = 2.5f;
+
+        private static readonly List<ZombieAgent> ActiveZombies = new();
+
+        [SerializeField] private EnemyData data;
+        [SerializeField] private Collider bodyCollider;
+
+        private readonly NetworkVariable<bool> _dead = new();
+
+        private NavMeshAgent _agent;
+        private float _health;
+        private PlayerHealth _target;
+        private float _nextThink;
+        private float _nextAttack;
+        private float _despawnAt;
+
+        public static IReadOnlyList<ZombieAgent> Active => ActiveZombies;
+        public EnemyData Data => data;
+        public bool IsDead => _dead.Value;
+        public bool CanReceiveDamage => IsSpawned && !_dead.Value;
+
+        /// <summary>Disparado em todos os aparelhos quando morre ou volta do pool (true = morto).</summary>
+        public event Action<bool> DeadChanged;
+
+        private void Awake()
+        {
+            _agent = GetComponent<NavMeshAgent>();
+            _agent.enabled = false;
+            if (bodyCollider == null) TryGetComponent(out bodyCollider);
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            _dead.OnValueChanged += OnDeadChanged;
+            ActiveZombies.Add(this);
+
+            if (IsServer) _dead.Value = false;
+
+            // Instancia reaproveitada do pool: garante colisor e visual de vivo.
+            ApplyDeadVisuals(_dead.Value);
+            DeadChanged?.Invoke(_dead.Value);
+
+            if (!IsServer) return;
+
+            _health = ScaledMaxHealth();
+            _target = null;
+            _nextThink = Time.time + UnityEngine.Random.value * ThinkInterval; // espalha o custo entre frames
+            _nextAttack = 0f;
+
+            _agent.enabled = true;
+            _agent.Warp(transform.position);
+            _agent.speed = data.MoveSpeed;
+            _agent.stoppingDistance = data.AttackRange * 0.8f;
+            _agent.isStopped = false;
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            _dead.OnValueChanged -= OnDeadChanged;
+            ActiveZombies.Remove(this);
+            if (_agent.enabled) _agent.enabled = false;
+        }
+
+        private void OnDeadChanged(bool previous, bool current)
+        {
+            ApplyDeadVisuals(current);
+            DeadChanged?.Invoke(current);
+        }
+
+        private void ApplyDeadVisuals(bool dead)
+        {
+            // Morto nao bloqueia balas nem jogadores, em todos os aparelhos.
+            if (bodyCollider != null) bodyCollider.enabled = !dead;
+        }
+
+        private float ScaledMaxHealth()
+        {
+            var rules = GameRules.Instance;
+            var multiplier = rules != null && rules.Difficulty != null
+                ? rules.Difficulty.EnemyHealthMultiplier(rules.PlayerCount)
+                : 1f;
+            return data.MaxHealth * multiplier;
+        }
+
+        // ---------- Host ----------
+
+        private void Update()
+        {
+            if (!IsServer || !IsSpawned) return;
+
+            if (_dead.Value)
+            {
+                if (Time.time >= _despawnAt) NetworkObject.Despawn();
+                return;
+            }
+
+            if (Time.time >= _nextThink)
+            {
+                _nextThink = Time.time + ThinkInterval;
+                Think();
+            }
+
+            if (_target != null) TryAttack();
+        }
+
+        private void Think()
+        {
+            if (_target != null && !IsValidTarget(_target, data.DetectionRange * LoseInterestFactor)) _target = null;
+            if (_target == null) _target = FindNearestTarget(data.DetectionRange);
+
+            if (_target == null)
+            {
+                if (_agent.hasPath) _agent.ResetPath();
+                _agent.speed = data.MoveSpeed;
+                return;
+            }
+
+            _agent.speed = data.ChaseSpeed;
+            _agent.SetDestination(_target.transform.position);
+        }
+
+        private void TryAttack()
+        {
+            var toTarget = _target.transform.position - transform.position;
+            toTarget.y = 0f;
+            if (toTarget.sqrMagnitude > data.AttackRange * data.AttackRange) return;
+
+            if (toTarget.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                    Quaternion.LookRotation(toTarget), 720f * Time.deltaTime);
+            }
+
+            if (Time.time < _nextAttack) return;
+            _nextAttack = Time.time + data.AttackInterval;
+            _target.ApplyDamage(new DamageInfo(data.AttackDamage, DamageSource.Enemy, point: transform.position,
+                direction: toTarget.normalized));
+        }
+
+        private PlayerHealth FindNearestTarget(float range)
+        {
+            PlayerHealth best = null;
+            var bestSqr = range * range;
+            var players = PlayerHealth.All;
+            for (var i = 0; i < players.Count; i++)
+            {
+                var player = players[i];
+                if (player == null || player.State == LifeState.Dead) continue;
+                var sqr = (player.transform.position - transform.position).sqrMagnitude;
+                if (sqr < bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = player;
+                }
+            }
+            return best;
+        }
+
+        private bool IsValidTarget(PlayerHealth player, float range)
+        {
+            if (player == null || !player.IsSpawned || player.State == LifeState.Dead) return false;
+            return (player.transform.position - transform.position).sqrMagnitude <= range * range;
+        }
+
+        public void ApplyDamage(in DamageInfo damage)
+        {
+            if (!IsServer || !CanReceiveDamage) return;
+
+            _health -= damage.Amount;
+
+            // Levou tiro: vai atras de quem atirou, mesmo fora do alcance de deteccao.
+            if (_target == null && damage.FromPlayer) _target = FindPlayer(damage.AttackerClientId);
+
+            if (_health > 0f) return;
+            Die();
+        }
+
+        /// <summary>Host: manda o zumbi atras de um jogador (horda chamada, barulho).</summary>
+        public void Alert(PlayerHealth target)
+        {
+            if (IsServer && !_dead.Value && target != null) _target = target;
+        }
+
+        private void Die()
+        {
+            _dead.Value = true;
+            _target = null;
+            _despawnAt = Time.time + DespawnDelay;
+            if (_agent.enabled)
+            {
+                _agent.isStopped = true;
+                _agent.ResetPath();
+            }
+        }
+
+        private static PlayerHealth FindPlayer(ulong clientId)
+        {
+            var players = PlayerHealth.All;
+            for (var i = 0; i < players.Count; i++)
+            {
+                if (players[i] != null && players[i].OwnerClientId == clientId) return players[i];
+            }
+            return null;
+        }
+    }
+}

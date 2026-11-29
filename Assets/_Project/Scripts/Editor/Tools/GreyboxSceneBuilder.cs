@@ -1,3 +1,4 @@
+using DeadRoute.AI;
 using DeadRoute.CameraRig;
 using DeadRoute.Combat;
 using DeadRoute.Core;
@@ -7,11 +8,14 @@ using DeadRoute.Net;
 using DeadRoute.Player;
 using DeadRoute.Presentation;
 using DeadRoute.UI;
+using Unity.AI.Navigation;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.InputSystem.UI;
@@ -29,11 +33,15 @@ namespace DeadRoute.EditorTools
         private const string Root = "Assets/_Project";
         private const string ScenePath = Root + "/Scenes/Greybox_Test.unity";
         private const string PlayerPrefabPath = Root + "/Prefabs/Player.prefab";
+        private const string ZombiePrefabPath = Root + "/Prefabs/Zombie_Walker.prefab";
+        private const string NetworkPrefabsPath = Root + "/Settings/DR_NetworkPrefabs.asset";
+        private const string NavMeshPath = Root + "/Scenes/Greybox_Test_NavMesh.asset";
+        private const string WalkerDataPath = "Assets/_Project/Data/Enemies/Enemy_Walker.asset";
         private const string MaterialFolder = Root + "/Greybox/Materials";
 
         private const string RegistryPath = "Assets/_Project/Data/DataRegistry.asset";
 
-        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy;
+        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy, _zombie;
 
         [MenuItem("Dead Route/3. Gerar cena de teste (greybox)", priority = 3)]
         internal static void Build()
@@ -48,12 +56,16 @@ namespace DeadRoute.EditorTools
             if (AssetDatabase.LoadAssetAtPath<DataRegistry>(RegistryPath) == null) DataAssetsBuilder.Build();
 
             var playerPrefab = BuildPlayerPrefab();
+            var zombiePrefab = BuildZombiePrefab();
+            BuildNetworkPrefabsList(zombiePrefab);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-            BuildLevel();
+            var level = BuildLevel();
             var spawns = BuildSafeRoomSpawns();
             SetupCamera();
             SetupNetwork(playerPrefab);
+            BakeNavMesh(level);
+            SetupZombies();
             SetupGameRules();
             BuildTestHazard();
             BuildTrainingDummies();
@@ -80,6 +92,7 @@ namespace DeadRoute.EditorTools
             _player = Mat("Player", new Color(0.20f, 0.55f, 0.95f));
             _hazard = Mat("Hazard_Fire", new Color(0.95f, 0.35f, 0.05f));
             _dummy = Mat("TrainingDummy", new Color(0.75f, 0.20f, 0.20f));
+            _zombie = Mat("Zombie", new Color(0.40f, 0.58f, 0.30f));
             _tracer = Mat("Tracer", new Color(1f, 0.85f, 0.35f), "Universal Render Pipeline/Particles/Unlit");
         }
 
@@ -150,9 +163,136 @@ namespace DeadRoute.EditorTools
             return prefab;
         }
 
+        // ---------- Zumbi ----------
+
+        private static GameObject BuildZombiePrefab()
+        {
+            var root = new GameObject("Zombie_Walker");
+
+            var body = root.AddComponent<CapsuleCollider>();
+            body.height = 1.8f;
+            body.radius = 0.35f;
+            body.center = new Vector3(0f, 0.9f, 0f);
+
+            var agent = root.AddComponent<NavMeshAgent>();
+            agent.radius = 0.35f;
+            agent.height = 1.8f;
+            agent.acceleration = 20f;
+            agent.angularSpeed = 540f;
+            agent.autoBraking = true;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            agent.enabled = false;
+
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+            var mesh = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            mesh.name = "Body";
+            Object.DestroyImmediate(mesh.GetComponent<Collider>());
+            mesh.transform.SetParent(visual.transform, false);
+            mesh.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            mesh.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
+            mesh.GetComponent<Renderer>().sharedMaterial = _zombie;
+            var arms = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            arms.name = "Arms";
+            Object.DestroyImmediate(arms.GetComponent<Collider>());
+            arms.transform.SetParent(visual.transform, false);
+            arms.transform.localPosition = new Vector3(0f, 1.3f, 0.35f);
+            arms.transform.localScale = new Vector3(0.7f, 0.12f, 0.5f);
+            arms.GetComponent<Renderer>().sharedMaterial = _zombie;
+
+            root.AddComponent<NetworkObject>();
+            var nt = root.AddComponent<NetworkTransform>();
+            nt.SyncRotAngleX = false;
+            nt.SyncRotAngleZ = false;
+            nt.SyncScaleX = nt.SyncScaleY = nt.SyncScaleZ = false;
+            nt.PositionThreshold = 0.05f;
+            nt.RotAngleThreshold = 3f;
+            nt.Interpolate = true;
+
+            var zombie = root.AddComponent<ZombieAgent>();
+            var so = new SerializedObject(zombie);
+            so.FindProperty("data").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EnemyData>(WalkerDataPath);
+            so.FindProperty("bodyCollider").objectReferenceValue = body;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var zombieVisual = root.AddComponent<ZombieVisual>();
+            var visualSo = new SerializedObject(zombieVisual);
+            visualSo.FindProperty("visual").objectReferenceValue = visual.transform;
+            visualSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, ZombiePrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static void BuildNetworkPrefabsList(GameObject zombiePrefab)
+        {
+            var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(NetworkPrefabsPath);
+            if (list == null)
+            {
+                list = ScriptableObject.CreateInstance<NetworkPrefabsList>();
+                AssetDatabase.CreateAsset(list, NetworkPrefabsPath);
+            }
+
+            var found = false;
+            foreach (var entry in list.PrefabList)
+            {
+                if (entry.Prefab == zombiePrefab) found = true;
+            }
+            if (!found) list.Add(new NetworkPrefab { Prefab = zombiePrefab });
+            EditorUtility.SetDirty(list);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void BakeNavMesh(Transform level)
+        {
+            var surface = level.gameObject.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
+
+            AssetDatabase.DeleteAsset(NavMeshPath);
+            AssetDatabase.CreateAsset(surface.navMeshData, NavMeshPath);
+        }
+
+        private static void SetupZombies()
+        {
+            var zombiePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ZombiePrefabPath);
+            var poolGo = new GameObject("NetworkObjectPool");
+            var pool = poolGo.AddComponent<NetworkObjectPool>();
+            var poolSo = new SerializedObject(pool);
+            var entries = poolSo.FindProperty("entries");
+            entries.arraySize = 1;
+            entries.GetArrayElementAtIndex(0).FindPropertyRelative("prefab").objectReferenceValue = zombiePrefab;
+            entries.GetArrayElementAtIndex(0).FindPropertyRelative("prewarm").intValue = 20;
+            poolSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Pontos de spawn na metade de cima da rua (longe da safe room inicial).
+            var spawnerGo = new GameObject("ZombieSpawner_Test");
+            var spawner = spawnerGo.AddComponent<ZombieSpawner>();
+            var points = new[]
+            {
+                new Vector3(-3f, 0f, 6f), new Vector3(3f, 0f, 10f), new Vector3(-2.5f, 0f, 18f),
+                new Vector3(2.5f, 0f, 20f), new Vector3(-3.5f, 0f, -4f), new Vector3(3.5f, 0f, -6f),
+            };
+            var spawnerSo = new SerializedObject(spawner);
+            spawnerSo.FindProperty("zombiePrefab").objectReferenceValue = zombiePrefab;
+            var arr = spawnerSo.FindProperty("spawnPoints");
+            arr.arraySize = points.Length;
+            for (var i = 0; i < points.Length; i++)
+            {
+                var p = new GameObject($"ZombieSpawn_{i + 1}").transform;
+                p.SetParent(spawnerGo.transform, false);
+                p.position = points[i];
+                p.rotation = Quaternion.Euler(0f, 180f, 0f);
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = p;
+            }
+            spawnerSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ---------- Cenario ----------
 
-        private static void BuildLevel()
+        private static Transform BuildLevel()
         {
             var level = new GameObject("Level").transform;
 
@@ -182,6 +322,7 @@ namespace DeadRoute.EditorTools
             // Safe rooms
             SafeRoom("SafeRoom_Start", level, new Vector3(0f, 0f, -38f), _safeStart, openTowardsPositiveZ: true);
             SafeRoom("SafeRoom_End", level, new Vector3(0f, 0f, 38f), _safeEnd, openTowardsPositiveZ: false);
+            return level;
         }
 
         private static void SafeRoom(string name, Transform parent, Vector3 center, Material mat, bool openTowardsPositiveZ)
@@ -269,6 +410,8 @@ namespace DeadRoute.EditorTools
 
         private static void SetupNetwork(GameObject playerPrefab)
         {
+            // Carregado depois do NewScene (ver SetupGameRules).
+            var networkPrefabs = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(NetworkPrefabsPath);
             var go = new GameObject("NetworkManager");
             var nm = go.AddComponent<NetworkManager>();
             var utp = go.AddComponent<UnityTransport>();
@@ -280,6 +423,7 @@ namespace DeadRoute.EditorTools
                 ConnectionApproval = false,
                 EnableSceneManagement = true,
             };
+            nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(networkPrefabs);
 
             var services = new GameObject("Session");
             services.AddComponent<SessionManager>();

@@ -19,6 +19,7 @@ namespace DeadRoute.Player
         public const byte SecondarySlot = 1;
 
         private const float MuzzleHeight = 1.2f;
+        // Só visual: o raio sai do centro do corpo, senao um zumbi colado (dentro do raio da arma) nao seria atingido.
         private const float MuzzleForward = 0.55f;
         // Folga para a posicao do dono (movimento é do dono e chega com atraso ao host).
         private const float OriginTolerance = 2.5f;
@@ -104,7 +105,7 @@ namespace DeadRoute.Player
             }
 
             var aim = _controller.AimDirection;
-            var origin = MuzzlePosition(aim);
+            var origin = ShotOrigin();
             var seed = (ushort)Random.Range(0, ushort.MaxValue);
 
             DrawShot(weapon, origin, aim, seed);
@@ -119,9 +120,9 @@ namespace DeadRoute.Player
             ReloadRpc();
         }
 
-        private Vector3 MuzzlePosition(Vector3 aim)
+        private Vector3 ShotOrigin()
         {
-            return transform.position + Vector3.up * MuzzleHeight + aim * MuzzleForward;
+            return transform.position + Vector3.up * MuzzleHeight;
         }
 
         // ---------- Pedidos ao host ----------
@@ -137,7 +138,7 @@ namespace DeadRoute.Player
             if (weapon == null) return;
 
             if (_serverFireBudget < 1f) return;
-            if ((origin - (transform.position + Vector3.up * MuzzleHeight)).sqrMagnitude > OriginTolerance * OriginTolerance) return;
+            if ((origin - ShotOrigin()).sqrMagnitude > OriginTolerance * OriginTolerance) return;
             aim.y = 0f;
             if (aim.sqrMagnitude < 0.0001f) return;
             aim.Normalize();
@@ -273,8 +274,10 @@ namespace DeadRoute.Player
             var tracers = TracerPool.Instance;
             for (var i = 0; i < weapon.Pellets; i++)
             {
+                var direction = SpreadPattern.Direction(aim, weapon.SpreadDegrees, seed, i);
                 var end = ResolvePellet(weapon, origin, aim, seed, i, applyDamage: false);
-                if (tracers != null) tracers.Show(origin, end);
+                var muzzle = origin + direction * Mathf.Min(MuzzleForward, Vector3.Distance(origin, end));
+                if (tracers != null) tracers.Show(muzzle, end);
             }
         }
 
