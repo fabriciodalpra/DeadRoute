@@ -25,7 +25,7 @@ Portão: **4 celulares na mesma sala online, andando sem lag perceptível.**
 - [x] Testar 4 jogadores com Multiplayer Play Mode
 - [x] Vincular projeto ao Unity Cloud e testar Relay
 - [ ] Build Android e teste em 2+ celulares na mesma sala por 4G/Wi-Fi
-- [x] `git init` + primeiro commit; remoto `github.com/fabriciodalpra/DeadRoute` (falta configurar Git LFS)
+- [x] `git init` + primeiro commit; remoto `github.com/fabriciodalpra/DeadRoute` e Git LFS ativo
 
 ## M1 — Combate (4 semanas)
 

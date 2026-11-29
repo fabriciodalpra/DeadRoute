@@ -44,8 +44,8 @@
 1. ~~Abrir no Unity, instalar pacotes, rodar menus 2 e 3, zerar erros, Play com Host local.~~ Feito.
 3. ~~Testar 4 jogadores com Multiplayer Play Mode.~~ Feito.
 4. ~~Vincular ao Unity Cloud e testar **Criar sala / Entrar com código**.~~ Feito no editor.
-5. Build Android em 2 celulares.
-6. Git já iniciado com remoto no GitHub; falta `git lfs install` antes de entrar arte e áudio.
+5. Build Android em 2 celulares — **adiado pelo Fabricio para depois**; APK atual é anterior ao vínculo com o Unity Cloud, gerar de novo.
+6. ~~Git LFS~~ ativo (`git lfs install --local`).
 7. Começar M1 (ver `docs/ROADMAP.md`).
 
 ## Riscos e pontos a verificar na primeira compilação

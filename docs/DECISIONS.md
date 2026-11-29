@@ -11,6 +11,7 @@
 | D5 | 2026-11-29 | Movimento do jogador com autoridade do dono; todo o resto no host | Resposta imediata no toque sem abrir brecha para dano/itens |
 | D6 | 2026-11-29 | Pacotes instalados por script (`PackageInstaller`) na versão mais recente compatível; código do jogo condicionado por `versionDefines` | O projeto foi criado fora do editor; evita versões fixas erradas no `manifest.json` |
 | D7 | 2026-11-29 | Lobby de teste em IMGUI no M0; UI final em UI Toolkit no M3 | Rapidez agora, qualidade depois |
+| D9 | 2026-11-29 | Unity 6000.3.11f1 (Unity 6.3 LTS) | Versão instalada no Mac; resolve Q3 |
 | D8 | 2026-11-29 | Câmera própria (`TopDownCamera`) em vez de Cinemachine no M0 | Menos dependências; Cinemachine pode entrar depois se precisar de shake/zoom avançado |
 
 ## Perguntas em aberto
@@ -19,7 +20,6 @@
 | --- | --- | --- | --- |
 | Q1 | Mínimo de 2 jogadores ou bots para jogar solo desde o início? | Mínimo 2; bots opcionais no M5 | Fabricio |
 | Q2 | O pacote Synty inclui animações? | Provavelmente não; usar Mixamo | Conferir *Package Content* antes de comprar |
-| Q3 | Versão exata do Unity | 6000.3.x LTS (qualquer Unity 6 serve) | Fabricio (versão instalada no Mac) |
 | Q4 | Application ID / empresa | `com.dalpra.deadroute`, empresa "Dalpra" | Fabricio |
 | Q5 | Nome final do jogo | "Dead Route" provisório | Fabricio |
 | Q6 | Monetização (pago, grátis com anúncios, compras) | Não definido; não afeta M0–M2 | Fabricio |
