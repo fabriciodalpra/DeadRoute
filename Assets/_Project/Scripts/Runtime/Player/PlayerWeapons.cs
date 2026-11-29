@@ -1,6 +1,7 @@
 using DeadRoute.Combat;
 using DeadRoute.Core;
 using DeadRoute.Data;
+using DeadRoute.Interaction;
 using DeadRoute.Presentation;
 using Unity.Netcode;
 using UnityEngine;
@@ -41,6 +42,7 @@ namespace DeadRoute.Player
         private PlayerController _controller;
         private PlayerInputReader _input;
         private PlayerHealth _health;
+        private PlayerRevive _revive;
 
         // Dono
         private float _ownerNextFire;
@@ -61,6 +63,7 @@ namespace DeadRoute.Player
             _controller = GetComponent<PlayerController>();
             _input = GetComponent<PlayerInputReader>();
             TryGetComponent(out _health);
+            TryGetComponent(out _revive);
         }
 
         public override void OnNetworkSpawn()
@@ -88,6 +91,7 @@ namespace DeadRoute.Player
         private void OwnerUpdate()
         {
             if (_health != null && _health.State == LifeState.Dead) return;
+            if (_revive != null && _revive.IsReviving) return;
 
             var weapon = Equipped;
             if (weapon == null) return;
@@ -133,6 +137,7 @@ namespace DeadRoute.Player
             if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
             if (_health != null && !CanShoot()) return;
             if (_reloading.Value) return;
+            if (_revive != null && _revive.IsReviving) return;
 
             var weapon = Equipped;
             if (weapon == null) return;

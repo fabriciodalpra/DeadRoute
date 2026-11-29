@@ -40,7 +40,7 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 - [ ] Hordas simples por gatilho de área
 - [ ] Inventário com 6 slots; drops por jogador
 - [ ] Pílula e atadura (inclusive em aliado, passar pílula)
-- [~] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate (regras e estado prontos; falta a interação de reviver e o armário)
+- [~] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate (regras, estado e reviver segurando Interagir prontos; falta o armário de resgate)
 - [ ] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate
 - [ ] Teste de desempenho: 50 zumbis a 30 fps no celular intermediário
 

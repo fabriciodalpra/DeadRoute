@@ -46,6 +46,9 @@ namespace DeadRoute.Player
         public bool IsAlive => _state.Value == LifeState.Alive;
         public bool CanReceiveDamage => IsSpawned && _state.Value != LifeState.Dead;
 
+        /// <summary>Só no host: dano ja escalado que este jogador recebeu (interrompe reviver etc.).</summary>
+        public event Action<float> ServerDamaged;
+
         /// <summary>Disparado em todos os clientes quando o estado muda (anterior, novo).</summary>
         public event Action<LifeState, LifeState> StateChanged;
 
@@ -99,6 +102,7 @@ namespace DeadRoute.Player
 
             var changed = _model.TakeDamage(amount);
             Publish(force: true);
+            ServerDamaged?.Invoke(amount);
             if (changed) LogState();
         }
 

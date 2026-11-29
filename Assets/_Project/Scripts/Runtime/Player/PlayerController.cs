@@ -1,4 +1,5 @@
 using DeadRoute.CameraRig;
+using DeadRoute.Interaction;
 using DeadRoute.Level;
 using Unity.Netcode;
 using UnityEngine;
@@ -38,6 +39,7 @@ namespace DeadRoute.Player
         private CharacterController _cc;
         private PlayerInputReader _input;
         private PlayerHealth _health;
+        private PlayerRevive _revive;
         private float _verticalVelocity;
         private Plane _groundPlane;
         private Vector3 _aimDirection;
@@ -47,6 +49,7 @@ namespace DeadRoute.Player
             _cc = GetComponent<CharacterController>();
             _input = GetComponent<PlayerInputReader>();
             TryGetComponent(out _health);
+            TryGetComponent(out _revive);
             _input.enabled = false;
         }
 
@@ -92,8 +95,8 @@ namespace DeadRoute.Player
         {
             if (!IsSpawned || !IsOwner) return;
 
-            // Caido ou morto nao anda (caido ainda mira, para atirar com a pistola).
-            var canMove = _health == null || _health.IsAlive;
+            // Caido ou morto nao anda (caido ainda mira, para atirar com a pistola); quem revive fica parado.
+            var canMove = (_health == null || _health.IsAlive) && (_revive == null || !_revive.IsReviving);
             var moveDir = canMove ? CameraRelative(_input.Move) : Vector3.zero;
             Move(moveDir);
             if (_health == null || _health.State != LifeState.Dead) Rotate(moveDir);

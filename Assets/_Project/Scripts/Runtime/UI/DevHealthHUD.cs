@@ -1,3 +1,4 @@
+using DeadRoute.Interaction;
 using DeadRoute.Player;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace DeadRoute.UI
 
         private PlayerHealth _health;
         private PlayerWeapons _weapons;
+        private PlayerRevive _revive;
         private PlayerController _cachedFor;
         private GUIStyle _label;
 
@@ -25,6 +27,7 @@ namespace DeadRoute.UI
                 _cachedFor = local;
                 _health = local.GetComponent<PlayerHealth>();
                 _weapons = local.GetComponent<PlayerWeapons>();
+                _revive = local.GetComponent<PlayerRevive>();
             }
             if (_health == null || !_health.IsSpawned) return;
 
@@ -34,9 +37,11 @@ namespace DeadRoute.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             var height = Screen.height / scale;
 
-            GUILayout.BeginArea(new Rect(12, height - 180, 320, 170), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(12, height - 205, 340, 195), GUI.skin.box);
             GUILayout.Label(StatusText(), _label);
             GUILayout.Label(WeaponText(), _label);
+            var revive = ReviveText();
+            if (revive.Length > 0) GUILayout.Label(revive, _label);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             GUILayout.BeginHorizontal();
@@ -45,6 +50,16 @@ namespace DeadRoute.UI
             GUILayout.EndHorizontal();
 #endif
             GUILayout.EndArea();
+        }
+
+        private string ReviveText()
+        {
+            if (_revive != null && _revive.IsReviving) return $"<color=#7fd0ff>Revivendo aliado {_revive.Progress * 100f:0}%</color>";
+            if (_health.State != LifeState.Downed) return "";
+            var reviver = PlayerRevive.FindReviverOf(_health);
+            return reviver != null
+                ? $"<color=#7fd0ff>Sendo revivido {reviver.Progress * 100f:0}%</color>"
+                : "Peca ajuda: um aliado segura Interagir (E) perto de voce";
         }
 
         private string WeaponText()

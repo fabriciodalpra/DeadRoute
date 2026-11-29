@@ -39,6 +39,9 @@
   os aparelhos, 20 pré-criados), `Presentation/ZombieVisual`. Prefab `Prefabs/Zombie_Walker.prefab` com NetworkTransform
   do host (só posição + giro Y). NavMesh assado pelo menu 3 (`Scenes/Greybox_Test_NavMesh.asset`); prefabs de rede em
   `Settings/DR_NetworkPrefabs.asset`.
+- Reviver: `Interaction/PlayerRevive` (segurar E / botão Sul / "Usar" perto de aliado caído por 4 s; host valida
+  distância e estados, quem revive fica parado sem atirar, dano ≥ 15 num golpe interrompe). HUD mostra o progresso.
+- Testado em Play (host + segundo jogador de teste): reviver completa e interrompe com dano.
 - Testado em Play (host local): zumbis perseguem e atacam, tiro mata, pool reaproveita sem avisos.
 - Tiro sai do centro do corpo (traçante sai da arma): zumbi colado no jogador também é atingido.
 - Testado em Play (host local): cadência limitada, recarga automática e manual, troca de arma, dano nos alvos.
