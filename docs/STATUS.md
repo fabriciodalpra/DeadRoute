@@ -12,6 +12,8 @@
 - URP mobile ativo (`Settings/DR_Mobile_URP.asset`), cena `Scenes/Greybox_Test.unity` e `Prefabs/Player.prefab` gerados.
 - Host local na porta 7777 OK. **4 jogadores com Multiplayer Play Mode** (host + 3 virtuais via Entrar local 127.0.0.1):
   todos aparecem e se movem em todas as janelas.
+- **Online por código** (Sessions + Relay) OK no editor: projeto vinculado ao Unity Cloud ("Dead Route (3)", org Fabricio Dalpra);
+  Relay funcionou sem ativação manual no painel. Host cria sala, jogador virtual entra com o código.
 - Console só com avisos inofensivos (Leak Detected de 1 alocação persistente, depth memoryless do URP).
 - **Unity MCP** (pacote `com.coplaydev.unity-mcp` v10.0.0) instalado: o Claude Code lê o Console, roda menus e entra em Play
   com o editor aberto. Servidor HTTP em `127.0.0.1:8765` (a 8080 está ocupada por outro app nesta máquina).
@@ -41,7 +43,7 @@
 
 1. ~~Abrir no Unity, instalar pacotes, rodar menus 2 e 3, zerar erros, Play com Host local.~~ Feito.
 3. ~~Testar 4 jogadores com Multiplayer Play Mode.~~ Feito.
-4. Vincular ao Unity Cloud, ativar Relay, testar **Criar sala / Entrar com código**.
+4. ~~Vincular ao Unity Cloud e testar **Criar sala / Entrar com código**.~~ Feito no editor.
 5. Build Android em 2 celulares.
 6. Git já iniciado com remoto no GitHub; falta `git lfs install` antes de entrar arte e áudio.
 7. Começar M1 (ver `docs/ROADMAP.md`).
