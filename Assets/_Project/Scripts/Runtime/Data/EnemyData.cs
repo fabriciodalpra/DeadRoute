@@ -21,6 +21,9 @@ namespace DeadRoute.Data
         [Tooltip("Distancia em que percebe um jogador sem barulho.")]
         [Min(0)] [SerializeField] private float detectionRange = 12f;
 
+        [Tooltip("Cone nas costas que conta como ponto fraco, em graus (0 = nenhum). Decisao D13.")]
+        [Range(0, 360)] [SerializeField] private float backWeakPointAngle = 120f;
+
         [Header("Ataque")]
         [Min(0)] [SerializeField] private float attackDamage = 8f;
         [Min(0.1f)] [SerializeField] private float attackRange = 1.4f;
@@ -38,6 +41,7 @@ namespace DeadRoute.Data
         public float MoveSpeed => moveSpeed;
         public float ChaseSpeed => chaseSpeed;
         public float DetectionRange => detectionRange;
+        public float BackWeakPointAngle => backWeakPointAngle;
         public float AttackDamage => attackDamage;
         public float AttackRange => attackRange;
         public float AttackInterval => attackInterval;

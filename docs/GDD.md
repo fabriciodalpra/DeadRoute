@@ -54,11 +54,17 @@ Todas as armas do pacote Synty entram, cada uma mapeada para uma categoria abaix
 | Submetralhadoras | Primária | Cadência alta, dispersão | Comum |
 | Espingardas | Primária | Cone curto, empurra zumbis | Rara |
 | Fuzis de assalto | Primária | Equilíbrio distância/dano | Comum |
-| Fuzis de precisão / caça | Primária | Atravessa fila, dano alto em ponto fraco | Rara |
+| Fuzis de precisão / caça | Primária | Atravessa fila (até 5 alvos), dano alto | Rara |
 | Corpo a corpo (taco, machado, facão etc.) | Corpo a corpo | Combo de 3 golpes, empurrão | Durabilidade |
 | Arremessáveis (molotov, granada, bomba de barulho) | Arremessável | Área, controle de horda | 1 por slot |
 
 - Tiro: **hitscan** com traçante para balas; projétil físico só para arremessáveis.
+- **Ponto fraco** (multiplicador por arma em `WeaponData`), pensado para câmera de cima (decisão D13):
+  - **Costas:** acertar qualquer inimigo por trás (cone de 120° por padrão, ajustável por inimigo) conta como ponto
+    fraco. Ensina a flanquear: um segura a atenção, os outros dão a volta.
+  - **Partes marcadas:** especiais e bosses têm partes com cor própria na altura do tiro (costas blindadas do Carrasco,
+    tanques do Colosso, saco de ácido do Cuspidor) que contam sempre.
+  - Não existe tiro na cabeça: o jogador escolhe só a direção, não a altura.
 - Mira com linha laser curta e mira automática leve (ajustável) no toque e no controle.
 - Fogo amigo conforme a dificuldade.
 

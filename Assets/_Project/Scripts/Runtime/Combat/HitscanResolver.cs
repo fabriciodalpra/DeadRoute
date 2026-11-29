@@ -52,7 +52,9 @@ namespace DeadRoute.Combat
 
                 if (applyDamage && target.CanReceiveDamage)
                 {
-                    var weak = hit.collider.TryGetComponent<WeakPoint>(out _);
+                    var weak = hit.collider.TryGetComponent<WeakPoint>(out _)
+                               || (target is IBackWeakPoint back
+                                   && WeakPointRules.IsBackHit(shot.Direction, back.Forward, back.BackWeakPointAngle));
                     var amount = weak ? shot.Damage * shot.WeakPointMultiplier : shot.Damage;
                     target.ApplyDamage(new DamageInfo(amount, DamageSource.Player, shot.AttackerClientId,
                         hit.point, shot.Direction, weak, shot.Knockback, shot.StaggerSeconds));

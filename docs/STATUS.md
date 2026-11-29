@@ -27,7 +27,7 @@
   `Combat/DamageVolume` (área de dano; na cena há `TestHazard_Fire` laranja perto da safe room), `Core/GameRules`
   (registro + dificuldade), `Presentation/PlayerLifeVisual` (caído deitado, morto some), `UI/DevHealthHUD`
   (vida + botões de teste no editor/dev build).
-- Testes: `Assets/_Project/Tests/EditMode` (Window > General > Test Runner, ou `run_tests` pelo MCP). 18 passando.
+- Testes: `Assets/_Project/Tests/EditMode` (Window > General > Test Runner, ou `run_tests` pelo MCP). 24 passando.
 - Armas: `Player/PlayerWeapons` (primária + secundária; dono desenha o traçante e pede o tiro, host valida cadência
   com orçamento de 2 tiros, munição e posição, e faz o raycast), `Combat/HitscanResolver` (penetração, ponto fraco),
   `Combat/SpreadPattern` (dispersão determinística por semente), `Presentation/TracerPool`, `Combat/TrainingDummy`
@@ -48,6 +48,9 @@
 - Empurrão: `Player/PlayerShove` (F / botão direito / RB / "Empurra"; cone de 110° e 2 m na frente; atordoa
   0,7 s e empurra 1,8 m pelo NavMesh; recarga 0,8 s; números em `PlayerData`). Balas com `Knockback` (espingarda)
   também empurram e atordoam (`ZombieAgent.Stagger`).
+- Ponto fraco (D13): `Combat/WeakPointRules` (costas), `Combat/IBackWeakPoint` (zumbis e alvos de treino),
+  `Combat/WeakPoint` (partes marcadas na altura do tiro; os alvos de treino têm uma placa laranja do lado direito).
+- Testado em Play (pistola 20 de dano): frente 20, costas 40, placa marcada 40, lado sem placa 20.
 - Testado em Play (host local): empurrão atordoa 10 zumbis da horda e afasta o da frente.
 - Testado em Play (host local): horda de 16 nasce nos becos e cerca o jogador.
 - Testado em Play (host + segundo jogador de teste): reviver completa e interrompe com dano.
@@ -86,8 +89,6 @@
 
 ## Pontos em aberto do M1
 
-- **Ponto fraco em top-down:** o tiro sai na horizontal a 1,2 m, então uma cabeça a 1,65 m nunca é atingida.
-  Precisa decidir como funciona o ponto fraco (colisor na altura do tiro, costas do inimigo, chance de crítico).
 - Balanceamento: 4 Andarilhos derrubam e matam um jogador parado em ~10 s no Normal; revisar no playtest.
 - Tiros "semi-automáticos" disparam segurando, limitados pela cadência (melhor para toque); rever no playtest.
 - Gerador de cena recalcula `GlobalObjectIdHash` dos NetworkObjects de cena (senão ficam 0 e não spawnam).

@@ -16,7 +16,7 @@ namespace DeadRoute.AI
     /// No M1 cada zumbi é um NetworkObject; o ZombieSyncManager compacto entra se o custo de rede pesar.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class ZombieAgent : NetworkBehaviour, IDamageable
+    public class ZombieAgent : NetworkBehaviour, IDamageable, IBackWeakPoint
     {
         private const float ThinkInterval = 0.25f;
         // Ja perseguindo, so desiste alem desta distancia x alcance de deteccao.
@@ -45,6 +45,8 @@ namespace DeadRoute.AI
         public EnemyData Data => data;
         public bool IsDead => _dead.Value;
         public bool CanReceiveDamage => IsSpawned && !_dead.Value;
+        public float BackWeakPointAngle => data != null ? data.BackWeakPointAngle : 0f;
+        public Vector3 Forward => transform.forward;
 
         /// <summary>Disparado em todos os aparelhos quando morre ou volta do pool (true = morto).</summary>
         public event Action<bool> DeadChanged;

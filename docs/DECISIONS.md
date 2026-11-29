@@ -15,6 +15,7 @@
 | D10 | 2026-11-29 | Números que o GDD não define (velocidades, dano de zumbi, cadência, pentes, fogo amigo por dificuldade, escala por jogadores) foram chutados para playtest no `DataAssetsBuilder` | Precisa de valores para testar; ajustar nos assets de `Data/`, o gerador não sobrescreve |
 | D11 | 2026-11-29 | Rede manda ids `byte` de arma/inimigo/item; `DataRegistry` traduz id → asset | Pacotes pequenos (CONVENTIONS) |
 | D12 | 2026-11-29 | No M1 cada zumbi é um NetworkObject com NetworkTransform do host (posição + giro Y) vindo de pool; `ZombieSyncManager` só se o custo de rede pesar no teste com 50+ | Mais simples para começar; medir antes de otimizar |
+| D13 | 2026-11-29 | Ponto fraco em top-down = acerto pelas costas (cone por inimigo em `EnemyData.BackWeakPointAngle`, padrão 120°) + partes marcadas com `WeakPoint` na altura do tiro (especiais e bosses). Sem tiro na cabeça | Bala sai na horizontal a 1,2 m, o jogador não controla altura; costas reforçam o flanco co-op e servem ao Carrasco |
 | D8 | 2026-11-29 | Câmera própria (`TopDownCamera`) em vez de Cinemachine no M0 | Menos dependências; Cinemachine pode entrar depois se precisar de shake/zoom avançado |
 
 ## Perguntas em aberto

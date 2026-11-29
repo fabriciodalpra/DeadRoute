@@ -500,10 +500,18 @@ namespace DeadRoute.EditorTools
                 body.radius = 0.4f;
                 body.center = new Vector3(0f, 0.75f, 0f);
 
-                var head = new GameObject("Head", typeof(SphereCollider), typeof(WeakPoint));
-                head.transform.SetParent(go.transform, false);
-                head.transform.localPosition = new Vector3(0f, 1.65f, 0f);
-                head.GetComponent<SphereCollider>().radius = 0.25f;
+                // Ponto fraco marcado na altura do tiro (1,2 m), virado para a rua: testa a regra B da decisao D13.
+                // O resto do alvo usa a regra A (costas): o alvo olha para a safe room final (+Z).
+                var weak = new GameObject("WeakSpot", typeof(BoxCollider), typeof(WeakPoint));
+                weak.transform.SetParent(go.transform, false);
+                weak.transform.localPosition = new Vector3(0.38f, 1.2f, 0f);
+                weak.GetComponent<BoxCollider>().size = new Vector3(0.12f, 0.3f, 0.3f);
+                var weakMesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(weakMesh.GetComponent<Collider>());
+                weakMesh.name = "WeakSpot_Visual";
+                weakMesh.transform.SetParent(weak.transform, false);
+                weakMesh.transform.localScale = new Vector3(0.12f, 0.3f, 0.3f);
+                weakMesh.GetComponent<Renderer>().sharedMaterial = _hazard;
 
                 var visual = new GameObject("Visual");
                 visual.transform.SetParent(go.transform, false);
