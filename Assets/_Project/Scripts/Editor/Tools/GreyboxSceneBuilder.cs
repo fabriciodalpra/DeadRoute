@@ -151,6 +151,7 @@ namespace DeadRoute.EditorTools
             root.AddComponent<PlayerHealth>();
             root.AddComponent<PlayerWeapons>();
             root.AddComponent<PlayerRevive>();
+            root.AddComponent<PlayerShove>();
             var lifeVisual = root.AddComponent<PlayerLifeVisual>();
             var lifeSo = new SerializedObject(lifeVisual);
             lifeSo.FindProperty("visual").objectReferenceValue = visual.transform;
@@ -561,6 +562,7 @@ namespace DeadRoute.EditorTools
             Button(canvasGo.transform, "Reload", new Vector2(1f, 0f), new Vector2(-520f, 140f), "<Gamepad>/buttonWest", "R");
             Button(canvasGo.transform, "SwitchWeapon", new Vector2(1f, 0f), new Vector2(-470f, 330f), "<Gamepad>/buttonNorth", "Troca");
             Button(canvasGo.transform, "Interact", new Vector2(1f, 0f), new Vector2(-300f, 470f), "<Gamepad>/buttonSouth", "Usar");
+            Button(canvasGo.transform, "Shove", new Vector2(1f, 0f), new Vector2(-110f, 470f), "<Gamepad>/rightShoulder", "Empurra");
         }
 
         private static void Stick(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath)

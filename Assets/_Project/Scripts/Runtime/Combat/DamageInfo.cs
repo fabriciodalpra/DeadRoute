@@ -14,10 +14,17 @@ namespace DeadRoute.Combat
         public readonly Vector3 Point;
         public readonly Vector3 Direction;
         public readonly bool WeakPoint;
+        /// <summary>Empurrao em metros na direcao do golpe (espingarda, empurrao do jogador).</summary>
+        public readonly float Knockback;
+        /// <summary>Segundos de atordoamento junto com o empurrao.</summary>
+        public readonly float StaggerSeconds;
 
         public DamageInfo(float amount, DamageSource source, ulong attackerClientId = NoAttacker,
-            Vector3 point = default, Vector3 direction = default, bool weakPoint = false)
+            Vector3 point = default, Vector3 direction = default, bool weakPoint = false,
+            float knockback = 0f, float staggerSeconds = 0f)
         {
+            Knockback = knockback;
+            StaggerSeconds = staggerSeconds;
             Amount = amount;
             Source = source;
             AttackerClientId = attackerClientId;

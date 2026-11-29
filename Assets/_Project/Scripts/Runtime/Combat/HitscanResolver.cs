@@ -20,6 +20,8 @@ namespace DeadRoute.Combat
             public float Damage;
             public float WeakPointMultiplier;
             public ulong AttackerClientId;
+            public float Knockback;
+            public float StaggerSeconds;
             public Transform IgnoreRoot;
         }
 
@@ -53,7 +55,7 @@ namespace DeadRoute.Combat
                     var weak = hit.collider.TryGetComponent<WeakPoint>(out _);
                     var amount = weak ? shot.Damage * shot.WeakPointMultiplier : shot.Damage;
                     target.ApplyDamage(new DamageInfo(amount, DamageSource.Player, shot.AttackerClientId,
-                        hit.point, shot.Direction, weak));
+                        hit.point, shot.Direction, weak, shot.Knockback, shot.StaggerSeconds));
                 }
 
                 if (--remaining <= 0)

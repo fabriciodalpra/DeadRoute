@@ -306,8 +306,16 @@ namespace DeadRoute.Player
                 WeakPointMultiplier = weapon.WeakPointMultiplier,
                 AttackerClientId = OwnerClientId,
                 IgnoreRoot = transform,
+                Knockback = weapon.Knockback,
+                StaggerSeconds = WeaponStaggerSeconds(),
             };
             return HitscanResolver.Resolve(shot, hitMask, applyDamage);
+        }
+
+        private static float WeaponStaggerSeconds()
+        {
+            var rules = GameRules.Instance != null ? GameRules.Instance.PlayerRules : null;
+            return rules != null ? rules.WeaponStaggerSeconds : 0.35f;
         }
 
         private static WeaponData Lookup(byte id)

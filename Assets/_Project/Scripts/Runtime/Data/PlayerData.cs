@@ -33,6 +33,18 @@ namespace DeadRoute.Data
         [Tooltip("Id da arma primaria inicial (0 = nenhuma).")]
         [SerializeField] private byte startingPrimaryWeaponId = 3;
 
+        [Header("Empurrao (qualquer arma)")]
+        [Min(0.5f)] [SerializeField] private float shoveRange = 2f;
+        [Tooltip("Abertura do cone na frente do jogador, em graus.")]
+        [Range(10, 360)] [SerializeField] private float shoveAngle = 110f;
+        [Tooltip("Distancia que o zumbi e empurrado, em metros.")]
+        [Min(0)] [SerializeField] private float shoveKnockback = 1.8f;
+        [Min(0)] [SerializeField] private float shoveStaggerSeconds = 0.7f;
+        [Min(0)] [SerializeField] private float shoveDamage = 5f;
+        [Min(0.1f)] [SerializeField] private float shoveCooldown = 0.8f;
+        [Tooltip("Atordoamento quando uma bala tem empurrao (espingarda).")]
+        [Min(0)] [SerializeField] private float weaponStaggerSeconds = 0.35f;
+
         [Header("Movimento")]
         [Min(0)] [SerializeField] private float rollCooldown = 3f;
 
@@ -46,6 +58,13 @@ namespace DeadRoute.Data
         public float ReviveInterruptDamage => reviveInterruptDamage;
         public int DownsBeforeDeath => downsBeforeDeath;
         public float RollCooldown => rollCooldown;
+        public float ShoveRange => shoveRange;
+        public float ShoveAngle => shoveAngle;
+        public float ShoveKnockback => shoveKnockback;
+        public float ShoveStaggerSeconds => shoveStaggerSeconds;
+        public float ShoveDamage => shoveDamage;
+        public float ShoveCooldown => shoveCooldown;
+        public float WeaponStaggerSeconds => weaponStaggerSeconds;
         public byte StartingSecondaryWeaponId => startingSecondaryWeaponId;
         public byte StartingPrimaryWeaponId => startingPrimaryWeaponId;
     }

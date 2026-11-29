@@ -16,6 +16,7 @@ namespace DeadRoute.Player
         private InputAction _reload;
         private InputAction _switchWeapon;
         private InputAction _interact;
+        private InputAction _shove;
 
         [Tooltip("No toque/gamepad, inclinar o joystick direito alem deste valor ja atira (GDD: mira e atira enquanto arrasta).")]
         [Range(0.2f, 1f)] [SerializeField] private float aimFireThreshold = 0.6f;
@@ -28,6 +29,7 @@ namespace DeadRoute.Player
         public bool SwitchWeaponPressed { get; private set; }
         /// <summary>Interagir/reviver segurado (E, botao Sul do gamepad, botao "Usar" no toque).</summary>
         public bool InteractHeld { get; private set; }
+        public bool ShovePressed { get; private set; }
 
         /// <summary>True quando o mouse se moveu por ultimo (teste no editor).</summary>
         public bool UsingMouse { get; private set; }
@@ -67,6 +69,11 @@ namespace DeadRoute.Player
             _interact = new InputAction("Interact", InputActionType.Button);
             _interact.AddBinding("<Keyboard>/e");
             _interact.AddBinding("<Gamepad>/buttonSouth");
+
+            _shove = new InputAction("Shove", InputActionType.Button);
+            _shove.AddBinding("<Keyboard>/f");
+            _shove.AddBinding("<Mouse>/rightButton");
+            _shove.AddBinding("<Gamepad>/rightShoulder");
         }
 
         private void OnEnable()
@@ -78,6 +85,7 @@ namespace DeadRoute.Player
             _reload?.Enable();
             _switchWeapon?.Enable();
             _interact?.Enable();
+            _shove?.Enable();
         }
 
         private void OnDisable()
@@ -89,7 +97,9 @@ namespace DeadRoute.Player
             _reload?.Disable();
             _switchWeapon?.Disable();
             _interact?.Disable();
+            _shove?.Disable();
             InteractHeld = false;
+            ShovePressed = false;
             Move = Vector2.zero;
             AimStick = Vector2.zero;
             Sprint = false;
@@ -107,6 +117,7 @@ namespace DeadRoute.Player
             _reload?.Dispose();
             _switchWeapon?.Dispose();
             _interact?.Dispose();
+            _shove?.Dispose();
         }
 
         private void Update()
@@ -119,6 +130,7 @@ namespace DeadRoute.Player
             ReloadPressed = _reload.WasPressedThisFrame();
             SwitchWeaponPressed = _switchWeapon.WasPressedThisFrame();
             InteractHeld = _interact.ReadValue<float>() > 0.5f;
+            ShovePressed = _shove.WasPressedThisFrame();
 
             if (AimStick.sqrMagnitude > 0.04f)
             {

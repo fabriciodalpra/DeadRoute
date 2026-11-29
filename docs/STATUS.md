@@ -45,6 +45,10 @@
   em lotes de 3, em pontos a 14 m+ dos jogadores, teto de 60 vivos; zumbis "alertados" perseguem sem limite de
   distância; aviso "HORDA!" no HUD via RPC). Na cena: faixa no meio da rua (z ≈ -2), saída pelos 6 becos.
   O spawner de teste agora mantém só 6 zumbis de ambiente.
+- Empurrão: `Player/PlayerShove` (F / botão direito / RB / "Empurra"; cone de 110° e 2 m na frente; atordoa
+  0,7 s e empurra 1,8 m pelo NavMesh; recarga 0,8 s; números em `PlayerData`). Balas com `Knockback` (espingarda)
+  também empurram e atordoam (`ZombieAgent.Stagger`).
+- Testado em Play (host local): empurrão atordoa 10 zumbis da horda e afasta o da frente.
 - Testado em Play (host local): horda de 16 nasce nos becos e cerca o jogador.
 - Testado em Play (host + segundo jogador de teste): reviver completa e interrompe com dano.
 - Testado em Play (host local): zumbis perseguem e atacam, tiro mata, pool reaproveita sem avisos.

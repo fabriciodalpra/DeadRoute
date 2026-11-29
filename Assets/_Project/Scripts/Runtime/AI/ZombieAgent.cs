@@ -38,6 +38,8 @@ namespace DeadRoute.AI
         private float _despawnAt;
         // Chamado por horda ou barulho: persegue sem limite de distancia ate o alvo morrer.
         private bool _alerted;
+        private float _staggerUntil;
+        private Vector3 _staggerVelocity;
 
         public static IReadOnlyList<ZombieAgent> Active => ActiveZombies;
         public EnemyData Data => data;
@@ -70,6 +72,7 @@ namespace DeadRoute.AI
             _health = ScaledMaxHealth();
             _target = null;
             _alerted = false;
+            _staggerUntil = 0f;
             _nextThink = Time.time + UnityEngine.Random.value * ThinkInterval; // espalha o custo entre frames
             _nextAttack = 0f;
 
@@ -119,6 +122,14 @@ namespace DeadRoute.AI
                 if (Time.time >= _despawnAt) NetworkObject.Despawn();
                 return;
             }
+
+            if (Time.time < _staggerUntil)
+            {
+                // Atordoado: escorrega para tras pelo NavMesh (nao atravessa paredes) e nao ataca.
+                _agent.Move(_staggerVelocity * Time.deltaTime);
+                return;
+            }
+            if (_agent.isStopped) _agent.isStopped = false;
 
             if (Time.time >= _nextThink)
             {
@@ -195,12 +206,25 @@ namespace DeadRoute.AI
             if (!IsServer || !CanReceiveDamage) return;
 
             _health -= damage.Amount;
+            if (damage.Knockback > 0f && damage.StaggerSeconds > 0f) Stagger(damage.Direction, damage.Knockback, damage.StaggerSeconds);
 
             // Levou tiro: vai atras de quem atirou, mesmo fora do alcance de deteccao.
             if (_target == null && damage.FromPlayer) _target = FindPlayer(damage.AttackerClientId);
 
             if (_health > 0f) return;
             Die();
+        }
+
+        /// <summary>Host: empurra e atordoa (empurrao do jogador, espingarda, explosao).</summary>
+        public void Stagger(Vector3 direction, float distance, float seconds)
+        {
+            if (!IsServer || _dead.Value || seconds <= 0f || !_agent.enabled) return;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f) direction = -transform.forward;
+            _staggerVelocity = direction.normalized * (distance / seconds);
+            _staggerUntil = Time.time + seconds;
+            _agent.isStopped = true;
+            _nextAttack = Mathf.Max(_nextAttack, _staggerUntil);
         }
 
         /// <summary>Host: manda o zumbi atras de um jogador (horda, barulho) sem desistir pela distancia.</summary>

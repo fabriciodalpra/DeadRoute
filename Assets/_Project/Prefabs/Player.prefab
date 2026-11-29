@@ -107,6 +107,7 @@ GameObject:
   - component: {fileID: 2127741122880672738}
   - component: {fileID: 2491874102919174012}
   - component: {fileID: 8085865232023591180}
+  - component: {fileID: 7085154817603488877}
   - component: {fileID: 2336909826696692297}
   m_Layer: 0
   m_Name: Player
@@ -168,7 +169,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2920046737
+  GlobalObjectIdHash: 4195036411
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -302,6 +303,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Interaction.PlayerRevive
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &7085154817603488877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2594477767969342634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e4e3afa10de14577a08fad6f9f615df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Player.PlayerShove
+  ShowTopMostFoldoutHeaderGroup: 1
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &2336909826696692297
 MonoBehaviour:
   m_ObjectHideFlags: 0
