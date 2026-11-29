@@ -55,6 +55,11 @@
   4 s e cura 60 em 8 s, zera as quedas; não atira usando item) e `Interaction/ItemPickup` (coleta automática com
   slot livre, cada jogador pega o seu, some só para quem pegou; pilha de munição não acaba). Mesa na safe room
   inicial (pílula, atadura, molotov, munição) + pílula e atadura na rua.
+- Arremessáveis: `Player/PlayerThrowing` (T / LB / "Joga"; host tira do slot, para na parede, espera o voo e
+  aplica): molotov = `Area_Fire` (dano/s por 8 s), granada = explosão (`Combat/AreaEffects`, dano + empurrão + atrai),
+  bomba de barulho = `Area_Noise` (atrai zumbis por 6 s). `Combat/TimedArea` de pool; `Presentation/ThrowFx` (arco e
+  clarão). Granada e bomba de barulho na rua para pegar.
+- Testado em Play: granada mata no raio, bomba de barulho atrai 6, molotov no mesmo ponto mata os 6.
 - Testado em Play: coleta, pílula (+40 temporária), atadura (cura até 100), pilha de munição, passar pílula.
 - Testado em Play (pistola 20 de dano): frente 20, costas 40, placa marcada 40, lado sem placa 20.
 - Testado em Play (host local): empurrão atordoa 10 zumbis da horda e afasta o da frente.

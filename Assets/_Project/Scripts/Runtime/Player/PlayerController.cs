@@ -141,6 +141,16 @@ namespace DeadRoute.Player
             transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
         }
 
+        /// <summary>Ponto no chao para onde o jogador mira, limitado a <paramref name="maxRange"/> (arremessos).</summary>
+        public Vector3 AimPoint(float maxRange)
+        {
+            if (_input.UsingMouse && TryGetMouseAim(out var look))
+            {
+                return transform.position + Vector3.ClampMagnitude(look, maxRange);
+            }
+            return transform.position + AimDirection * maxRange;
+        }
+
         private bool TryGetMouseAim(out Vector3 look)
         {
             look = Vector3.zero;

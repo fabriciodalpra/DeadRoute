@@ -37,12 +37,14 @@ namespace DeadRoute.EditorTools
         private const string ZombiePrefabPath = Root + "/Prefabs/Zombie_Walker.prefab";
         private const string NetworkPrefabsPath = Root + "/Settings/DR_NetworkPrefabs.asset";
         private const string NavMeshPath = Root + "/Scenes/Greybox_Test_NavMesh.asset";
+        private const string FireAreaPrefabPath = Root + "/Prefabs/Area_Fire.prefab";
+        private const string NoiseAreaPrefabPath = Root + "/Prefabs/Area_Noise.prefab";
         private const string WalkerDataPath = "Assets/_Project/Data/Enemies/Enemy_Walker.asset";
         private const string MaterialFolder = Root + "/Greybox/Materials";
 
         private const string RegistryPath = "Assets/_Project/Data/DataRegistry.asset";
 
-        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy, _zombie;
+        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy, _zombie, _noise, _explosion;
 
         [MenuItem("Dead Route/3. Gerar cena de teste (greybox)", priority = 3)]
         internal static void Build()
@@ -56,9 +58,14 @@ namespace DeadRoute.EditorTools
 
             if (AssetDatabase.LoadAssetAtPath<DataRegistry>(RegistryPath) == null) DataAssetsBuilder.Build();
 
+            // Areas antes do jogador: o prefab do jogador referencia elas.
+            BuildAreaPrefab("Area_Fire", FireAreaPrefabPath, _hazard);
+            BuildAreaPrefab("Area_Noise", NoiseAreaPrefabPath, _noise);
             var playerPrefab = BuildPlayerPrefab();
             var zombiePrefab = BuildZombiePrefab();
-            BuildNetworkPrefabsList(zombiePrefab);
+            BuildNetworkPrefabsList(zombiePrefab,
+                AssetDatabase.LoadAssetAtPath<GameObject>(FireAreaPrefabPath),
+                AssetDatabase.LoadAssetAtPath<GameObject>(NoiseAreaPrefabPath));
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             var level = BuildLevel();
@@ -72,6 +79,7 @@ namespace DeadRoute.EditorTools
             BuildTrainingDummies();
             BuildItemPickups();
             SetupTracers();
+            SetupThrowFx();
             SetupMobileControls();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -95,6 +103,8 @@ namespace DeadRoute.EditorTools
             _hazard = Mat("Hazard_Fire", new Color(0.95f, 0.35f, 0.05f));
             _dummy = Mat("TrainingDummy", new Color(0.75f, 0.20f, 0.20f));
             _zombie = Mat("Zombie", new Color(0.40f, 0.58f, 0.30f));
+            _noise = Mat("Area_Noise", new Color(0.30f, 0.55f, 0.95f));
+            _explosion = Mat("Explosion", new Color(1f, 0.75f, 0.30f), "Universal Render Pipeline/Particles/Unlit");
             _tracer = Mat("Tracer", new Color(1f, 0.85f, 0.35f), "Universal Render Pipeline/Particles/Unlit");
         }
 
@@ -154,6 +164,11 @@ namespace DeadRoute.EditorTools
             root.AddComponent<PlayerRevive>();
             root.AddComponent<PlayerShove>();
             root.AddComponent<PlayerInventory>();
+            var throwing = root.AddComponent<PlayerThrowing>();
+            var throwSo = new SerializedObject(throwing);
+            throwSo.FindProperty("fireAreaPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(FireAreaPrefabPath);
+            throwSo.FindProperty("noiseAreaPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(NoiseAreaPrefabPath);
+            throwSo.ApplyModifiedPropertiesWithoutUndo();
             var lifeVisual = root.AddComponent<PlayerLifeVisual>();
             var lifeSo = new SerializedObject(lifeVisual);
             lifeSo.FindProperty("visual").objectReferenceValue = visual.transform;
@@ -230,7 +245,32 @@ namespace DeadRoute.EditorTools
             return prefab;
         }
 
-        private static void BuildNetworkPrefabsList(GameObject zombiePrefab)
+        private static GameObject BuildAreaPrefab(string name, string path, Material material)
+        {
+            var root = new GameObject(name);
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+            var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Object.DestroyImmediate(disc.GetComponent<Collider>());
+            disc.transform.SetParent(visual.transform, false);
+            disc.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+            disc.transform.localScale = new Vector3(1f, 0.02f, 1f);
+            disc.GetComponent<Renderer>().sharedMaterial = material;
+            disc.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<DamageVolume>().Configure(0f, new Vector3(2f, 2f, 2f), DamageSource.Player);
+            var area = root.AddComponent<TimedArea>();
+            var so = new SerializedObject(area);
+            so.FindProperty("visual").objectReferenceValue = visual.transform;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static void BuildNetworkPrefabsList(params GameObject[] prefabs)
         {
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(NetworkPrefabsPath);
             if (list == null)
@@ -239,12 +279,15 @@ namespace DeadRoute.EditorTools
                 AssetDatabase.CreateAsset(list, NetworkPrefabsPath);
             }
 
-            var found = false;
-            foreach (var entry in list.PrefabList)
+            foreach (var prefab in prefabs)
             {
-                if (entry.Prefab == zombiePrefab) found = true;
+                var found = false;
+                foreach (var entry in list.PrefabList)
+                {
+                    if (entry.Prefab == prefab) found = true;
+                }
+                if (!found) list.Add(new NetworkPrefab { Prefab = prefab });
             }
-            if (!found) list.Add(new NetworkPrefab { Prefab = zombiePrefab });
             EditorUtility.SetDirty(list);
             AssetDatabase.SaveAssets();
         }
@@ -267,9 +310,13 @@ namespace DeadRoute.EditorTools
             var pool = poolGo.AddComponent<NetworkObjectPool>();
             var poolSo = new SerializedObject(pool);
             var entries = poolSo.FindProperty("entries");
-            entries.arraySize = 1;
+            entries.arraySize = 3;
             entries.GetArrayElementAtIndex(0).FindPropertyRelative("prefab").objectReferenceValue = zombiePrefab;
             entries.GetArrayElementAtIndex(0).FindPropertyRelative("prewarm").intValue = 20;
+            entries.GetArrayElementAtIndex(1).FindPropertyRelative("prefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(FireAreaPrefabPath);
+            entries.GetArrayElementAtIndex(1).FindPropertyRelative("prewarm").intValue = 4;
+            entries.GetArrayElementAtIndex(2).FindPropertyRelative("prefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(NoiseAreaPrefabPath);
+            entries.GetArrayElementAtIndex(2).FindPropertyRelative("prewarm").intValue = 4;
             poolSo.ApplyModifiedPropertiesWithoutUndo();
 
             // Pontos de spawn na metade de cima da rua (longe da safe room inicial).
@@ -487,6 +534,8 @@ namespace DeadRoute.EditorTools
             Pickup(parent, "Item_AmmoPile", new Vector3(2.8f, 0f, -37.2f), new Color(0.75f, 0.65f, 0.15f));
             Pickup(parent, "Item_Pills", new Vector3(-3.5f, 0f, -8f), new Color(0.45f, 0.85f, 0.35f));
             Pickup(parent, "Item_Bandage", new Vector3(3.5f, 0f, 12f), new Color(0.95f, 0.95f, 0.95f));
+            Pickup(parent, "Item_Grenade", new Vector3(3.5f, 0f, -8f), new Color(0.35f, 0.40f, 0.25f));
+            Pickup(parent, "Item_NoiseBomb", new Vector3(-3.5f, 0f, 2f), new Color(0.30f, 0.55f, 0.95f));
         }
 
         private static void Pickup(Transform parent, string itemAsset, Vector3 position, Color color)
@@ -512,6 +561,16 @@ namespace DeadRoute.EditorTools
             var so = new SerializedObject(pickup);
             so.FindProperty("item").objectReferenceValue = item;
             so.FindProperty("visual").objectReferenceValue = visual;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetupThrowFx()
+        {
+            var go = new GameObject("ThrowFx");
+            var fx = go.AddComponent<ThrowFx>();
+            var so = new SerializedObject(fx);
+            so.FindProperty("projectileMaterial").objectReferenceValue = _hazard;
+            so.FindProperty("explosionMaterial").objectReferenceValue = _explosion;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -614,6 +673,7 @@ namespace DeadRoute.EditorTools
             Button(canvasGo.transform, "UsePills", new Vector2(0f, 0f), new Vector2(120f, 520f), "<Gamepad>/dpad/up", "Pilula");
             Button(canvasGo.transform, "UseBandage", new Vector2(0f, 0f), new Vector2(290f, 520f), "<Gamepad>/dpad/down", "Atadura");
             Button(canvasGo.transform, "Give", new Vector2(0f, 0f), new Vector2(460f, 520f), "<Gamepad>/dpad/right", "Dar");
+            Button(canvasGo.transform, "Throw", new Vector2(1f, 0f), new Vector2(-640f, 330f), "<Gamepad>/leftShoulder", "Joga");
         }
 
         private static void Stick(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath)

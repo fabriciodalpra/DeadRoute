@@ -109,6 +109,7 @@ GameObject:
   - component: {fileID: 8085865232023591180}
   - component: {fileID: 7085154817603488877}
   - component: {fileID: 4498154716702227091}
+  - component: {fileID: 2855393119700305363}
   - component: {fileID: 2336909826696692297}
   m_Layer: 0
   m_Name: Player
@@ -170,7 +171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2078597973
+  GlobalObjectIdHash: 3830580384
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -333,6 +334,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Interaction.PlayerInventory
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &2855393119700305363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2594477767969342634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c1e8eba7f894b05b3a15270d5ac47f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Player.PlayerThrowing
+  ShowTopMostFoldoutHeaderGroup: 1
+  fireAreaPrefab: {fileID: 4259416839702913733, guid: 1a9730bdae8fa475a9e3fb9876e4eb24, type: 3}
+  noiseAreaPrefab: {fileID: 2700711979147894024, guid: 8335355ac470646a6b721cab704bab03, type: 3}
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  damageMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &2336909826696692297
 MonoBehaviour:
   m_ObjectHideFlags: 0

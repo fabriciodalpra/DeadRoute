@@ -39,6 +39,8 @@ namespace DeadRoute.AI
         // Chamado por horda ou barulho: persegue sem limite de distancia ate o alvo morrer.
         private bool _alerted;
         private float _staggerUntil;
+        private float _lureUntil;
+        private Vector3 _lurePoint;
         private Vector3 _staggerVelocity;
 
         public static IReadOnlyList<ZombieAgent> Active => ActiveZombies;
@@ -75,6 +77,7 @@ namespace DeadRoute.AI
             _target = null;
             _alerted = false;
             _staggerUntil = 0f;
+            _lureUntil = 0f;
             _nextThink = Time.time + UnityEngine.Random.value * ThinkInterval; // espalha o custo entre frames
             _nextAttack = 0f;
 
@@ -144,6 +147,15 @@ namespace DeadRoute.AI
 
         private void Think()
         {
+            if (Time.time < _lureUntil)
+            {
+                // Atraido por barulho: ignora jogadores e vai ate o ponto.
+                _target = null;
+                _agent.speed = data.ChaseSpeed;
+                _agent.SetDestination(_lurePoint);
+                return;
+            }
+
             var keepRange = _alerted ? float.MaxValue : data.DetectionRange * LoseInterestFactor;
             if (_target != null && !IsValidTarget(_target, keepRange)) _target = null;
             if (_target == null) _target = FindNearestTarget(_alerted ? float.MaxValue : data.DetectionRange);
@@ -227,6 +239,16 @@ namespace DeadRoute.AI
             _staggerUntil = Time.time + seconds;
             _agent.isStopped = true;
             _nextAttack = Mathf.Max(_nextAttack, _staggerUntil);
+        }
+
+        /// <summary>Host: atrai o zumbi para um ponto por alguns segundos (bomba de barulho, explosao).</summary>
+        public void Lure(Vector3 point, float seconds)
+        {
+            if (!IsServer || _dead.Value || seconds <= 0f) return;
+            _lurePoint = point;
+            _lureUntil = Mathf.Max(_lureUntil, Time.time + seconds);
+            _alerted = true; // depois do barulho continua cacando
+            _nextThink = 0f;
         }
 
         /// <summary>Host: manda o zumbi atras de um jogador (horda, barulho) sem desistir pela distancia.</summary>

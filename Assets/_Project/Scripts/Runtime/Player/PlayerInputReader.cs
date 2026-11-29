@@ -20,6 +20,7 @@ namespace DeadRoute.Player
         private InputAction _usePills;
         private InputAction _useBandage;
         private InputAction _give;
+        private InputAction _throw;
 
         [Tooltip("No toque/gamepad, inclinar o joystick direito alem deste valor ja atira (GDD: mira e atira enquanto arrasta).")]
         [Range(0.2f, 1f)] [SerializeField] private float aimFireThreshold = 0.6f;
@@ -37,6 +38,7 @@ namespace DeadRoute.Player
         public bool UseBandagePressed { get; private set; }
         /// <summary>Dar pilula / aplicar atadura no aliado mais perto (G, direcional direita, "Dar").</summary>
         public bool GivePressed { get; private set; }
+        public bool ThrowPressed { get; private set; }
 
         /// <summary>True quando o mouse se moveu por ultimo (teste no editor).</summary>
         public bool UsingMouse { get; private set; }
@@ -93,6 +95,10 @@ namespace DeadRoute.Player
             _give = new InputAction("Give", InputActionType.Button);
             _give.AddBinding("<Keyboard>/g");
             _give.AddBinding("<Gamepad>/dpad/right");
+
+            _throw = new InputAction("Throw", InputActionType.Button);
+            _throw.AddBinding("<Keyboard>/t");
+            _throw.AddBinding("<Gamepad>/leftShoulder");
         }
 
         private void OnEnable()
@@ -108,6 +114,7 @@ namespace DeadRoute.Player
             _usePills?.Enable();
             _useBandage?.Enable();
             _give?.Enable();
+            _throw?.Enable();
         }
 
         private void OnDisable()
@@ -123,7 +130,8 @@ namespace DeadRoute.Player
             _usePills?.Disable();
             _useBandage?.Disable();
             _give?.Disable();
-            UsePillsPressed = UseBandagePressed = GivePressed = false;
+            _throw?.Disable();
+            UsePillsPressed = UseBandagePressed = GivePressed = ThrowPressed = false;
             InteractHeld = false;
             ShovePressed = false;
             Move = Vector2.zero;
@@ -147,6 +155,7 @@ namespace DeadRoute.Player
             _usePills?.Dispose();
             _useBandage?.Dispose();
             _give?.Dispose();
+            _throw?.Dispose();
         }
 
         private void Update()
@@ -163,6 +172,7 @@ namespace DeadRoute.Player
             UsePillsPressed = _usePills.WasPressedThisFrame();
             UseBandagePressed = _useBandage.WasPressedThisFrame();
             GivePressed = _give.WasPressedThisFrame();
+            ThrowPressed = _throw.WasPressedThisFrame();
 
             if (AimStick.sqrMagnitude > 0.04f)
             {

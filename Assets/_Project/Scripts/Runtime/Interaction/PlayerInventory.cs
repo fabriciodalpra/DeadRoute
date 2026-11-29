@@ -119,6 +119,16 @@ namespace DeadRoute.Interaction
             return true;
         }
 
+        /// <summary>Host: tira o arremessavel do slot para jogar. Null se vazio ou ocupado.</summary>
+        public ItemData TakeThrowable()
+        {
+            if (!IsServer || !CanAct()) return null;
+            var item = Throwable;
+            if (item == null) return null;
+            _throwable.Value = 0;
+            return item;
+        }
+
         public bool HasFreeSlotFor(ItemData item)
         {
             var slot = SlotVariable(item.Slot);

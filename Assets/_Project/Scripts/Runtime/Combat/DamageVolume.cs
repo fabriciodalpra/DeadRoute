@@ -19,14 +19,18 @@ namespace DeadRoute.Combat
         [SerializeField] private LayerMask targetLayers = ~0;
         [SerializeField] private DamageSource source = DamageSource.Environment;
 
+        private ulong _attackerClientId = DamageInfo.NoAttacker;
+
         private readonly Collider[] _hits = new Collider[MaxHits];
         private float _timer;
 
-        public void Configure(float dps, Vector3 boxSize, DamageSource damageSource)
+        public void Configure(float dps, Vector3 boxSize, DamageSource damageSource, ulong attackerClientId = DamageInfo.NoAttacker)
         {
             damagePerSecond = dps;
             size = boxSize;
             source = damageSource;
+            _attackerClientId = attackerClientId;
+            _timer = 0f;
         }
 
         private void Update()
@@ -40,7 +44,8 @@ namespace DeadRoute.Combat
 
             var count = Physics.OverlapBoxNonAlloc(transform.position, size * 0.5f, _hits, transform.rotation,
                 targetLayers, QueryTriggerInteraction.Ignore);
-            var damage = new DamageInfo(damagePerSecond * tickInterval, source, point: transform.position);
+            if (damagePerSecond <= 0f) return;
+            var damage = new DamageInfo(damagePerSecond * tickInterval, source, _attackerClientId, transform.position);
 
             for (var i = 0; i < count; i++)
             {
