@@ -13,7 +13,8 @@
 - Host local na porta 7777 OK. Console só com avisos inofensivos (Leak Detected de 1 alocação persistente, depth memoryless do URP).
 - **Unity MCP** (pacote `com.coplaydev.unity-mcp` v10.0.0) instalado: o Claude Code lê o Console, roda menus e entra em Play
   com o editor aberto. Servidor HTTP em `127.0.0.1:8765` (a 8080 está ocupada por outro app nesta máquina).
-- Módulo Android Build Support instalado no Hub.
+- Módulo Android Build Support instalado; plataforma trocada para Android (menu 2). APK de desenvolvimento gerado com sucesso
+  (`Builds/Android/DeadRoute-dev.apk`, ~57 MB). Falta instalar e testar em celular.
 
 ## O que existe
 

@@ -30,3 +30,4 @@ crashlytics-build.properties
 # Capturas do MCP for Unity
 /[Aa]ssets/[Ss]creenshots/
 /[Aa]ssets/[Ss]creenshots.meta
+/.utmp/
