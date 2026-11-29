@@ -15,6 +15,9 @@ namespace DeadRoute.Presentation
 
         public static TracerPool Instance { get; private set; }
 
+        /// <summary>Total de traçantes desenhados neste aparelho (teste automatico de sincronizacao).</summary>
+        public static int ShownCount { get; private set; }
+
         private LineRenderer[] _lines;
         private float[] _expiresAt;
         private int _next;
@@ -49,6 +52,7 @@ namespace DeadRoute.Presentation
 
         public void Show(Vector3 from, Vector3 to)
         {
+            ShownCount++;
             var line = _lines[_next];
             line.SetPosition(0, from);
             line.SetPosition(1, to);

@@ -497,6 +497,8 @@ namespace DeadRoute.EditorTools
             var go = new GameObject("NetworkManager");
             var nm = go.AddComponent<NetworkManager>();
             var utp = go.AddComponent<UnityTransport>();
+            // Fila maior: com 4 jogadores atirando e host lento (celular), a padrao (128) chegou a descartar pacotes no teste.
+            utp.MaxPacketQueueSize = 512;
             nm.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = utp,
@@ -511,6 +513,7 @@ namespace DeadRoute.EditorTools
             services.AddComponent<SessionManager>();
             services.AddComponent<DevLobbyUI>();
             services.AddComponent<DevHealthHUD>();
+            services.AddComponent<DeadRoute.Dev.DevAutoConnect>();
         }
 
         private static void SetupGameRules()

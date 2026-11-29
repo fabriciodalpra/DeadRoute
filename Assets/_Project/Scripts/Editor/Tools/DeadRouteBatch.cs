@@ -32,6 +32,31 @@ namespace DeadRoute.EditorTools
             DataAssetsBuilder.Build();
         }
 
+        /// <summary>
+        /// Build de desenvolvimento para Mac (clientes de teste automatico com -dr-join/-dr-bot).
+        /// Volta a plataforma ativa para Android no fim.
+        /// </summary>
+        public static void BuildMacDevClient()
+        {
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/_Project/Scenes/Greybox_Test.unity" },
+                locationPathName = "Builds/Mac/DeadRoute.app",
+                target = BuildTarget.StandaloneOSX,
+                options = BuildOptions.Development,
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            Debug.Log($"[Dead Route] Build Mac: {report.summary.result}, {report.summary.totalErrors} erro(s).");
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+            {
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+            }
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+            }
+        }
+
         /// <summary>Gera um APK de desenvolvimento em Builds/Android/DeadRoute-dev.apk.</summary>
         public static void BuildAndroidDev()
         {

@@ -63,6 +63,9 @@ namespace DeadRoute.Player
 
             Local = this;
             _input.enabled = true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (Dev.DevAutoConnect.BotRequested && GetComponent<Dev.BotDriver>() == null) gameObject.AddComponent<Dev.BotDriver>();
+#endif
             MoveToSpawnPoint();
 
             if (TopDownCamera.Instance != null)

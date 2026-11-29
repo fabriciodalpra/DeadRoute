@@ -46,6 +46,24 @@ namespace DeadRoute.Player
 
         private Vector2 _lastMouse;
 
+        /// <summary>Entrada injetada por bot de teste (editor/dev build). Quando ligado, ignora os dispositivos.</summary>
+        public struct BotFrame
+        {
+            public Vector2 Move;
+            public Vector2 Aim;
+            public bool Fire;
+            public bool Reload;
+            public bool Interact;
+            public bool Shove;
+            public bool UsePills;
+            public bool UseBandage;
+            public bool Give;
+            public bool Throw;
+        }
+
+        public bool BotControlled { get; set; }
+        public BotFrame Bot;
+
         private void Awake()
         {
             _move = new InputAction("Move", InputActionType.Value, expectedControlType: "Vector2");
@@ -142,6 +160,25 @@ namespace DeadRoute.Player
             SwitchWeaponPressed = false;
         }
 
+        private void ApplyBot()
+        {
+            Move = Vector2.ClampMagnitude(Bot.Move, 1f);
+            AimStick = Vector2.ClampMagnitude(Bot.Aim, 1f);
+            Sprint = false;
+            FireHeld = Bot.Fire;
+            ReloadPressed = Bot.Reload;
+            SwitchWeaponPressed = false;
+            InteractHeld = Bot.Interact;
+            ShovePressed = Bot.Shove;
+            UsePillsPressed = Bot.UsePills;
+            UseBandagePressed = Bot.UseBandage;
+            GivePressed = Bot.Give;
+            ThrowPressed = Bot.Throw;
+            UsingMouse = false;
+            // Botoes de "apertou" valem um frame.
+            Bot.Reload = Bot.Shove = Bot.UsePills = Bot.UseBandage = Bot.Give = Bot.Throw = false;
+        }
+
         private void OnDestroy()
         {
             _move?.Dispose();
@@ -160,6 +197,12 @@ namespace DeadRoute.Player
 
         private void Update()
         {
+            if (BotControlled)
+            {
+                ApplyBot();
+                return;
+            }
+
             Move = Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
             AimStick = Vector2.ClampMagnitude(_aim.ReadValue<Vector2>(), 1f);
             Sprint = _sprint.IsPressed();
