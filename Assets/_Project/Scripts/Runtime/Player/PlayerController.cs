@@ -40,6 +40,7 @@ namespace DeadRoute.Player
         private PlayerInputReader _input;
         private PlayerHealth _health;
         private PlayerRevive _revive;
+        private PlayerInventory _inventory;
         private float _verticalVelocity;
         private Plane _groundPlane;
         private Vector3 _aimDirection;
@@ -50,6 +51,7 @@ namespace DeadRoute.Player
             _input = GetComponent<PlayerInputReader>();
             TryGetComponent(out _health);
             TryGetComponent(out _revive);
+            TryGetComponent(out _inventory);
             _input.enabled = false;
         }
 
@@ -96,7 +98,8 @@ namespace DeadRoute.Player
             if (!IsSpawned || !IsOwner) return;
 
             // Caido ou morto nao anda (caido ainda mira, para atirar com a pistola); quem revive fica parado.
-            var canMove = (_health == null || _health.IsAlive) && (_revive == null || !_revive.IsReviving);
+            var canMove = (_health == null || _health.IsAlive) && (_revive == null || !_revive.IsReviving)
+                          && (_inventory == null || !_inventory.IsUsingStationary);
             var moveDir = canMove ? CameraRelative(_input.Move) : Vector3.zero;
             Move(moveDir);
             if (_health == null || _health.State != LifeState.Dead) Rotate(moveDir);

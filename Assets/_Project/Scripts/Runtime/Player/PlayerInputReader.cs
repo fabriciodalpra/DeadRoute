@@ -17,6 +17,9 @@ namespace DeadRoute.Player
         private InputAction _switchWeapon;
         private InputAction _interact;
         private InputAction _shove;
+        private InputAction _usePills;
+        private InputAction _useBandage;
+        private InputAction _give;
 
         [Tooltip("No toque/gamepad, inclinar o joystick direito alem deste valor ja atira (GDD: mira e atira enquanto arrasta).")]
         [Range(0.2f, 1f)] [SerializeField] private float aimFireThreshold = 0.6f;
@@ -30,6 +33,10 @@ namespace DeadRoute.Player
         /// <summary>Interagir/reviver segurado (E, botao Sul do gamepad, botao "Usar" no toque).</summary>
         public bool InteractHeld { get; private set; }
         public bool ShovePressed { get; private set; }
+        public bool UsePillsPressed { get; private set; }
+        public bool UseBandagePressed { get; private set; }
+        /// <summary>Dar pilula / aplicar atadura no aliado mais perto (G, direcional direita, "Dar").</summary>
+        public bool GivePressed { get; private set; }
 
         /// <summary>True quando o mouse se moveu por ultimo (teste no editor).</summary>
         public bool UsingMouse { get; private set; }
@@ -74,6 +81,18 @@ namespace DeadRoute.Player
             _shove.AddBinding("<Keyboard>/f");
             _shove.AddBinding("<Mouse>/rightButton");
             _shove.AddBinding("<Gamepad>/rightShoulder");
+
+            _usePills = new InputAction("UsePills", InputActionType.Button);
+            _usePills.AddBinding("<Keyboard>/1");
+            _usePills.AddBinding("<Gamepad>/dpad/up");
+
+            _useBandage = new InputAction("UseBandage", InputActionType.Button);
+            _useBandage.AddBinding("<Keyboard>/2");
+            _useBandage.AddBinding("<Gamepad>/dpad/down");
+
+            _give = new InputAction("Give", InputActionType.Button);
+            _give.AddBinding("<Keyboard>/g");
+            _give.AddBinding("<Gamepad>/dpad/right");
         }
 
         private void OnEnable()
@@ -86,6 +105,9 @@ namespace DeadRoute.Player
             _switchWeapon?.Enable();
             _interact?.Enable();
             _shove?.Enable();
+            _usePills?.Enable();
+            _useBandage?.Enable();
+            _give?.Enable();
         }
 
         private void OnDisable()
@@ -98,6 +120,10 @@ namespace DeadRoute.Player
             _switchWeapon?.Disable();
             _interact?.Disable();
             _shove?.Disable();
+            _usePills?.Disable();
+            _useBandage?.Disable();
+            _give?.Disable();
+            UsePillsPressed = UseBandagePressed = GivePressed = false;
             InteractHeld = false;
             ShovePressed = false;
             Move = Vector2.zero;
@@ -118,6 +144,9 @@ namespace DeadRoute.Player
             _switchWeapon?.Dispose();
             _interact?.Dispose();
             _shove?.Dispose();
+            _usePills?.Dispose();
+            _useBandage?.Dispose();
+            _give?.Dispose();
         }
 
         private void Update()
@@ -131,6 +160,9 @@ namespace DeadRoute.Player
             SwitchWeaponPressed = _switchWeapon.WasPressedThisFrame();
             InteractHeld = _interact.ReadValue<float>() > 0.5f;
             ShovePressed = _shove.WasPressedThisFrame();
+            UsePillsPressed = _usePills.WasPressedThisFrame();
+            UseBandagePressed = _useBandage.WasPressedThisFrame();
+            GivePressed = _give.WasPressedThisFrame();
 
             if (AimStick.sqrMagnitude > 0.04f)
             {

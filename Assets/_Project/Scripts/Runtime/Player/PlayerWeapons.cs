@@ -43,6 +43,7 @@ namespace DeadRoute.Player
         private PlayerInputReader _input;
         private PlayerHealth _health;
         private PlayerRevive _revive;
+        private PlayerInventory _inventory;
 
         // Dono
         private float _ownerNextFire;
@@ -64,6 +65,7 @@ namespace DeadRoute.Player
             _input = GetComponent<PlayerInputReader>();
             TryGetComponent(out _health);
             TryGetComponent(out _revive);
+            TryGetComponent(out _inventory);
         }
 
         public override void OnNetworkSpawn()
@@ -92,6 +94,7 @@ namespace DeadRoute.Player
         {
             if (_health != null && _health.State == LifeState.Dead) return;
             if (_revive != null && _revive.IsReviving) return;
+            if (_inventory != null && _inventory.IsUsing) return;
 
             var weapon = Equipped;
             if (weapon == null) return;
@@ -138,6 +141,7 @@ namespace DeadRoute.Player
             if (_health != null && !CanShoot()) return;
             if (_reloading.Value) return;
             if (_revive != null && _revive.IsReviving) return;
+            if (_inventory != null && _inventory.IsUsing) return;
 
             var weapon = Equipped;
             if (weapon == null) return;
@@ -241,6 +245,33 @@ namespace DeadRoute.Player
             var magazine = EquippedSlot == PrimarySlot ? _primaryMagazine : _secondaryMagazine;
             if (magazine.Value == 0) return false;
             magazine.Value--;
+            return true;
+        }
+
+        /// <summary>Host: repoe a reserva das armas (pilha de municao). Retorna true se precisava.</summary>
+        public bool RefillReserve(float fraction)
+        {
+            if (!IsServer) return false;
+            var changed = Refill(_primaryId.Value, _primaryReserve, fraction);
+            changed |= Refill(_secondaryId.Value, _secondaryReserve, fraction);
+            return changed;
+        }
+
+        /// <summary>Alguma arma com reserva abaixo do maximo.</summary>
+        public bool NeedsAmmo => NeedsRefill(_primaryId.Value, _primaryReserve.Value) || NeedsRefill(_secondaryId.Value, _secondaryReserve.Value);
+
+        private static bool NeedsRefill(byte weaponId, int reserve)
+        {
+            var weapon = Lookup(weaponId);
+            return weapon != null && !weapon.InfiniteAmmo && reserve < weapon.MaxReserveAmmo;
+        }
+
+        private static bool Refill(byte weaponId, NetworkVariable<ushort> reserve, float fraction)
+        {
+            var weapon = Lookup(weaponId);
+            if (weapon == null || weapon.InfiniteAmmo || reserve.Value >= weapon.MaxReserveAmmo) return false;
+            var amount = Mathf.CeilToInt(weapon.MaxReserveAmmo * Mathf.Clamp01(fraction));
+            reserve.Value = (ushort)Mathf.Min(weapon.MaxReserveAmmo, reserve.Value + amount);
             return true;
         }
 

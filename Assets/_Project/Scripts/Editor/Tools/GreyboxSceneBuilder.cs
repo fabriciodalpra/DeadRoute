@@ -70,6 +70,7 @@ namespace DeadRoute.EditorTools
             SetupGameRules();
             BuildTestHazard();
             BuildTrainingDummies();
+            BuildItemPickups();
             SetupTracers();
             SetupMobileControls();
 
@@ -152,6 +153,7 @@ namespace DeadRoute.EditorTools
             root.AddComponent<PlayerWeapons>();
             root.AddComponent<PlayerRevive>();
             root.AddComponent<PlayerShove>();
+            root.AddComponent<PlayerInventory>();
             var lifeVisual = root.AddComponent<PlayerLifeVisual>();
             var lifeSo = new SerializedObject(lifeVisual);
             lifeSo.FindProperty("visual").objectReferenceValue = visual.transform;
@@ -475,6 +477,44 @@ namespace DeadRoute.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // Mesa da safe room inicial + alguns itens na rua. Cada jogador pega o seu.
+        private static void BuildItemPickups()
+        {
+            var parent = new GameObject("ItemPickups").transform;
+            Pickup(parent, "Item_Pills", new Vector3(-2.8f, 0f, -36f), new Color(0.45f, 0.85f, 0.35f));
+            Pickup(parent, "Item_Bandage", new Vector3(-2.8f, 0f, -37.2f), new Color(0.95f, 0.95f, 0.95f));
+            Pickup(parent, "Item_Molotov", new Vector3(2.8f, 0f, -36f), new Color(0.95f, 0.45f, 0.15f));
+            Pickup(parent, "Item_AmmoPile", new Vector3(2.8f, 0f, -37.2f), new Color(0.75f, 0.65f, 0.15f));
+            Pickup(parent, "Item_Pills", new Vector3(-3.5f, 0f, -8f), new Color(0.45f, 0.85f, 0.35f));
+            Pickup(parent, "Item_Bandage", new Vector3(3.5f, 0f, 12f), new Color(0.95f, 0.95f, 0.95f));
+        }
+
+        private static void Pickup(Transform parent, string itemAsset, Vector3 position, Color color)
+        {
+            var item = AssetDatabase.LoadAssetAtPath<ItemData>($"Assets/_Project/Data/Items/{itemAsset}.asset");
+            if (item == null) return;
+
+            var go = new GameObject("Pickup_" + item.name.Replace("Item_", ""));
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(go.transform, false);
+            var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(mesh.GetComponent<Collider>());
+            mesh.transform.SetParent(visual.transform, false);
+            mesh.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+            mesh.transform.localScale = new Vector3(0.45f, 0.3f, 0.45f);
+            mesh.GetComponent<Renderer>().sharedMaterial = Mat("Item_" + item.Kind, color);
+
+            go.AddComponent<NetworkObject>();
+            var pickup = go.AddComponent<ItemPickup>();
+            var so = new SerializedObject(pickup);
+            so.FindProperty("item").objectReferenceValue = item;
+            so.FindProperty("visual").objectReferenceValue = visual;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static void SetupTracers()
         {
             var go = new GameObject("Tracers");
@@ -571,6 +611,9 @@ namespace DeadRoute.EditorTools
             Button(canvasGo.transform, "SwitchWeapon", new Vector2(1f, 0f), new Vector2(-470f, 330f), "<Gamepad>/buttonNorth", "Troca");
             Button(canvasGo.transform, "Interact", new Vector2(1f, 0f), new Vector2(-300f, 470f), "<Gamepad>/buttonSouth", "Usar");
             Button(canvasGo.transform, "Shove", new Vector2(1f, 0f), new Vector2(-110f, 470f), "<Gamepad>/rightShoulder", "Empurra");
+            Button(canvasGo.transform, "UsePills", new Vector2(0f, 0f), new Vector2(120f, 520f), "<Gamepad>/dpad/up", "Pilula");
+            Button(canvasGo.transform, "UseBandage", new Vector2(0f, 0f), new Vector2(290f, 520f), "<Gamepad>/dpad/down", "Atadura");
+            Button(canvasGo.transform, "Give", new Vector2(0f, 0f), new Vector2(460f, 520f), "<Gamepad>/dpad/right", "Dar");
         }
 
         private static void Stick(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath)

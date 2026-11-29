@@ -133,6 +133,12 @@ namespace DeadRoute.Player
             if (resetDowns) Downs = 0;
         }
 
+        /// <summary>Tira o jogador da ultima chance (atadura).</summary>
+        public void ResetDowns()
+        {
+            if (State == LifeState.Alive) Downs = 0;
+        }
+
         /// <summary>Cura temporaria (pilula), limitada ao que falta para o maximo.</summary>
         public void AddTemporary(float amount)
         {

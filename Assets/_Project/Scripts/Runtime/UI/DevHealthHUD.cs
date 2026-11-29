@@ -16,6 +16,7 @@ namespace DeadRoute.UI
         private PlayerHealth _health;
         private PlayerWeapons _weapons;
         private PlayerRevive _revive;
+        private PlayerInventory _inventory;
         private PlayerController _cachedFor;
         private GUIStyle _label;
         private GUIStyle _banner;
@@ -35,6 +36,7 @@ namespace DeadRoute.UI
                 _health = local.GetComponent<PlayerHealth>();
                 _weapons = local.GetComponent<PlayerWeapons>();
                 _revive = local.GetComponent<PlayerRevive>();
+                _inventory = local.GetComponent<PlayerInventory>();
             }
             if (_health == null || !_health.IsSpawned) return;
 
@@ -51,9 +53,10 @@ namespace DeadRoute.UI
                 GUI.Label(new Rect(0, height * 0.18f, width, 50), "<b><color=#ff4040>HORDA!</color></b>", _banner);
             }
 
-            GUILayout.BeginArea(new Rect(12, height - 205, 340, 195), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(12, height - 240, 360, 230), GUI.skin.box);
             GUILayout.Label(StatusText(), _label);
             GUILayout.Label(WeaponText(), _label);
+            GUILayout.Label(ItemsText(), _label);
             var revive = ReviveText();
             if (revive.Length > 0) GUILayout.Label(revive, _label);
 
@@ -64,6 +67,22 @@ namespace DeadRoute.UI
             GUILayout.EndHorizontal();
 #endif
             GUILayout.EndArea();
+        }
+
+        private string ItemsText()
+        {
+            if (_inventory == null) return "";
+            var pills = _inventory.Pills != null ? "<color=#9be27a>Pilula</color>" : "<color=#666666>Pilula</color>";
+            var bandage = _inventory.Bandage != null ? "<color=#ffffff>Atadura</color>" : "<color=#666666>Atadura</color>";
+            var throwable = _inventory.Throwable != null ? $"<color=#ff9a55>{_inventory.Throwable.DisplayName}</color>" : "<color=#666666>Arremesso</color>";
+            var text = $"[1] {pills}  [2] {bandage}  {throwable}";
+            var inUse = _inventory.UsingItem;
+            if (inUse != null)
+            {
+                var who = _inventory.UsingOnAlly ? " no aliado" : "";
+                text += $"\n<color=#7fd0ff>Usando {inUse.DisplayName}{who} {_inventory.UseProgress * 100f:0}%</color>";
+            }
+            return text;
         }
 
         private string ReviveText()

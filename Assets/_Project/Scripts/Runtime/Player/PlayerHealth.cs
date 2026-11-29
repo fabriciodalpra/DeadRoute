@@ -25,6 +25,8 @@ namespace DeadRoute.Player
         private static readonly List<PlayerHealth> AllPlayers = new();
 
         private HealthModel _model;
+        private float _healRemaining;
+        private float _healPerSecond;
 
         /// <summary>Jogadores spawnados neste aparelho (a IA no host itera esta lista, sem Find).</summary>
         public static IReadOnlyList<PlayerHealth> All => AllPlayers;
@@ -44,6 +46,8 @@ namespace DeadRoute.Player
             }
         }
         public bool IsAlive => _state.Value == LifeState.Alive;
+        /// <summary>Vivo e abaixo do maximo (pode usar cura).</summary>
+        public bool IsHurt => IsAlive && Total < MaxHealth - 0.5f;
         public bool CanReceiveDamage => IsSpawned && _state.Value != LifeState.Dead;
 
         /// <summary>Só no host: dano ja escalado que este jogador recebeu (interrompe reviver etc.).</summary>
@@ -85,6 +89,25 @@ namespace DeadRoute.Player
         {
             if (!IsServer || _model == null) return;
 
+            if (_healRemaining > 0f)
+            {
+                if (_model.State != LifeState.Alive)
+                {
+                    _healRemaining = 0f;
+                }
+                else
+                {
+                    var step = Mathf.Min(_healRemaining, _healPerSecond * Time.deltaTime);
+                    _healRemaining -= step;
+                    _model.HealPermanent(step, resetDowns: false);
+                    if (_healRemaining <= 0f || Mathf.Abs(_health.Value - _model.Health) >= PublishThreshold)
+                    {
+                        _health.Value = _model.Health;
+                        _temporary.Value = _model.TemporaryHealth;
+                    }
+                }
+            }
+
             var changed = _model.Tick(Time.deltaTime);
             Publish(force: changed);
             if (changed) LogState();
@@ -110,6 +133,16 @@ namespace DeadRoute.Player
         {
             if (!IsServer || _model == null) return;
             _model.HealPermanent(amount);
+            Publish(force: true);
+        }
+
+        /// <summary>Host: cura permanente aplicada aos poucos (atadura). Zera as quedas na hora.</summary>
+        public void StartHealOverTime(float amount, float seconds)
+        {
+            if (!IsServer || _model == null || _model.State != LifeState.Alive || amount <= 0f) return;
+            _model.ResetDowns();
+            _healRemaining = amount;
+            _healPerSecond = seconds > 0f ? amount / seconds : amount;
             Publish(force: true);
         }
 

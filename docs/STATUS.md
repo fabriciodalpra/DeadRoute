@@ -50,6 +50,12 @@
   também empurram e atordoam (`ZombieAgent.Stagger`).
 - Ponto fraco (D13): `Combat/WeakPointRules` (costas), `Combat/IBackWeakPoint` (zumbis e alvos de treino),
   `Combat/WeakPoint` (partes marcadas na altura do tiro; os alvos de treino têm uma placa laranja do lado direito).
+- Itens: `Interaction/PlayerInventory` (slots pílula, atadura, arremessável; [1]/↑ pílula, [2]/↓ atadura,
+  G/→ "Dar": passa pílula ao aliado mais perto sem pílula ou aplica atadura no aliado ferido; atadura deixa parado
+  4 s e cura 60 em 8 s, zera as quedas; não atira usando item) e `Interaction/ItemPickup` (coleta automática com
+  slot livre, cada jogador pega o seu, some só para quem pegou; pilha de munição não acaba). Mesa na safe room
+  inicial (pílula, atadura, molotov, munição) + pílula e atadura na rua.
+- Testado em Play: coleta, pílula (+40 temporária), atadura (cura até 100), pilha de munição, passar pílula.
 - Testado em Play (pistola 20 de dano): frente 20, costas 40, placa marcada 40, lado sem placa 20.
 - Testado em Play (host local): empurrão atordoa 10 zumbis da horda e afasta o da frente.
 - Testado em Play (host local): horda de 16 nasce nos becos e cerca o jogador.
