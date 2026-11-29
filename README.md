@@ -5,6 +5,10 @@ Plano completo: https://claude.ai/artifact/R1AXavc2Stx3xtEnD2UXNf
 
 Estado atual: **M0 Fundação** em greybox (sem o pacote Synty ainda).
 
+Documentação: [`docs/STATUS.md`](docs/STATUS.md) · [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`docs/GDD.md`](docs/GDD.md) ·
+[`docs/TECH.md`](docs/TECH.md) · [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) · [`docs/ASSET_PIPELINE.md`](docs/ASSET_PIPELINE.md) ·
+[`docs/DECISIONS.md`](docs/DECISIONS.md). Para continuar com o Claude Code: abra esta pasta e rode `/status`.
+
 ## Primeira abertura
 
 1. Unity Hub > **Add > Add project from disk** > escolha esta pasta.
@@ -43,6 +47,6 @@ Assets/_Project/
     UI/                DevLobbyUI (provisório), MobileControls
   Scripts/Editor/
     Bootstrap/         PackageInstaller (sem dependências, roda primeiro)
-    Tools/             ProjectSetup, GreyboxSceneBuilder
+    Tools/             ProjectSetup, GreyboxSceneBuilder, DeadRouteBatch
   Scenes/ Prefabs/ Greybox/ Settings/   (gerados pelos menus)
 ```

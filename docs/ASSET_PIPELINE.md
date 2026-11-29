@@ -1,0 +1,45 @@
+# Dead Route — Pipeline de assets (greybox → Synty)
+
+Pacote alvo: **POLYGON Apocalypse Pack (Synty)** —
+https://assetstore.unity.com/packages/3d/environments/urban/polygon-apocalypse-pack-art-by-synty-154193
+Compra planejada no início do M3. Até lá, tudo é greybox.
+
+## Regras do greybox (valem desde já)
+
+- **Visual separado da lógica.** Todo prefab (jogador, zumbi, arma, porta, item) tem um filho `Visual`.
+  Trocar o modelo = trocar só esse filho. Scripts nunca referenciam meshes ou materiais do visual por nome.
+- **Colisores próprios.** Colisão e NavMesh usam formas simples (`CharacterController`, Box/Capsule), nunca MeshCollider da arte.
+- **Personagens humanoides.** Quando o M1 precisar de animação, o boneco cinza passa a ser um modelo humanoide
+  (ex.: o padrão do Mixamo) com Avatar humanoide; os personagens Synty entram com o mesmo Animator Controller.
+- **Pontos de encaixe nas armas.** `Muzzle`, `Grip`, `SupportHand` são transforms no prefab da arma.
+- **Escala real.** Jogador 1,8 m; rua ≥ 6 m (a cena de teste usa 8 m); portas ≥ 2,4 m; grid de 1 m.
+- **Cenário por módulos.** Greybox com ProBuilder; cada bloco cinza corresponde a um módulo Synty equivalente.
+- **Materiais, luz e VFX finais só no M3.**
+
+## Checklist de import (M3)
+
+1. Antes de comprar: conferir a aba *Package Content* (animações incluídas? URP?). A página não informa.
+2. Importar em `Assets/Synty/...` (pasta ignorada no git público; ver `.gitignore`). Nunca editar arquivos do pacote:
+   criar variantes de prefab em `Assets/_Project/Art/`.
+3. Converter materiais para URP (pacotes Synty recentes trazem conversão/shaders URP; senão, Render Pipeline Converter).
+4. Medir o grid dos módulos de prédio e ajustar o greybox se for diferente de 1 m.
+5. Texturas: compressão ASTC no perfil Android; atlas único da Synty preserva o batching.
+6. Personagens: Rig = Humanoid; conferir mapeamento do Avatar; reaproveitar Animator Controller do greybox.
+7. Zumbis: variar materiais/cores para silhueta e leitura dos especiais.
+8. Armas: criar prefab variante por arma com `WeaponData` e transforms de encaixe.
+9. Rodar o teste de desempenho no celular intermediário após cada lote importado.
+
+## Animações
+
+- Fonte principal: **Mixamo** (grátis). Baixar "Without Skin" para clipes, "With Skin" só para o boneco base.
+- Conjunto mínimo do jogador: idle, andar/correr em 8 direções (strafe), sprint, esquiva, recarga por arma,
+  arremesso, corpo a corpo (combo 3), caído (idle + atirando), reviver (dar e receber), impulso/escalar, empurrar, morte.
+- Zumbis: 2–3 andar, 2 correr, 2 ataques, 2 reações a tiro, 2 mortes, levantar do chão.
+- Especiais e bosses: clipes próprios com telegraph claro (≥ 0,5 s antes do golpe).
+- Import: Rig Humanoid, *Root Transform* travado em Y, *Loop Time* nos ciclos; nomes `DR_<Personagem>_<Ação>`.
+
+## Som
+
+- Sonniss GDC Game Audio Bundle (uso comercial grátis), Freesound (apenas CC0), packs pagos se faltar algo.
+- Guardar a licença/fonte de cada arquivo em `Assets/_Project/Audio/CREDITS.md`.
+- Formato: WAV no projeto; import Vorbis, mono para SFX 3D, *Load Type* conforme tamanho (Decompress On Load para curtos).

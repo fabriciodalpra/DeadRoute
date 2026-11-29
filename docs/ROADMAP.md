@@ -1,0 +1,92 @@
+# Dead Route — Roadmap
+
+Total estimado: 28–30 semanas em meio período. Cada marco termina com um **portão**: só avança quando o portão passa.
+Desde o M0, todo marco é testado em **build Android num celular de verdade**, não só no editor.
+Ponto de decisão de compra do pacote Synty: fim do M2.
+
+Legenda: `[x]` feito · `[~]` código escrito, falta testar no Unity · `[ ]` a fazer
+
+---
+
+## M0 — Fundação (2 semanas) ← ATUAL
+
+Portão: **4 celulares na mesma sala online, andando sem lag perceptível.**
+
+- [x] Projeto Unity 6 + estrutura `Assets/_Project`, `.gitignore`, `.gitattributes` (LFS)
+- [x] Instalador automático de pacotes (`PackageInstaller`)
+- [x] Configuração URP mobile + Android (menu **Dead Route > 2**)
+- [~] Sessões online por código (Sessions + Relay) e conexão local por IP (`SessionManager`) — host local testado
+- [x] Lobby provisório (`DevLobbyUI`)
+- [~] Jogador: movimento twin-stick, corrida, rotação para a mira (`PlayerController`, `PlayerInputReader`)
+- [~] Câmera top-down que se ajusta à proporção da tela (`TopDownCamera`)
+- [~] Joysticks de toque (`MobileControls` + `OnScreenStick`)
+- [x] Cena greybox de teste gerada por script (menu **Dead Route > 3**)
+- [x] Abrir no Unity e zerar erros de compilação
+- [ ] Testar 4 jogadores com Multiplayer Play Mode
+- [ ] Vincular projeto ao Unity Cloud e testar Relay
+- [ ] Build Android e teste em 2+ celulares na mesma sala por 4G/Wi-Fi
+- [x] `git init` + primeiro commit; remoto `github.com/fabriciodalpra/DeadRoute` (falta configurar Git LFS)
+
+## M1 — Combate (4 semanas)
+
+Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
+
+- [ ] `Data/`: `WeaponData`, `EnemyData`, `ItemData`, `DifficultyData` (ScriptableObjects)
+- [ ] Vida do jogador em `NetworkVariable`; dano validado no host
+- [ ] Armas: hitscan com traçante, recarga, munição, troca de arma; uma de cada categoria em greybox
+- [ ] Corpo a corpo com empurrão; arremessáveis (molotov, granada, bomba de barulho)
+- [ ] Zumbi comum (Andarilho, Corredor) com NavMesh, ataque e morte; pool
+- [ ] `ZombieSyncManager`: sincronização compacta de muitos zumbis a 10–15 Hz
+- [ ] Hordas simples por gatilho de área
+- [ ] Inventário com 6 slots; drops por jogador
+- [ ] Pílula e atadura (inclusive em aliado, passar pílula)
+- [ ] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate
+- [ ] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate
+- [ ] Teste de desempenho: 50 zumbis a 30 fps no celular intermediário
+
+## M2 — Co-op e IA (4 semanas)
+
+Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir compra do pacote.
+
+- [ ] `CoopInteractable` genérico (mín. jogadores, tempo, cancelamento) validado no host
+- [ ] Muro com impulso + corda; portão pesado; alavancas duplas; empurrar veículo
+- [ ] Especiais: Brutamontes, Cuspidor, Agarrador, Gritador, Inchado (com sons de aviso)
+- [ ] Diretor de IA: intensidade por jogador, ciclo tensão/pico/calmaria, spawn fora da câmera, loot dinâmico
+- [ ] Boss 1: Carrasco (frente blindada, costas fracas)
+- [ ] Escalonamento por número de jogadores e por dificuldade
+- [ ] Safe rooms: porta que fecha com todos os vivos dentro, transição de fase
+- [ ] Layout completo da Fase 1 (Bairro Perdido) em ProBuilder, com crescendo do alarme do posto
+- [ ] Cutaway de telhados/paredes
+
+## M3 — Fatia vertical (4 semanas)
+
+Portão: **Fase 1 com cara de jogo pronto, aprovada em playtest.**
+
+- [ ] Comprar Polygon Apocalypse; importar e converter materiais para URP (ver `docs/ASSET_PIPELINE.md`)
+- [ ] Medir o grid dos módulos e ajustar greybox
+- [ ] Trocar `Visual` de jogadores, zumbis e armas pelos modelos Synty
+- [ ] Animações (Mixamo): locomoção 8 direções, camadas de arma, caído, reviver, escalada; Animation Rigging
+- [ ] Cenário da Fase 1 com módulos Synty; iluminação e pós mobile
+- [ ] Som: mixer, armas, zumbis, ambiente, música adaptativa
+- [ ] UI final: menu principal, lobby (UI Toolkit), HUD, resultados, opções
+- [ ] Perfis de qualidade Baixo/Médio/Alto
+
+## M4 — Fases 2 a 4 (10–12 semanas)
+
+Portão: **Campanha completa jogável, do lobby ao resgate.**
+
+- [ ] Fase 2 Centro em Chamas + Colosso + crescendo da ponte
+- [ ] Fase 3 Estação Escura + Mãe da Horda + crescendo do gerador + lanterna
+- [ ] Fase 4 Última Barricada + Abominação + defesa do heliponto
+- [ ] Progresso entre fases (vida/itens carregam) e salvamento na safe room
+- [ ] Balanceamento por dificuldade
+
+## M5 — Polimento (4 semanas)
+
+Portão: **Build pronta para lançar, testada em celular médio e tablet.**
+
+- [ ] Otimização Android, Adaptive Performance, escala dinâmica de resolução
+- [ ] Reconexão em 60 s; tratamento de app em segundo plano
+- [ ] Playtests externos; correção de bugs de rede
+- [ ] Opcional: bots para jogar solo, chat de voz (Vivox)
+- [ ] Ficha da Google Play, classificação etária, política de privacidade

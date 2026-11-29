@@ -26,3 +26,7 @@ crashlytics-build.properties
 # Pacotes comprados da Asset Store (Synty etc.) nao vao para o git publico
 /[Aa]ssets/Synty/
 /[Aa]ssets/PolygonApocalypse/
+
+# Capturas do MCP for Unity
+/[Aa]ssets/[Ss]creenshots/
+/[Aa]ssets/[Ss]creenshots.meta

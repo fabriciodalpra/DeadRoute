@@ -19,11 +19,14 @@ namespace DeadRoute.EditorTools
         private const string PipelinePath = SettingsFolder + "/DR_Mobile_URP.asset";
 
         [MenuItem("Dead Route/2. Configurar projeto (URP + Android)", priority = 2)]
-        private static void Configure()
+        private static void Configure() => ConfigureAll(offerPlatformSwitch: true);
+
+        /// <summary>Usado pelo menu e pelo DeadRouteBatch (sem trocar de plataforma no batchmode).</summary>
+        internal static void ConfigureAll(bool offerPlatformSwitch)
         {
             ConfigureUrp();
             ConfigurePlayer();
-            ConfigureAndroid();
+            ConfigureAndroid(offerPlatformSwitch);
             AssetDatabase.SaveAssets();
             Debug.Log("[Dead Route] Projeto configurado. Proximo passo: Dead Route > 3. Gerar cena de teste.");
         }
@@ -94,7 +97,7 @@ namespace DeadRoute.EditorTools
             PlayerSettings.runInBackground = true;
         }
 
-        private static void ConfigureAndroid()
+        private static void ConfigureAndroid(bool offerPlatformSwitch)
         {
             var android = NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, "com.dalpra.deadroute");
@@ -105,7 +108,7 @@ namespace DeadRoute.EditorTools
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,
                 new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
 
-            if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android) return;
+            if (!offerPlatformSwitch || EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android) return;
 
             if (BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
             {

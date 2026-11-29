@@ -1,0 +1,57 @@
+# Dead Route — Status atual
+
+> Atualize este arquivo ao fim de cada sessão de trabalho (o que mudou, o que falta, problemas conhecidos).
+
+**Última atualização:** 2026-11-29
+**Marco:** M0 — Fundação
+**Estado:** projeto aberto no Unity 6000.3.11f1, compila sem erros; menus 2 e 3 rodados; Play com **Host local** funcionando (jogador nasce na safe room, câmera segue, lobby 1/4).
+
+## Testado em 2026-11-29
+
+- Pacotes instalados (versões em `Packages/packages-lock.json`). Removido `com.unity.modules.vibration` (não existe no 6.3).
+- URP mobile ativo (`Settings/DR_Mobile_URP.asset`), cena `Scenes/Greybox_Test.unity` e `Prefabs/Player.prefab` gerados.
+- Host local na porta 7777 OK. Console só com avisos inofensivos (Leak Detected de 1 alocação persistente, depth memoryless do URP).
+- **Unity MCP** (pacote `com.coplaydev.unity-mcp` v10.0.0) instalado: o Claude Code lê o Console, roda menus e entra em Play
+  com o editor aberto. Servidor HTTP em `127.0.0.1:8765` (a 8080 está ocupada por outro app nesta máquina).
+- Módulo Android Build Support instalado no Hub.
+
+## O que existe
+
+| Arquivo | O que faz |
+| --- | --- |
+| `Packages/manifest.json` | Só módulos base + uGUI; o resto é instalado pelo `PackageInstaller` |
+| `Scripts/Editor/Bootstrap/PackageInstaller.cs` | Na primeira abertura, pergunta e instala URP, Input System, NGO, Multiplayer Services, Multiplayer Play Mode, AI Navigation, Animation Rigging, ProBuilder. Menu **Dead Route > 1** |
+| `Scripts/Editor/Tools/ProjectSetup.cs` | Menu **Dead Route > 2**: cria e ativa URP mobile; configura Player e Android |
+| `Scripts/Editor/Tools/GreyboxSceneBuilder.cs` | Menu **Dead Route > 3**: gera `Scenes/Greybox_Test.unity`, `Prefabs/Player.prefab`, materiais greybox |
+| `Scripts/Editor/Tools/DeadRouteBatch.cs` | Entradas para `-executeMethod` (setup e cena sem abrir o editor) |
+| `Scripts/Runtime/Net/SessionManager.cs` | Criar/entrar em sala online (código) e local (IP); sair; 30 fps no celular |
+| `Scripts/Runtime/Net/OwnerNetworkTransform.cs` | NetworkTransform com autoridade do dono |
+| `Scripts/Runtime/Player/PlayerController.cs` | Movimento relativo à câmera, corrida, rotação para a mira, cor por jogador, spawn |
+| `Scripts/Runtime/Player/PlayerInputReader.cs` | Input twin-stick (gamepad/joysticks de toque, teclado+mouse) |
+| `Scripts/Runtime/CameraRig/TopDownCamera.cs` | Câmera 55° que segue o jogador local e ajusta à proporção da tela |
+| `Scripts/Runtime/Level/SpawnPoints.cs` | 4 pontos de nascimento na safe room |
+| `Scripts/Runtime/UI/DevLobbyUI.cs` | Lobby provisório (IMGUI) |
+| `Scripts/Runtime/UI/MobileControls.cs` | Mostra joysticks só no celular |
+| `tools/unity-batch.sh` | Roda o Unity em batchmode: checa compilação ou executa métodos do `DeadRouteBatch` (editor fechado) |
+
+## Próximos passos (em ordem)
+
+1. ~~Abrir no Unity, instalar pacotes, rodar menus 2 e 3, zerar erros, Play com Host local.~~ Feito.
+3. Testar 4 jogadores com Multiplayer Play Mode.
+4. Vincular ao Unity Cloud, ativar Relay, testar **Criar sala / Entrar com código**.
+5. Build Android em 2 celulares.
+6. Git já iniciado com remoto no GitHub; falta `git lfs install` antes de entrar arte e áudio.
+7. Começar M1 (ver `docs/ROADMAP.md`).
+
+## Riscos e pontos a verificar na primeira compilação
+
+- APIs que podem ter mudado entre versões de pacote (verificar primeiro se der erro):
+  - `SessionOptions.WithRelayNetwork()`, `MultiplayerService.Instance.CreateSessionAsync/JoinSessionByCodeAsync`,
+    `ISession.LeaveAsync()` (Multiplayer Services);
+  - `NetworkTransform.OnIsServerAuthoritative()` (NGO 2.x; alternativa: propriedade `AuthorityMode = Owner`);
+  - `UniversalRenderPipelineAsset.Create(...)` e setters do asset (URP 17);
+  - `OnScreenStick.controlPath` / `movementRange` (Input System).
+- Se o Input System pedir para trocar *Active Input Handling*, aceitar (ou usar "Both").
+- Se o prefab do jogador não estiver na lista de Network Prefabs, o `SessionManager` registra em runtime;
+  conferir aviso no Console.
+- `ProjectVersion.txt` aponta 6000.3.11f1; o Hub pode pedir para escolher outra versão instalada.

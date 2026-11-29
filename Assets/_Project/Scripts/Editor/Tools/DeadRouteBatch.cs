@@ -1,0 +1,49 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace DeadRoute.EditorTools
+{
+    /// <summary>
+    /// Entradas para rodar sem abrir o editor (Claude Code / CI):
+    ///   tools/unity-batch.sh DeadRoute.EditorTools.DeadRouteBatch.SetupAndBuildScene
+    /// O editor do projeto precisa estar fechado.
+    /// </summary>
+    public static class DeadRouteBatch
+    {
+        /// <summary>Configura URP + Android (sem trocar de plataforma) e gera a cena de teste.</summary>
+        public static void SetupAndBuildScene()
+        {
+            ProjectSetup.ConfigureAll(offerPlatformSwitch: false);
+            GreyboxSceneBuilder.Build();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Dead Route] Batch: setup e cena concluidos.");
+        }
+
+        /// <summary>Só gera a cena de teste de novo.</summary>
+        public static void BuildScene()
+        {
+            GreyboxSceneBuilder.Build();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Gera um APK de desenvolvimento em Builds/Android/DeadRoute-dev.apk.</summary>
+        public static void BuildAndroidDev()
+        {
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/_Project/Scenes/Greybox_Test.unity" },
+                locationPathName = "Builds/Android/DeadRoute-dev.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.Development,
+            };
+
+            EditorUserBuildSettings.buildAppBundle = false;
+            var report = BuildPipeline.BuildPlayer(options);
+            Debug.Log($"[Dead Route] Build Android: {report.summary.result}, {report.summary.totalErrors} erro(s).");
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+            }
+        }
+    }
+}

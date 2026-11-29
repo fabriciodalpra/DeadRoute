@@ -30,7 +30,7 @@ namespace DeadRoute.EditorTools
         private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player;
 
         [MenuItem("Dead Route/3. Gerar cena de teste (greybox)", priority = 3)]
-        private static void Build()
+        internal static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
