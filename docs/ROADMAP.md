@@ -32,7 +32,7 @@ Portão: **4 celulares na mesma sala online, andando sem lag perceptível.**
 Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 
 - [x] `Data/`: `WeaponData`, `EnemyData`, `ItemData`, `DifficultyData`, `PlayerData`, `DataRegistry` + menu **Dead Route > 4**
-- [ ] Vida do jogador em `NetworkVariable`; dano validado no host
+- [x] Vida do jogador em `NetworkVariable`; dano validado no host (`PlayerHealth`, `HealthModel`, `DamageRules`, 18 testes EditMode)
 - [ ] Armas: hitscan com traçante, recarga, munição, troca de arma; uma de cada categoria em greybox
 - [ ] Corpo a corpo com empurrão; arremessáveis (molotov, granada, bomba de barulho)
 - [ ] Zumbi comum (Andarilho, Corredor) com NavMesh, ataque e morte; pool
@@ -40,7 +40,7 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 - [ ] Hordas simples por gatilho de área
 - [ ] Inventário com 6 slots; drops por jogador
 - [ ] Pílula e atadura (inclusive em aliado, passar pílula)
-- [ ] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate
+- [~] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate (regras e estado prontos; falta a interação de reviver e o armário)
 - [ ] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate
 - [ ] Teste de desempenho: 50 zumbis a 30 fps no celular intermediário
 

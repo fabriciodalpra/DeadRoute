@@ -105,9 +105,9 @@ namespace DeadRoute.EditorTools
         private static void BuildItems()
         {
             Item("Pills", i => i.EditorSetupHeal(1, "Pilula", ItemKind.Pills, InventorySlot.Pills,
-                use: 0.5f, move: true, onAlly: false, give: true, heal: 40, temporary: true, decay: 1f, over: 0));
+                use: 0.5f, move: true, onAlly: false, give: true, heal: 40, temporary: true, over: 0));
             Item("Bandage", i => i.EditorSetupHeal(2, "Atadura", ItemKind.Bandage, InventorySlot.Bandage,
-                use: 4f, move: false, onAlly: true, give: false, heal: 60, temporary: false, decay: 0, over: 8f));
+                use: 4f, move: false, onAlly: true, give: false, heal: 60, temporary: false, over: 8f));
             Item("Molotov", i => i.EditorSetupThrowable(3, "Molotov", rangeM: 12, radius: 3.5f, dmg: 25, duration: 8, lure: false));
             Item("Grenade", i => i.EditorSetupThrowable(4, "Granada", rangeM: 14, radius: 5f, dmg: 150, duration: 0, lure: true));
             Item("NoiseBomb", i => i.EditorSetupThrowable(5, "Bomba de barulho", rangeM: 14, radius: 12f, dmg: 0, duration: 6, lure: true));

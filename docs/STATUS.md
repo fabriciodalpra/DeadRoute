@@ -3,7 +3,7 @@
 > Atualize este arquivo ao fim de cada sessão de trabalho (o que mudou, o que falta, problemas conhecidos).
 
 **Última atualização:** 2026-11-29
-**Marco:** M0 — Fundação
+**Marco:** M1 — Combate (M0 completo exceto teste em celulares)
 **Estado:** projeto aberto no Unity 6000.3.11f1, compila sem erros; menus 2 e 3 rodados; Play com **Host local** funcionando (jogador nasce na safe room, câmera segue, lobby 1/4).
 
 ## Testado em 2026-11-29
@@ -19,6 +19,16 @@
   com o editor aberto. Servidor HTTP em `127.0.0.1:8765` (a 8080 está ocupada por outro app nesta máquina).
 - Módulo Android Build Support instalado; plataforma trocada para Android (menu 2). APK de desenvolvimento gerado com sucesso
   (`Builds/Android/DeadRoute-dev.apk`, ~57 MB). Falta instalar e testar em celular.
+
+## M1 em andamento
+
+- Dados: `Scripts/Runtime/Data/` + assets em `Assets/_Project/Data/` (menu **Dead Route > 4**, não sobrescreve ajustes).
+- Vida: `Player/HealthModel` (regras puras), `Player/PlayerHealth` (rede, host decide), `Combat/DamageRules`,
+  `Combat/DamageVolume` (área de dano; na cena há `TestHazard_Fire` laranja perto da safe room), `Core/GameRules`
+  (registro + dificuldade), `Presentation/PlayerLifeVisual` (caído deitado, morto some), `UI/DevHealthHUD`
+  (vida + botões de teste no editor/dev build).
+- Testes: `Assets/_Project/Tests/EditMode` (Window > General > Test Runner, ou `run_tests` pelo MCP). 18 passando.
+- Testado em Play (host local): fogo derruba, dano em caído mata, reviver volta com 1 + 29 temporária.
 
 ## O que existe
 

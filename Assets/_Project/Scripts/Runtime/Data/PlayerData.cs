@@ -8,6 +8,8 @@ namespace DeadRoute.Data
     {
         [Header("Vida")]
         [Min(1)] [SerializeField] private float maxHealth = 100f;
+        [Tooltip("HP por segundo que a vida temporaria (pilula, reviver) perde.")]
+        [Min(0)] [SerializeField] private float temporaryDecayPerSecond = 1f;
 
         [Header("Caido e reviver")]
         [Tooltip("Segundos de sangramento antes de morrer quando caido.")]
@@ -18,6 +20,8 @@ namespace DeadRoute.Data
         [Min(0.5f)] [SerializeField] private float reviveRange = 1.8f;
         [Tooltip("HP temporario ao ser revivido.")]
         [Min(1)] [SerializeField] private float reviveTemporaryHealth = 30f;
+        [Tooltip("Dano que um jogador caido aguenta: cada ponto de dano corta BleedOutSeconds / este valor segundos.")]
+        [Min(1)] [SerializeField] private float downedDamageCapacity = 100f;
         [Tooltip("Dano unico que interrompe o reviver.")]
         [Min(0)] [SerializeField] private float reviveInterruptDamage = 15f;
         [Tooltip("Quedas permitidas antes da proxima ser morte (2 = a 3a queda mata).")]
@@ -27,6 +31,8 @@ namespace DeadRoute.Data
         [Min(0)] [SerializeField] private float rollCooldown = 3f;
 
         public float MaxHealth => maxHealth;
+        public float TemporaryDecayPerSecond => temporaryDecayPerSecond;
+        public float DownedDamageCapacity => downedDamageCapacity;
         public float BleedOutSeconds => bleedOutSeconds;
         public float ReviveSeconds => reviveSeconds;
         public float ReviveRange => reviveRange;

@@ -25,6 +25,7 @@ namespace DeadRoute.EditorTools
             "com.unity.ai.navigation",
             "com.unity.animation.rigging",
             "com.unity.probuilder",
+            "com.unity.test-framework",
         };
 
         private const string AskedKey = "DeadRoute.PackagesAsked";

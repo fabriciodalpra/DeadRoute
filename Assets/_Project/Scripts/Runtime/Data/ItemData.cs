@@ -22,10 +22,8 @@ namespace DeadRoute.Data
 
         [Header("Cura")]
         [Min(0)] [SerializeField] private float healAmount;
-        [Tooltip("Cura temporaria decai com o tempo (pilula).")]
+        [Tooltip("Cura temporaria decai com o tempo (pilula). A taxa fica em PlayerData.")]
         [SerializeField] private bool temporaryHealth;
-        [Tooltip("HP por segundo que a cura temporaria perde.")]
-        [Min(0)] [SerializeField] private float temporaryDecayPerSecond = 1f;
         [Tooltip("Segundos em que a cura permanente e aplicada (atadura).")]
         [Min(0)] [SerializeField] private float healOverSeconds;
 
@@ -53,7 +51,6 @@ namespace DeadRoute.Data
         public bool CanGiveToAlly => canGiveToAlly;
         public float HealAmount => healAmount;
         public bool TemporaryHealth => temporaryHealth;
-        public float TemporaryDecayPerSecond => temporaryDecayPerSecond;
         public float HealOverSeconds => healOverSeconds;
         public float ThrowRange => throwRange;
         public float EffectRadius => effectRadius;
@@ -64,11 +61,11 @@ namespace DeadRoute.Data
 
 #if UNITY_EDITOR
         public void EditorSetupHeal(byte newId, string name, ItemKind newKind, InventorySlot newSlot,
-            float use, bool move, bool onAlly, bool give, float heal, bool temporary, float decay, float over)
+            float use, bool move, bool onAlly, bool give, float heal, bool temporary, float over)
         {
             id = newId; displayName = name; kind = newKind; slot = newSlot;
             useTime = use; canMoveWhileUsing = move; canUseOnAlly = onAlly; canGiveToAlly = give;
-            healAmount = heal; temporaryHealth = temporary; temporaryDecayPerSecond = decay; healOverSeconds = over;
+            healAmount = heal; temporaryHealth = temporary; healOverSeconds = over;
         }
 
         public void EditorSetupThrowable(byte newId, string name, float rangeM, float radius, float dmg,

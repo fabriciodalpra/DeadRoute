@@ -104,6 +104,8 @@ GameObject:
   - component: {fileID: 693393641003450361}
   - component: {fileID: 877234429844614152}
   - component: {fileID: 2099334926050887700}
+  - component: {fileID: 2127741122880672738}
+  - component: {fileID: 2336909826696692297}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -164,16 +166,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 0
+  GlobalObjectIdHash: 1818652311
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 0
+  m_InScenePlaced: 1
   ActiveSceneSynchronization: 0
-  SceneMigrationSynchronization: 1
+  SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
   DontDestroyWithOwner: 0
   AutoObjectParentSync: 1
@@ -255,6 +257,32 @@ MonoBehaviour:
   turnSpeed: 900
   gravity: -20
   bodyRenderer: {fileID: 8759025134080089424}
+--- !u!114 &2127741122880672738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2594477767969342634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27e335b66802a46d5b9889d0a0d79ac3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Player.PlayerHealth
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &2336909826696692297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2594477767969342634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842b7d38a8a864917b2c4c6a7809a336, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Presentation.PlayerLifeVisual
+  visual: {fileID: 1204413374396121279}
 --- !u!1 &6758813857996651489
 GameObject:
   m_ObjectHideFlags: 0

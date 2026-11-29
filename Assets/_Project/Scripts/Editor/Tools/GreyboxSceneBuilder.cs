@@ -1,7 +1,11 @@
 using DeadRoute.CameraRig;
+using DeadRoute.Combat;
+using DeadRoute.Core;
+using DeadRoute.Data;
 using DeadRoute.Level;
 using DeadRoute.Net;
 using DeadRoute.Player;
+using DeadRoute.Presentation;
 using DeadRoute.UI;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -27,7 +31,9 @@ namespace DeadRoute.EditorTools
         private const string PlayerPrefabPath = Root + "/Prefabs/Player.prefab";
         private const string MaterialFolder = Root + "/Greybox/Materials";
 
-        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player;
+        private const string RegistryPath = "Assets/_Project/Data/DataRegistry.asset";
+
+        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard;
 
         [MenuItem("Dead Route/3. Gerar cena de teste (greybox)", priority = 3)]
         internal static void Build()
@@ -39,6 +45,8 @@ namespace DeadRoute.EditorTools
             ProjectSetup.EnsureFolder(MaterialFolder);
             CreateMaterials();
 
+            if (AssetDatabase.LoadAssetAtPath<DataRegistry>(RegistryPath) == null) DataAssetsBuilder.Build();
+
             var playerPrefab = BuildPlayerPrefab();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -46,6 +54,8 @@ namespace DeadRoute.EditorTools
             var spawns = BuildSafeRoomSpawns();
             SetupCamera();
             SetupNetwork(playerPrefab);
+            SetupGameRules();
+            BuildTestHazard();
             SetupMobileControls();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -65,6 +75,7 @@ namespace DeadRoute.EditorTools
             _safeStart = Mat("SafeRoom_Start", new Color(0.25f, 0.45f, 0.70f));
             _safeEnd = Mat("SafeRoom_End", new Color(0.25f, 0.65f, 0.35f));
             _player = Mat("Player", new Color(0.20f, 0.55f, 0.95f));
+            _hazard = Mat("Hazard_Fire", new Color(0.95f, 0.35f, 0.05f));
         }
 
         private static Material Mat(string name, Color color)
@@ -118,6 +129,11 @@ namespace DeadRoute.EditorTools
             root.AddComponent<OwnerNetworkTransform>();
             root.AddComponent<PlayerInputReader>();
             var controller = root.AddComponent<PlayerController>();
+            root.AddComponent<PlayerHealth>();
+            var lifeVisual = root.AddComponent<PlayerLifeVisual>();
+            var lifeSo = new SerializedObject(lifeVisual);
+            lifeSo.FindProperty("visual").objectReferenceValue = visual.transform;
+            lifeSo.ApplyModifiedPropertiesWithoutUndo();
 
             var so = new SerializedObject(controller);
             so.FindProperty("bodyRenderer").objectReferenceValue = body.GetComponent<Renderer>();
@@ -262,6 +278,31 @@ namespace DeadRoute.EditorTools
             var services = new GameObject("Session");
             services.AddComponent<SessionManager>();
             services.AddComponent<DevLobbyUI>();
+            services.AddComponent<DevHealthHUD>();
+        }
+
+        private static void SetupGameRules()
+        {
+            // Carrega depois do NewScene: abrir cena nova descarrega assets sem referencia e invalidaria a instancia.
+            var registry = AssetDatabase.LoadAssetAtPath<DataRegistry>(RegistryPath);
+            var go = new GameObject("GameRules");
+            var rules = go.AddComponent<GameRules>();
+            var so = new SerializedObject(rules);
+            so.FindProperty("registry").objectReferenceValue = registry;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Area de fogo na rua para testar dano, queda e sangramento (M1). Sai quando houver zumbis.
+        private static void BuildTestHazard()
+        {
+            var size = new Vector3(3f, 2f, 3f);
+            var center = new Vector3(2.5f, 1f, -30.5f);
+            var go = new GameObject("TestHazard_Fire");
+            go.transform.position = center;
+            go.AddComponent<DamageVolume>().Configure(10f, size, DamageSource.Environment);
+
+            var floor = Block("Visual", go.transform, center + new Vector3(0f, -0.98f, 0f), new Vector3(size.x, 0.04f, size.z), _hazard, false);
+            GameObjectUtility.SetStaticEditorFlags(floor, 0);
         }
 
         // ---------- Controles de toque ----------

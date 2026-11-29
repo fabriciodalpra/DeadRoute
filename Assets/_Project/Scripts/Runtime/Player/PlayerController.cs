@@ -34,6 +34,7 @@ namespace DeadRoute.Player
 
         private CharacterController _cc;
         private PlayerInputReader _input;
+        private PlayerHealth _health;
         private float _verticalVelocity;
         private Plane _groundPlane;
 
@@ -41,6 +42,7 @@ namespace DeadRoute.Player
         {
             _cc = GetComponent<CharacterController>();
             _input = GetComponent<PlayerInputReader>();
+            TryGetComponent(out _health);
             _input.enabled = false;
         }
 
@@ -86,9 +88,11 @@ namespace DeadRoute.Player
         {
             if (!IsSpawned || !IsOwner) return;
 
-            var moveDir = CameraRelative(_input.Move);
+            // Caido ou morto nao anda (caido ainda mira, para atirar com a pistola).
+            var canMove = _health == null || _health.IsAlive;
+            var moveDir = canMove ? CameraRelative(_input.Move) : Vector3.zero;
             Move(moveDir);
-            Rotate(moveDir);
+            if (_health == null || _health.State != LifeState.Dead) Rotate(moveDir);
         }
 
         private void Move(Vector3 moveDir)
