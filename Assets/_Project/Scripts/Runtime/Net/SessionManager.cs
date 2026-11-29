@@ -133,6 +133,13 @@ namespace DeadRoute.Net
 
         private static async Task EnsureServicesAsync()
         {
+            // Sem Project ID os servicos online falham com uma excecao generica; avisa de forma clara.
+            if (string.IsNullOrEmpty(Application.cloudProjectId))
+            {
+                throw new InvalidOperationException(
+                    "projeto nao vinculado ao Unity Cloud (Project Settings > Services). Use os botoes de Local.");
+            }
+
             if (UnityServices.State == ServicesInitializationState.Uninitialized)
             {
                 await UnityServices.InitializeAsync();

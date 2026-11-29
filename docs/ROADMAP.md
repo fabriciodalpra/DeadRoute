@@ -17,12 +17,12 @@ Portão: **4 celulares na mesma sala online, andando sem lag perceptível.**
 - [x] Configuração URP mobile + Android (menu **Dead Route > 2**)
 - [~] Sessões online por código (Sessions + Relay) e conexão local por IP (`SessionManager`) — host local testado
 - [x] Lobby provisório (`DevLobbyUI`)
-- [~] Jogador: movimento twin-stick, corrida, rotação para a mira (`PlayerController`, `PlayerInputReader`)
-- [~] Câmera top-down que se ajusta à proporção da tela (`TopDownCamera`)
+- [x] Jogador: movimento twin-stick, corrida, rotação para a mira (`PlayerController`, `PlayerInputReader`)
+- [x] Câmera top-down que se ajusta à proporção da tela (`TopDownCamera`)
 - [~] Joysticks de toque (`MobileControls` + `OnScreenStick`)
 - [x] Cena greybox de teste gerada por script (menu **Dead Route > 3**)
 - [x] Abrir no Unity e zerar erros de compilação
-- [ ] Testar 4 jogadores com Multiplayer Play Mode
+- [x] Testar 4 jogadores com Multiplayer Play Mode
 - [ ] Vincular projeto ao Unity Cloud e testar Relay
 - [ ] Build Android e teste em 2+ celulares na mesma sala por 4G/Wi-Fi
 - [x] `git init` + primeiro commit; remoto `github.com/fabriciodalpra/DeadRoute` (falta configurar Git LFS)

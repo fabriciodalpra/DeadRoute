@@ -35,9 +35,20 @@ namespace DeadRoute.EditorTools
 
         static PackageInstaller()
         {
+            if (IsPlayModeClone()) return;
             if (SessionState.GetBool(AskedKey, false)) return;
             SessionState.SetBool(AskedKey, true);
             EditorApplication.delayCall += () => Begin(false);
+        }
+
+        /// <summary>
+        /// Jogadores virtuais do Multiplayer Play Mode rodam de Library/VP e nao tem acesso ao Package Manager.
+        /// </summary>
+        private static bool IsPlayModeClone()
+        {
+            var dataPath = Application.dataPath.Replace('\\', '/');
+            return dataPath.Contains("/Library/VP/") ||
+                   System.IO.File.Exists(System.IO.Path.Combine(dataPath, "../CloneData.json"));
         }
 
         [MenuItem("Dead Route/1. Instalar pacotes", priority = 1)]
