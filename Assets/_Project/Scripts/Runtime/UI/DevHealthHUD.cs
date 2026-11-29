@@ -1,3 +1,4 @@
+using DeadRoute.AI;
 using DeadRoute.Interaction;
 using DeadRoute.Player;
 using UnityEngine;
@@ -17,6 +18,12 @@ namespace DeadRoute.UI
         private PlayerRevive _revive;
         private PlayerController _cachedFor;
         private GUIStyle _label;
+        private GUIStyle _banner;
+        private float _hordeBannerUntil;
+
+        private void OnEnable() => HordeTrigger.HordeIncoming += OnHorde;
+        private void OnDisable() => HordeTrigger.HordeIncoming -= OnHorde;
+        private void OnHorde() => _hordeBannerUntil = Time.time + 3f;
 
         private void OnGUI()
         {
@@ -36,6 +43,13 @@ namespace DeadRoute.UI
             var scale = Mathf.Max(1f, Screen.height / ReferenceHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             var height = Screen.height / scale;
+            var width = Screen.width / scale;
+
+            if (Time.time < _hordeBannerUntil)
+            {
+                _banner ??= new GUIStyle(GUI.skin.label) { richText = true, fontSize = 34, alignment = TextAnchor.MiddleCenter };
+                GUI.Label(new Rect(0, height * 0.18f, width, 50), "<b><color=#ff4040>HORDA!</color></b>", _banner);
+            }
 
             GUILayout.BeginArea(new Rect(12, height - 205, 340, 195), GUI.skin.box);
             GUILayout.Label(StatusText(), _label);

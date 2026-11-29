@@ -41,6 +41,11 @@
   `Settings/DR_NetworkPrefabs.asset`.
 - Reviver: `Interaction/PlayerRevive` (segurar E / botão Sul / "Usar" perto de aliado caído por 4 s; host valida
   distância e estados, quem revive fica parado sem atirar, dano ≥ 15 num golpe interrompe). HUD mostra o progresso.
+- Hordas: `AI/HordeTrigger` (NetworkObject de cena; jogador vivo entra na caixa → solta `baseCount` × dificuldade
+  em lotes de 3, em pontos a 14 m+ dos jogadores, teto de 60 vivos; zumbis "alertados" perseguem sem limite de
+  distância; aviso "HORDA!" no HUD via RPC). Na cena: faixa no meio da rua (z ≈ -2), saída pelos 6 becos.
+  O spawner de teste agora mantém só 6 zumbis de ambiente.
+- Testado em Play (host local): horda de 16 nasce nos becos e cerca o jogador.
 - Testado em Play (host + segundo jogador de teste): reviver completa e interrompe com dano.
 - Testado em Play (host local): zumbis perseguem e atacam, tiro mata, pool reaproveita sem avisos.
 - Tiro sai do centro do corpo (traçante sai da arma): zumbi colado no jogador também é atingido.

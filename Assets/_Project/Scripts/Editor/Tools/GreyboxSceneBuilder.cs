@@ -289,7 +289,37 @@ namespace DeadRoute.EditorTools
                 p.rotation = Quaternion.Euler(0f, 180f, 0f);
                 arr.GetArrayElementAtIndex(i).objectReferenceValue = p;
             }
+            spawnerSo.FindProperty("maxAlive").intValue = 6;
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
+
+            BuildHordeTrigger(zombiePrefab);
+        }
+
+        // Horda de teste: entrar na faixa do meio da rua solta zumbis pelos becos entre os predios.
+        private static void BuildHordeTrigger(GameObject zombiePrefab)
+        {
+            var go = new GameObject("HordeTrigger_Test");
+            go.transform.position = new Vector3(0f, 1.5f, -2f);
+            go.AddComponent<NetworkObject>();
+            var horde = go.AddComponent<HordeTrigger>();
+
+            var alleys = new[]
+            {
+                new Vector3(-11f, 0f, 6f), new Vector3(11f, 0f, 6f), new Vector3(-11f, 0f, 18f),
+                new Vector3(11f, 0f, 18f), new Vector3(-11f, 0f, -18f), new Vector3(11f, 0f, -18f),
+            };
+            var so = new SerializedObject(horde);
+            so.FindProperty("zombiePrefab").objectReferenceValue = zombiePrefab;
+            var arr = so.FindProperty("spawnPoints");
+            arr.arraySize = alleys.Length;
+            for (var i = 0; i < alleys.Length; i++)
+            {
+                var p = new GameObject($"HordeSpawn_Alley_{i + 1}").transform;
+                p.SetParent(go.transform, false);
+                p.position = alleys[i];
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = p;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // ---------- Cenario ----------

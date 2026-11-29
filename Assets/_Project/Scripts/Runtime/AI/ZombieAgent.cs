@@ -36,6 +36,8 @@ namespace DeadRoute.AI
         private float _nextThink;
         private float _nextAttack;
         private float _despawnAt;
+        // Chamado por horda ou barulho: persegue sem limite de distancia ate o alvo morrer.
+        private bool _alerted;
 
         public static IReadOnlyList<ZombieAgent> Active => ActiveZombies;
         public EnemyData Data => data;
@@ -67,6 +69,7 @@ namespace DeadRoute.AI
 
             _health = ScaledMaxHealth();
             _target = null;
+            _alerted = false;
             _nextThink = Time.time + UnityEngine.Random.value * ThinkInterval; // espalha o custo entre frames
             _nextAttack = 0f;
 
@@ -128,8 +131,9 @@ namespace DeadRoute.AI
 
         private void Think()
         {
-            if (_target != null && !IsValidTarget(_target, data.DetectionRange * LoseInterestFactor)) _target = null;
-            if (_target == null) _target = FindNearestTarget(data.DetectionRange);
+            var keepRange = _alerted ? float.MaxValue : data.DetectionRange * LoseInterestFactor;
+            if (_target != null && !IsValidTarget(_target, keepRange)) _target = null;
+            if (_target == null) _target = FindNearestTarget(_alerted ? float.MaxValue : data.DetectionRange);
 
             if (_target == null)
             {
@@ -163,7 +167,7 @@ namespace DeadRoute.AI
         private PlayerHealth FindNearestTarget(float range)
         {
             PlayerHealth best = null;
-            var bestSqr = range * range;
+            var bestSqr = range >= float.MaxValue ? float.MaxValue : range * range;
             var players = PlayerHealth.All;
             for (var i = 0; i < players.Count; i++)
             {
@@ -182,6 +186,7 @@ namespace DeadRoute.AI
         private bool IsValidTarget(PlayerHealth player, float range)
         {
             if (player == null || !player.IsSpawned || player.State == LifeState.Dead) return false;
+            if (range >= float.MaxValue) return true;
             return (player.transform.position - transform.position).sqrMagnitude <= range * range;
         }
 
@@ -198,10 +203,13 @@ namespace DeadRoute.AI
             Die();
         }
 
-        /// <summary>Host: manda o zumbi atras de um jogador (horda chamada, barulho).</summary>
+        /// <summary>Host: manda o zumbi atras de um jogador (horda, barulho) sem desistir pela distancia.</summary>
         public void Alert(PlayerHealth target)
         {
-            if (IsServer && !_dead.Value && target != null) _target = target;
+            if (!IsServer || _dead.Value) return;
+            _alerted = true;
+            if (target != null) _target = target;
+            _nextThink = 0f;
         }
 
         private void Die()
