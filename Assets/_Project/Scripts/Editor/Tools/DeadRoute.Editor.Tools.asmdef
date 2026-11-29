@@ -1,0 +1,48 @@
+{
+    "name": "DeadRoute.Editor.Tools",
+    "rootNamespace": "DeadRoute.EditorTools",
+    "references": [
+        "DeadRoute.Runtime",
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "DR_NGO",
+        "DR_INPUT",
+        "DR_MPS",
+        "DR_URP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.netcode.gameobjects",
+            "expression": "2.0.0",
+            "define": "DR_NGO"
+        },
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.7.0",
+            "define": "DR_INPUT"
+        },
+        {
+            "name": "com.unity.services.multiplayer",
+            "expression": "1.0.0",
+            "define": "DR_MPS"
+        },
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "17.0.0",
+            "define": "DR_URP"
+        }
+    ],
+    "noEngineReferences": false
+}

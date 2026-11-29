@@ -1,0 +1,156 @@
+using DeadRoute.CameraRig;
+using DeadRoute.Level;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace DeadRoute.Player
+{
+    /// <summary>
+    /// Movimento top-down relativo a camera, corrida e rotacao para a mira.
+    /// So o dono do objeto le input e move; os outros veem pelo OwnerNetworkTransform.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(PlayerInputReader))]
+    public class PlayerController : NetworkBehaviour
+    {
+        private static readonly Color[] PlayerColors =
+        {
+            new Color(0.20f, 0.55f, 0.95f),
+            new Color(0.95f, 0.45f, 0.20f),
+            new Color(0.30f, 0.80f, 0.40f),
+            new Color(0.85f, 0.30f, 0.75f),
+        };
+
+        [Header("Movimento")]
+        [SerializeField] private float moveSpeed = 5.5f;
+        [SerializeField] private float sprintMultiplier = 1.5f;
+        [SerializeField] private float turnSpeed = 900f;
+        [SerializeField] private float gravity = -20f;
+
+        [Header("Visual")]
+        [SerializeField] private Renderer bodyRenderer;
+
+        public static PlayerController Local { get; private set; }
+
+        private CharacterController _cc;
+        private PlayerInputReader _input;
+        private float _verticalVelocity;
+        private Plane _groundPlane;
+
+        private void Awake()
+        {
+            _cc = GetComponent<CharacterController>();
+            _input = GetComponent<PlayerInputReader>();
+            _input.enabled = false;
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            ApplyColor();
+
+            if (!IsOwner) return;
+
+            Local = this;
+            _input.enabled = true;
+            MoveToSpawnPoint();
+
+            if (TopDownCamera.Instance != null)
+            {
+                TopDownCamera.Instance.SetTarget(transform, snap: true);
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (Local == this) Local = null;
+        }
+
+        private void MoveToSpawnPoint()
+        {
+            var point = SpawnPoints.Get((int)OwnerClientId);
+            if (point == null) return;
+
+            _cc.enabled = false;
+            transform.SetPositionAndRotation(point.position, point.rotation);
+            _cc.enabled = true;
+        }
+
+        private void ApplyColor()
+        {
+            if (bodyRenderer == null) return;
+            var color = PlayerColors[(int)(OwnerClientId % (ulong)PlayerColors.Length)];
+            bodyRenderer.material.color = color;
+        }
+
+        private void Update()
+        {
+            if (!IsSpawned || !IsOwner) return;
+
+            var moveDir = CameraRelative(_input.Move);
+            Move(moveDir);
+            Rotate(moveDir);
+        }
+
+        private void Move(Vector3 moveDir)
+        {
+            var speed = moveSpeed * (_input.Sprint ? sprintMultiplier : 1f);
+
+            if (_cc.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
+            _verticalVelocity += gravity * Time.deltaTime;
+
+            var velocity = moveDir * speed + Vector3.up * _verticalVelocity;
+            _cc.Move(velocity * Time.deltaTime);
+        }
+
+        private void Rotate(Vector3 moveDir)
+        {
+            var look = Vector3.zero;
+
+            if (_input.AimStick.sqrMagnitude > 0.04f)
+            {
+                look = CameraRelative(_input.AimStick);
+            }
+            else if (_input.UsingMouse && TryGetMouseAim(out var mouseLook))
+            {
+                look = mouseLook;
+            }
+            else if (moveDir.sqrMagnitude > 0.01f)
+            {
+                look = moveDir;
+            }
+
+            if (look.sqrMagnitude < 0.0001f) return;
+
+            var target = Quaternion.LookRotation(look, Vector3.up);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+        }
+
+        private bool TryGetMouseAim(out Vector3 look)
+        {
+            look = Vector3.zero;
+            var cam = Camera.main;
+            if (cam == null) return false;
+
+            _groundPlane = new Plane(Vector3.up, transform.position);
+            var ray = cam.ScreenPointToRay(_input.MouseScreenPosition);
+            if (!_groundPlane.Raycast(ray, out var dist)) return false;
+
+            look = ray.GetPoint(dist) - transform.position;
+            look.y = 0f;
+            return look.sqrMagnitude > 0.04f;
+        }
+
+        private static Vector3 CameraRelative(Vector2 input)
+        {
+            if (input.sqrMagnitude < 0.0001f) return Vector3.zero;
+
+            var cam = Camera.main;
+            if (cam == null) return new Vector3(input.x, 0f, input.y);
+
+            var forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
+            var right = Vector3.ProjectOnPlane(cam.transform.right, Vector3.up).normalized;
+            var dir = forward * input.y + right * input.x;
+            return Vector3.ClampMagnitude(dir, 1f);
+        }
+    }
+}

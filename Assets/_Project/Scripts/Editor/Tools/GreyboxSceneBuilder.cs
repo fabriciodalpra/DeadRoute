@@ -1,0 +1,338 @@
+using DeadRoute.CameraRig;
+using DeadRoute.Level;
+using DeadRoute.Net;
+using DeadRoute.Player;
+using DeadRoute.UI;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.OnScreen;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace DeadRoute.EditorTools
+{
+    /// <summary>
+    /// Passo 3: gera a cena de teste do M0 em greybox (escala real: jogador 1,8 m, rua de 8 m),
+    /// com safe room inicial, rua com predios e carros, safe room final, rede, camera e joysticks de toque.
+    /// Pode rodar de novo a qualquer momento: sobrescreve a cena e o prefab do jogador.
+    /// </summary>
+    internal static class GreyboxSceneBuilder
+    {
+        private const string Root = "Assets/_Project";
+        private const string ScenePath = Root + "/Scenes/Greybox_Test.unity";
+        private const string PlayerPrefabPath = Root + "/Prefabs/Player.prefab";
+        private const string MaterialFolder = Root + "/Greybox/Materials";
+
+        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player;
+
+        [MenuItem("Dead Route/3. Gerar cena de teste (greybox)", priority = 3)]
+        private static void Build()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            ProjectSetup.EnsureFolder(Root + "/Scenes");
+            ProjectSetup.EnsureFolder(Root + "/Prefabs");
+            ProjectSetup.EnsureFolder(MaterialFolder);
+            CreateMaterials();
+
+            var playerPrefab = BuildPlayerPrefab();
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            BuildLevel();
+            var spawns = BuildSafeRoomSpawns();
+            SetupCamera();
+            SetupNetwork(playerPrefab);
+            SetupMobileControls();
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AddSceneToBuild(ScenePath);
+            Selection.activeObject = spawns;
+            Debug.Log("[Dead Route] Cena gerada em " + ScenePath + ". Aperte Play e use 'Host local'.");
+        }
+
+        // ---------- Materiais ----------
+
+        private static void CreateMaterials()
+        {
+            _ground = Mat("Ground", new Color(0.32f, 0.33f, 0.35f));
+            _wall = Mat("Wall", new Color(0.55f, 0.55f, 0.58f));
+            _building = Mat("Building", new Color(0.62f, 0.60f, 0.56f));
+            _car = Mat("Car", new Color(0.80f, 0.45f, 0.15f));
+            _safeStart = Mat("SafeRoom_Start", new Color(0.25f, 0.45f, 0.70f));
+            _safeEnd = Mat("SafeRoom_End", new Color(0.25f, 0.65f, 0.35f));
+            _player = Mat("Player", new Color(0.20f, 0.55f, 0.95f));
+        }
+
+        private static Material Mat(string name, Color color)
+        {
+            var path = $"{MaterialFolder}/GB_{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.color = color;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        // ---------- Jogador ----------
+
+        private static GameObject BuildPlayerPrefab()
+        {
+            var root = new GameObject("Player");
+
+            var cc = root.AddComponent<CharacterController>();
+            cc.height = 1.8f;
+            cc.radius = 0.4f;
+            cc.center = new Vector3(0f, 0.9f, 0f);
+            cc.stepOffset = 0.35f;
+
+            // Visual separado da logica: no M3 este filho vira o personagem Synty.
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(visual.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            body.transform.localScale = new Vector3(0.8f, 0.9f, 0.8f);
+            body.GetComponent<Renderer>().sharedMaterial = _player;
+
+            var nose = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            nose.name = "Facing";
+            Object.DestroyImmediate(nose.GetComponent<Collider>());
+            nose.transform.SetParent(visual.transform, false);
+            nose.transform.localPosition = new Vector3(0f, 1.35f, 0.4f);
+            nose.transform.localScale = new Vector3(0.25f, 0.15f, 0.3f);
+            nose.GetComponent<Renderer>().sharedMaterial = _wall;
+
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<OwnerNetworkTransform>();
+            root.AddComponent<PlayerInputReader>();
+            var controller = root.AddComponent<PlayerController>();
+
+            var so = new SerializedObject(controller);
+            so.FindProperty("bodyRenderer").objectReferenceValue = body.GetComponent<Renderer>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        // ---------- Cenario ----------
+
+        private static void BuildLevel()
+        {
+            var level = new GameObject("Level").transform;
+
+            // Chao 30 x 90 m
+            Block("Ground", level, new Vector3(0f, -0.25f, 0f), new Vector3(30f, 0.5f, 90f), _ground, true);
+
+            // Predios dos dois lados de uma rua de 8 m
+            for (var i = 0; i < 5; i++)
+            {
+                var z = -24f + i * 12f;
+                Block($"Building_L{i}", level, new Vector3(-9.5f, 3f, z), new Vector3(10f, 6f, 9f), _building, true);
+                Block($"Building_R{i}", level, new Vector3(9.5f, 3f, z), new Vector3(10f, 6f, 9f), _building, true);
+            }
+
+            // Carros abandonados (obstaculos de cobertura)
+            Block("Car_1", level, new Vector3(-1.8f, 0.75f, -12f), new Vector3(2f, 1.5f, 4.5f), _car, true);
+            Block("Car_2", level, new Vector3(2.2f, 0.75f, 2f), new Vector3(2f, 1.5f, 4.5f), _car, true, 20f);
+            Block("Car_3", level, new Vector3(-1.2f, 0.75f, 14f), new Vector3(2f, 1.5f, 4.5f), _car, true, -12f);
+
+            // Muro baixo (futuro obstaculo co-op do M2)
+            Block("CoopWall_Placeholder", level, new Vector3(0f, 1.25f, 24f), new Vector3(8f, 2.5f, 0.5f), _wall, true);
+
+            // Paredes de contorno
+            Block("Bound_W", level, new Vector3(-15f, 2f, 0f), new Vector3(0.5f, 4f, 90f), _wall, true);
+            Block("Bound_E", level, new Vector3(15f, 2f, 0f), new Vector3(0.5f, 4f, 90f), _wall, true);
+
+            // Safe rooms
+            SafeRoom("SafeRoom_Start", level, new Vector3(0f, 0f, -38f), _safeStart, openTowardsPositiveZ: true);
+            SafeRoom("SafeRoom_End", level, new Vector3(0f, 0f, 38f), _safeEnd, openTowardsPositiveZ: false);
+        }
+
+        private static void SafeRoom(string name, Transform parent, Vector3 center, Material mat, bool openTowardsPositiveZ)
+        {
+            var room = new GameObject(name).transform;
+            room.SetParent(parent, false);
+            room.position = center;
+
+            Block("Floor", room, center + new Vector3(0f, 0.01f, 0f), new Vector3(8f, 0.04f, 8f), mat, false);
+            Block("Wall_W", room, center + new Vector3(-4f, 1.5f, 0f), new Vector3(0.3f, 3f, 8f), _wall, true);
+            Block("Wall_E", room, center + new Vector3(4f, 1.5f, 0f), new Vector3(0.3f, 3f, 8f), _wall, true);
+            var backZ = openTowardsPositiveZ ? -4f : 4f;
+            Block("Wall_Back", room, center + new Vector3(0f, 1.5f, backZ), new Vector3(8f, 3f, 0.3f), _wall, true);
+
+            // Porta: duas metades com um vao de 2,4 m (largo para top-down)
+            var doorZ = openTowardsPositiveZ ? 4f : -4f;
+            Block("Wall_Door_L", room, center + new Vector3(-2.6f, 1.5f, doorZ), new Vector3(2.8f, 3f, 0.3f), _wall, true);
+            Block("Wall_Door_R", room, center + new Vector3(2.6f, 1.5f, doorZ), new Vector3(2.8f, 3f, 0.3f), _wall, true);
+        }
+
+        private static GameObject Block(string name, Transform parent, Vector3 position, Vector3 size, Material mat,
+            bool collider, float yaw = 0f)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, true);
+            go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+            return go;
+        }
+
+        private static GameObject BuildSafeRoomSpawns()
+        {
+            var go = new GameObject("SpawnPoints");
+            var spawns = go.AddComponent<SpawnPoints>();
+            var offsets = new[]
+            {
+                new Vector3(-1.5f, 0f, -39.5f), new Vector3(1.5f, 0f, -39.5f),
+                new Vector3(-1.5f, 0f, -36.5f), new Vector3(1.5f, 0f, -36.5f),
+            };
+
+            var so = new SerializedObject(spawns);
+            var arr = so.FindProperty("points");
+            arr.arraySize = offsets.Length;
+            for (var i = 0; i < offsets.Length; i++)
+            {
+                var p = new GameObject($"Spawn_{i + 1}").transform;
+                p.SetParent(go.transform, false);
+                p.position = offsets[i];
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = p;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return go;
+        }
+
+        // ---------- Camera ----------
+
+        private static void SetupCamera()
+        {
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
+                cam.tag = "MainCamera";
+            }
+
+            cam.fieldOfView = 40f;
+            cam.nearClipPlane = 0.5f;
+            cam.farClipPlane = 80f;
+            cam.transform.SetPositionAndRotation(new Vector3(0f, 16f, -50f), Quaternion.Euler(55f, 0f, 0f));
+            if (cam.GetComponent<TopDownCamera>() == null) cam.gameObject.AddComponent<TopDownCamera>();
+
+            var light = Object.FindFirstObjectByType<Light>();
+            if (light != null)
+            {
+                light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+                light.shadows = LightShadows.Soft;
+            }
+        }
+
+        // ---------- Rede ----------
+
+        private static void SetupNetwork(GameObject playerPrefab)
+        {
+            var go = new GameObject("NetworkManager");
+            var nm = go.AddComponent<NetworkManager>();
+            var utp = go.AddComponent<UnityTransport>();
+            nm.NetworkConfig = new NetworkConfig
+            {
+                NetworkTransport = utp,
+                PlayerPrefab = playerPrefab,
+                TickRate = 30,
+                ConnectionApproval = false,
+                EnableSceneManagement = true,
+            };
+
+            var services = new GameObject("Session");
+            services.AddComponent<SessionManager>();
+            services.AddComponent<DevLobbyUI>();
+        }
+
+        // ---------- Controles de toque ----------
+
+        private static void SetupMobileControls()
+        {
+            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                es.transform.SetAsLastSibling();
+            }
+
+            var canvasGo = new GameObject("MobileControls", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 1f;
+
+            canvasGo.AddComponent<MobileControls>();
+
+            Stick(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
+            Stick(canvasGo.transform, "RightStick", new Vector2(1f, 0f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
+        }
+
+        private static void Stick(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath)
+        {
+            var bgSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+
+            var bg = new GameObject(name + "_Area", typeof(RectTransform), typeof(Image));
+            bg.transform.SetParent(parent, false);
+            var bgRect = (RectTransform)bg.transform;
+            bgRect.anchorMin = bgRect.anchorMax = anchor;
+            bgRect.anchoredPosition = position;
+            bgRect.sizeDelta = new Vector2(280f, 280f);
+            var bgImage = bg.GetComponent<Image>();
+            bgImage.sprite = bgSprite;
+            bgImage.color = new Color(1f, 1f, 1f, 0.15f);
+            bgImage.raycastTarget = false;
+
+            var knob = new GameObject(name, typeof(RectTransform), typeof(Image));
+            knob.transform.SetParent(bg.transform, false);
+            var knobRect = (RectTransform)knob.transform;
+            knobRect.anchorMin = knobRect.anchorMax = new Vector2(0.5f, 0.5f);
+            knobRect.anchoredPosition = Vector2.zero;
+            knobRect.sizeDelta = new Vector2(130f, 130f);
+            var knobImage = knob.GetComponent<Image>();
+            knobImage.sprite = bgSprite;
+            knobImage.color = new Color(1f, 1f, 1f, 0.45f);
+
+            var stick = knob.AddComponent<OnScreenStick>();
+            stick.controlPath = controlPath;
+            stick.movementRange = 110f;
+        }
+
+        private static void AddSceneToBuild(string path)
+        {
+            var scenes = EditorBuildSettings.scenes;
+            foreach (var s in scenes)
+            {
+                if (s.path == path) return;
+            }
+
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(scenes)
+            {
+                new EditorBuildSettingsScene(path, true)
+            };
+            EditorBuildSettings.scenes = list.ToArray();
+        }
+    }
+}

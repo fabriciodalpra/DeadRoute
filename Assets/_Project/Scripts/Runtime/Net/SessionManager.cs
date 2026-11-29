@@ -1,0 +1,231 @@
+using System;
+using System.Threading.Tasks;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Multiplayer;
+using UnityEngine;
+
+namespace DeadRoute.Net
+{
+    /// <summary>
+    /// Cria e entra em salas de ate 4 jogadores.
+    /// Online: Unity Multiplayer Services (Sessions + Relay), entra por codigo, funciona em 4G/Wi-Fi.
+    /// Local: IP direto, para testar no editor/LAN sem precisar dos servicos da Unity.
+    /// O host roda a simulacao; os clientes mandam input.
+    /// </summary>
+    public class SessionManager : MonoBehaviour
+    {
+        public const int MaxPlayers = 4;
+        public const ushort DefaultPort = 7777;
+
+        public static SessionManager Instance { get; private set; }
+
+        public ISession CurrentSession { get; private set; }
+        public string Status { get; private set; } = "Desconectado";
+        public bool Busy { get; private set; }
+
+        public string SessionCode => CurrentSession?.Code;
+        public bool IsConnected => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+
+        public event Action<string> StatusChanged;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+
+            // Celular: 30 fps travados (meta do plano). Editor/desktop sem limite.
+            if (Application.isMobilePlatform)
+            {
+                Application.targetFrameRate = 30;
+                Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            }
+        }
+
+        private void Start()
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null) return;
+
+            nm.OnClientDisconnectCallback += OnClientDisconnect;
+
+            // Garante que o prefab do jogador esta registrado em todos os aparelhos.
+            var playerPrefab = nm.NetworkConfig.PlayerPrefab;
+            if (playerPrefab != null && !nm.NetworkConfig.Prefabs.Contains(playerPrefab))
+            {
+                nm.AddNetworkPrefab(playerPrefab);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (NetworkManager.Singleton != null)
+            {
+                NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnect;
+            }
+        }
+
+        // ---------- Online (Sessions + Relay) ----------
+
+        public async Task<string> HostOnlineAsync()
+        {
+            if (Busy) return null;
+            Busy = true;
+            try
+            {
+                SetStatus("Conectando aos servicos...");
+                await EnsureServicesAsync();
+
+                var options = new SessionOptions
+                {
+                    MaxPlayers = MaxPlayers,
+                    IsPrivate = false,
+                }.WithRelayNetwork();
+
+                CurrentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
+                SetStatus($"Sala criada. Codigo: {CurrentSession.Code}");
+                return CurrentSession.Code;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                SetStatus("Erro ao criar sala: " + e.Message);
+                return null;
+            }
+            finally
+            {
+                Busy = false;
+            }
+        }
+
+        public async Task<bool> JoinOnlineAsync(string code)
+        {
+            if (Busy || string.IsNullOrWhiteSpace(code)) return false;
+            Busy = true;
+            try
+            {
+                SetStatus("Conectando aos servicos...");
+                await EnsureServicesAsync();
+
+                CurrentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
+                SetStatus($"Na sala {CurrentSession.Code}");
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                SetStatus("Erro ao entrar: " + e.Message);
+                return false;
+            }
+            finally
+            {
+                Busy = false;
+            }
+        }
+
+        private static async Task EnsureServicesAsync()
+        {
+            if (UnityServices.State == ServicesInitializationState.Uninitialized)
+            {
+                await UnityServices.InitializeAsync();
+            }
+
+            if (!AuthenticationService.Instance.IsSignedIn)
+            {
+                await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            }
+        }
+
+        // ---------- Local (IP direto) ----------
+
+        public bool HostLocal(ushort port = DefaultPort)
+        {
+            if (!ConfigureTransport("127.0.0.1", port, "0.0.0.0")) return false;
+            var ok = NetworkManager.Singleton.StartHost();
+            SetStatus(ok ? $"Host local na porta {port}" : "Falha ao iniciar host local");
+            return ok;
+        }
+
+        public bool JoinLocal(string address, ushort port = DefaultPort)
+        {
+            if (string.IsNullOrWhiteSpace(address)) address = "127.0.0.1";
+            if (!ConfigureTransport(address.Trim(), port, null)) return false;
+            var ok = NetworkManager.Singleton.StartClient();
+            SetStatus(ok ? $"Conectando a {address}:{port}..." : "Falha ao conectar");
+            return ok;
+        }
+
+        private bool ConfigureTransport(string address, ushort port, string listen)
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null)
+            {
+                SetStatus("NetworkManager nao encontrado na cena");
+                return false;
+            }
+
+            if (nm.NetworkConfig.NetworkTransport is not UnityTransport utp)
+            {
+                SetStatus("UnityTransport nao configurado no NetworkManager");
+                return false;
+            }
+
+            utp.SetConnectionData(address, port, listen);
+            return true;
+        }
+
+        // ---------- Sair ----------
+
+        public async Task LeaveAsync()
+        {
+            try
+            {
+                if (CurrentSession != null)
+                {
+                    await CurrentSession.LeaveAsync();
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Dead Route] Erro ao sair da sessao: " + e.Message);
+            }
+            finally
+            {
+                CurrentSession = null;
+                if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+                {
+                    NetworkManager.Singleton.Shutdown();
+                }
+                SetStatus("Desconectado");
+            }
+        }
+
+        private void OnClientDisconnect(ulong clientId)
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null) return;
+
+            // Este aparelho caiu ou o host fechou a sala.
+            if (!nm.IsServer && clientId == nm.LocalClientId)
+            {
+                CurrentSession = null;
+                SetStatus("Conexao com o host perdida");
+            }
+        }
+
+        private void SetStatus(string status)
+        {
+            Status = status;
+            StatusChanged?.Invoke(status);
+            Debug.Log("[Dead Route] " + status);
+        }
+    }
+}
