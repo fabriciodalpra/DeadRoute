@@ -46,7 +46,7 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 
 ## M2 — Co-op e IA (4 semanas) ← ATUAL — código pronto; portão (20 min divertidos) depende de playtest
 
-Testado com clientes-bot (2026-11-30): especiais (Agarrador prende cliente, Cuspidor avisa, Gritador chama horda, Brutamontes), abatidos por clientes, drops pegos e curas usadas pelos clientes, reviver entre jogadores, tentativa falha → reinício sincronizado. Falta com clientes: crescendo, chefe e armário de resgate.
+Testado com clientes-bot (2026-11-30): especiais (Agarrador prende cliente, Cuspidor avisa, Gritador chama horda, Brutamontes), abatidos por clientes, drops pegos e curas usadas pelos clientes, reviver entre jogadores, tentativa falha → reinício sincronizado. Também com clientes: armário de resgate (morto reaparece preso à frente e um aliado abre; sai com 50 de vida), crescendo do posto (ondas, cronômetro, saída abre no fim), chefe Carrasco (nasce ao entrar na arena, blindagem frontal segura bots atirando de frente, saída abre ao morrer) e fim da fase (resultados e recarga da cena para todos).
 
 Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir compra do pacote.
 

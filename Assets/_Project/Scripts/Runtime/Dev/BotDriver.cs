@@ -106,7 +106,13 @@ namespace DeadRoute.Dev
                 if (_health.Total < 50f && _inventory.Pills != null) frame.UsePills = true;
                 else if (_health.Total < 45f && _inventory.Bandage != null && (zombie == null || zombieDistance > 8f)) frame.UseBandage = true;
                 else if (_inventory.Throwable != null && zombie != null && zombieDistance > 5f && zombieDistance < 12f && CountZombiesNear(zombie.transform.position, 4f) >= 3) frame.Throw = true;
-                else if (_inventory.Pills != null && NearestAlly(position, LifeState.Alive, out var allyDistance) != null && allyDistance < 1.5f) frame.Give = true;
+                else if (_inventory.Pills != null)
+                {
+                    // Só passa a pilula para quem precisa (vida baixa e sem pilula): evita o vai e volta entre bots.
+                    var ally = NearestAlly(position, LifeState.Alive, out var allyDistance);
+                    if (ally != null && allyDistance < 1.5f && ally.Total < 60f
+                        && ally.TryGetComponent<PlayerInventory>(out var allyInventory) && allyInventory.Pills == null) frame.Give = true;
+                }
             }
 
             if (Time.frameCount % 600 == 0)

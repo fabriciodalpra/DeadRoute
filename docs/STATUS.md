@@ -72,6 +72,11 @@
   pelos clientes; Corredor, horda por gatilho, especiais e drops funcionam com clientes; rede ~7 KB/s por cliente
   com 30–46 zumbis (ZombieSyncManager dispensado). Bug corrigido: carregar a fase dentro do `OnServerStarted`
   derrubava o host (NullReference no NetworkSceneManager) — agora espera um quadro.
+- Fase 1 com host + 3 clientes-bot: armário de resgate, crescendo, chefe e fim da fase funcionam com clientes.
+  Bug intermitente: o jogador do host sumia quando clientes entravam durante o carregamento da fase (2 de 5
+  tentativas, sem causa confirmada). Rede de segurança no `SessionManager`: depois de cada troca de cena e a cada
+  2 s o host recria o jogador de quem estiver sem (aviso no log). Testado removendo o jogador de propósito.
+  Bots não passam mais pílula em vai e volta.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

@@ -87,6 +87,7 @@ namespace DeadRoute.Net
             if (NetworkManager.Singleton != null)
             {
                 NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnect;
+                if (NetworkManager.Singleton.SceneManager != null) NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= OnLoadEventCompleted;
             }
         }
 
@@ -269,6 +270,12 @@ namespace DeadRoute.Net
 
         private void OnServerStarted()
         {
+            var nm = NetworkManager.Singleton;
+            if (nm != null && nm.SceneManager != null)
+            {
+                nm.SceneManager.OnLoadEventCompleted -= OnLoadEventCompleted;
+                nm.SceneManager.OnLoadEventCompleted += OnLoadEventCompleted;
+            }
             // Carregar cena dentro do proprio OnServerStarted pode quebrar o NetworkSceneManager (ainda inicializando):
             // espera um quadro.
             if (AutoStartLevel) StartCoroutine(StartGameNextFrame());
@@ -278,6 +285,38 @@ namespace DeadRoute.Net
         {
             yield return null;
             StartGame();
+        }
+
+        /// <summary>
+        /// Rede de seguranca do host: depois de cada troca de cena, todo cliente conectado precisa ter jogador.
+        /// Visto em teste: alguem entrando durante o carregamento da fase fazia o jogador do host sumir.
+        /// </summary>
+        private void OnLoadEventCompleted(string sceneName, UnityEngine.SceneManagement.LoadSceneMode mode,
+            System.Collections.Generic.List<ulong> completed, System.Collections.Generic.List<ulong> timedOut) => EnsurePlayers();
+
+        private float _nextPlayerCheck;
+
+        private void Update()
+        {
+            if (Time.unscaledTime < _nextPlayerCheck) return;
+            _nextPlayerCheck = Time.unscaledTime + 2f;
+            var nm = NetworkManager.Singleton;
+            if (nm != null && nm.IsServer && nm.IsListening) EnsurePlayers();
+        }
+
+        private void EnsurePlayers()
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null || !nm.IsServer) return;
+            var prefab = nm.NetworkConfig.PlayerPrefab;
+            if (prefab == null) return;
+            foreach (var clientId in nm.ConnectedClientsIds)
+            {
+                if (!nm.ConnectedClients.TryGetValue(clientId, out var client) || client.PlayerObject != null) continue;
+                Debug.LogWarning($"[Dead Route] Jogador do cliente {clientId} sumiu na troca de cena; criando de novo.");
+                var instance = Instantiate(prefab);
+                instance.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId, destroyWithScene: false);
+            }
         }
 
         /// <summary>Host: carrega a primeira fase para todos.</summary>
