@@ -69,7 +69,7 @@ Portão: **Fase 1 com cara de jogo pronto, aprovada em playtest.**
 - [ ] Cenário da Fase 1 com módulos Synty; iluminação e pós mobile
 - [ ] Som: mixer, armas, zumbis, ambiente, música adaptativa
 - [ ] UI final: menu principal, lobby (UI Toolkit), HUD, resultados, opções
-- [ ] Perfis de qualidade Baixo/Médio/Alto
+- [x] Perfis de qualidade Baixo/Médio/Alto (`Core/GameSettings` + `Settings/DR_URP_Baixo/Medio/Alto`; automático pelo aparelho)
 
 ## M4 — Fases 2 a 4 (10–12 semanas)
 

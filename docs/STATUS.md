@@ -28,6 +28,10 @@
   `IOpenSignal`/`OpenableBarrier` (porta sobe, colisor e NavMeshObstacle somem), `LeverPair` (2 alavancas em 2 s),
   `PushVehicle` (posição = progresso replicado), `BoostWall` (impulso 2 juntos → corda do outro lado → subir).
   `Level/IAttemptReset` reseta tudo no recomeço. HUD mostra "Precisa de mais N jogadores" / progresso.
+- Qualidade e opções: `Core/GameSettings` (Boot, persistente; PlayerPrefs): perfil Automático/Baixo/Médio/Alto
+  troca `QualitySettings.renderPipeline` (`Settings/DR_URP_Baixo` 75% sem sombra sem MSAA, `Medio` 90% sombra 20 m
+  MSAA 2x, `Alto` 100% sombra 35 m MSAA 4x); automático por memória/núcleos/memória de vídeo; 30 fps no celular
+  (60 só no Alto); guarda volumes e mira assistida para o menu de opções.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

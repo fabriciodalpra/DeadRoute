@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Lobby.unity
     guid: 6e2848e23c17246a38d877b466c8cb5a
   - enabled: 1
+    path: Assets/_Project/Scenes/Fase1_BairroPerdido.unity
+    guid: 88073c3d18402456fadd6e22f4e02a06
+  - enabled: 1
     path: Assets/_Project/Scenes/Greybox_Test.unity
     guid: 2222bcfb90fc44727a1f28cd47b2975b
   m_configObjects: {}

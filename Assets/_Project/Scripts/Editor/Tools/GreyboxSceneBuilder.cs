@@ -1276,9 +1276,20 @@ namespace DeadRoute.EditorTools
 
         private static void BuildBootScene(GameObject playerPrefab)
         {
+            var tierPaths = new System.Collections.Generic.List<string>();
+            foreach (var created in ProjectSetup.EnsureQualityProfiles()) tierPaths.Add(AssetDatabase.GetAssetPath(created));
             var boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // Recarrega depois do NewScene (cena nova descarrega instancias sem referencia).
+            var tiers = tierPaths.ConvertAll(path => AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.RenderPipelineAsset>(path));
             SetupNetwork(playerPrefab);
             SetupGameRules();
+
+            var settings = new GameObject("GameSettings").AddComponent<DeadRoute.Core.GameSettings>();
+            var settingsSo = new SerializedObject(settings);
+            var tierProp = settingsSo.FindProperty("tiers");
+            tierProp.arraySize = tiers.Count;
+            for (var i = 0; i < tiers.Count; i++) tierProp.GetArrayElementAtIndex(i).objectReferenceValue = tiers[i];
+            settingsSo.ApplyModifiedPropertiesWithoutUndo();
             new GameObject("BootLoader").AddComponent<DeadRoute.Core.BootLoader>();
             EditorSceneManager.SaveScene(boot, BootScenePath);
         }

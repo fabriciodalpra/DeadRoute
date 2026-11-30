@@ -127,6 +127,48 @@ namespace DeadRoute.EditorTools
             }
         }
 
+        /// <summary>
+        /// Perfis de qualidade (TECH.md): Baixo 75% de resolucao sem sombra e sem MSAA; Medio 90%, sombras de 20 m,
+        /// MSAA 2x; Alto 100%, sombras de 35 m, MSAA 4x. Mesmo renderer. Idempotente (atualiza se ja existem).
+        /// </summary>
+        internal static UniversalRenderPipelineAsset[] EnsureQualityProfiles()
+        {
+            EnsureFolder(SettingsFolder);
+            var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
+            if (rendererData == null)
+            {
+                rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(rendererData, RendererPath);
+            }
+
+            var tiers = new[]
+            {
+                Tier("DR_URP_Baixo", rendererData, scale: 0.75f, shadow: 0f, msaa: 1),
+                Tier("DR_URP_Medio", rendererData, scale: 0.9f, shadow: 20f, msaa: 2),
+                Tier("DR_URP_Alto", rendererData, scale: 1f, shadow: 35f, msaa: 4),
+            };
+            AssetDatabase.SaveAssets();
+            return tiers;
+        }
+
+        private static UniversalRenderPipelineAsset Tier(string name, UniversalRendererData renderer, float scale, float shadow, int msaa)
+        {
+            var path = $"{SettingsFolder}/{name}.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (asset == null)
+            {
+                asset = UniversalRenderPipelineAsset.Create(renderer);
+                AssetDatabase.CreateAsset(asset, path);
+            }
+            asset.supportsHDR = false;
+            asset.renderScale = scale;
+            asset.shadowDistance = shadow;
+            asset.msaaSampleCount = msaa;
+            asset.shadowCascadeCount = 1;
+            EditorUtility.SetDirty(asset);
+            return asset;
+        }
+
         internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;

@@ -56,12 +56,8 @@ namespace DeadRoute.Net
                 if (args[i] == "-dr-level") firstLevelScene = args[i + 1];
             }
 
-            // Celular: 30 fps travados (meta do plano). Editor/desktop sem limite.
-            if (Application.isMobilePlatform)
-            {
-                Application.targetFrameRate = 30;
-                Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            }
+            // Celular: tela nao apaga durante a partida. O limite de fps fica no GameSettings (perfil de qualidade).
+            if (Application.isMobilePlatform) Screen.sleepTimeout = SleepTimeout.NeverSleep;
         }
 
         private void Start()
