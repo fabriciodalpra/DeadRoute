@@ -204,22 +204,15 @@ namespace DeadRoute.EditorTools
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             agent.enabled = false;
 
+            // Uma malha so (corpo + bracos) e sem sombra: 1 draw call por zumbi (orcamento de 150 com 50-70 zumbis).
             var visual = new GameObject("Visual");
             visual.transform.SetParent(root.transform, false);
-            var mesh = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            mesh.name = "Body";
-            Object.DestroyImmediate(mesh.GetComponent<Collider>());
-            mesh.transform.SetParent(visual.transform, false);
-            mesh.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            mesh.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
-            mesh.GetComponent<Renderer>().sharedMaterial = _zombie;
-            var arms = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            arms.name = "Arms";
-            Object.DestroyImmediate(arms.GetComponent<Collider>());
-            arms.transform.SetParent(visual.transform, false);
-            arms.transform.localPosition = new Vector3(0f, 1.3f, 0.35f);
-            arms.transform.localScale = new Vector3(0.7f, 0.12f, 0.5f);
-            arms.GetComponent<Renderer>().sharedMaterial = _zombie;
+            var bodyMesh = new GameObject("Body", typeof(MeshFilter), typeof(MeshRenderer));
+            bodyMesh.transform.SetParent(visual.transform, false);
+            bodyMesh.GetComponent<MeshFilter>().sharedMesh = ZombieGreyboxMesh();
+            var bodyRenderer = bodyMesh.GetComponent<MeshRenderer>();
+            bodyRenderer.sharedMaterial = _zombie;
+            bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             root.AddComponent<NetworkObject>();
             var nt = root.AddComponent<NetworkTransform>();
@@ -269,6 +262,41 @@ namespace DeadRoute.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        private const string ZombieMeshPath = Root + "/Greybox/Meshes/Zombie_Greybox.asset";
+
+        /// <summary>Capsula + bracos combinados num unico Mesh salvo como asset (regerado sempre).</summary>
+        private static Mesh ZombieGreyboxMesh()
+        {
+            ProjectSetup.EnsureFolder(Root + "/Greybox/Meshes");
+            var capsule = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var combine = new[]
+            {
+                new CombineInstance
+                {
+                    mesh = capsule.GetComponent<MeshFilter>().sharedMesh,
+                    transform = Matrix4x4.TRS(new Vector3(0f, 0.9f, 0f), Quaternion.identity, new Vector3(0.7f, 0.9f, 0.7f)),
+                },
+                new CombineInstance
+                {
+                    mesh = cube.GetComponent<MeshFilter>().sharedMesh,
+                    transform = Matrix4x4.TRS(new Vector3(0f, 1.3f, 0.35f), Quaternion.identity, new Vector3(0.7f, 0.12f, 0.5f)),
+                },
+            };
+
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(ZombieMeshPath);
+            var isNew = mesh == null;
+            if (isNew) mesh = new Mesh { name = "Zombie_Greybox" };
+            mesh.Clear();
+            mesh.CombineMeshes(combine, true, true);
+            mesh.RecalculateBounds();
+            Object.DestroyImmediate(capsule);
+            Object.DestroyImmediate(cube);
+            if (isNew) AssetDatabase.CreateAsset(mesh, ZombieMeshPath);
+            else EditorUtility.SetDirty(mesh);
+            return mesh;
         }
 
         private static void BuildNetworkPrefabsList(params GameObject[] prefabs)
@@ -515,6 +543,7 @@ namespace DeadRoute.EditorTools
             services.AddComponent<DevLobbyUI>();
             services.AddComponent<DevHealthHUD>();
             services.AddComponent<DeadRoute.Dev.DevAutoConnect>();
+            services.AddComponent<DeadRoute.Dev.PerfProbe>().enabled = false;
         }
 
         private static void SetupGameRules()
@@ -610,6 +639,7 @@ namespace DeadRoute.EditorTools
             mesh.transform.localPosition = new Vector3(0f, 0.35f, 0f);
             mesh.transform.localScale = new Vector3(0.45f, 0.3f, 0.45f);
             mesh.GetComponent<Renderer>().sharedMaterial = Mat("Item_" + item.Kind, color);
+            mesh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             go.AddComponent<NetworkObject>();
             var pickup = go.AddComponent<ItemPickup>();
@@ -675,6 +705,7 @@ namespace DeadRoute.EditorTools
                 mesh.transform.localPosition = new Vector3(0f, 0.9f, 0f);
                 mesh.transform.localScale = new Vector3(0.8f, 0.9f, 0.8f);
                 mesh.GetComponent<Renderer>().sharedMaterial = _dummy;
+                mesh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
                 go.AddComponent<NetworkObject>();
                 var dummy = go.AddComponent<TrainingDummy>();

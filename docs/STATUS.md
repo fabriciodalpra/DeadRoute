@@ -74,6 +74,17 @@
   aplica): molotov = `Area_Fire` (dano/s por 8 s), granada = explosão (`Combat/AreaEffects`, dano + empurrão + atrai),
   bomba de barulho = `Area_Noise` (atrai zumbis por 6 s). `Combat/TimedArea` de pool; `Presentation/ThrowFx` (arco e
   clarão). Granada e bomba de barulho na rua para pegar.
+- **Desempenho (30/11, Mac M-series, build de desenvolvimento):** `Dev/PerfProbe` (`-dr-perf` loga fps, tempo
+  de frame, GC por frame, batches e draw calls a cada 5 s; `-dr-stress N` faz o host manter N zumbis perseguindo).
+  Host em build com janela + 3 clientes-bot + 60 zumbis: 120 fps (vsync), **45 batches / ~62 draw calls**,
+  clientes 0,21 ms/frame e ~0 B/frame. Antes da correção, 70+ zumbis davam ~240 draw calls: o zumbi greybox
+  agora é **uma malha só e sem sombra** (`Greybox/Meshes/Zombie_Greybox.asset`); alvos e itens também sem sombra.
+  O host aloca ~3,7 KB/frame **só por causa do IMGUI** dos painéis de teste (`DevLobbyUI`, `DevHealthHUD`):
+  confirmado no editor (desligar os dois tira ~3,6 KB) e nos clientes sem tela (0 B). Código do jogo: 0 B/frame.
+  Rodar: `"Builds/Mac/DeadRoute.app/Contents/MacOS/Dead Route" -dr-host -dr-stress 60 -screen-fullscreen 0 -logFile host.log`
+  e os bots com `-dr-join 127.0.0.1 -dr-bot -dr-perf`.
+- Fila de recepção do transporte ainda encheu (512) uma vez, no instante em que 50 zumbis nasceram juntos no host do
+  editor; não repetiu com o host em build. Observar no celular.
 - **Teste multiplayer automático** (`Dev/DevAutoConnect` + `Dev/BotDriver`, só editor/dev build): build Mac de
   desenvolvimento (`DeadRouteBatch.BuildMacDevClient`, volta para Android no fim) e clientes sem janela:
   `"Builds/Mac/DeadRoute.app/Contents/MacOS/Dead Route" -batchmode -nographics -dr-join 127.0.0.1 -dr-bot -logFile bot1.log`.
@@ -123,6 +134,11 @@
 
 ## Pontos em aberto do M1
 
+- `EditorApplication.delayCall` parou de executar no editor aberto desde a última reabertura (fila com dezenas de
+  callbacks do próprio Unity). Para agendar build pelo MCP use `EditorApplication.update` de uma vez. Reiniciar o
+  Unity deve normalizar.
+- Os 2 primeiros "rebuilds" do Mac de 29/11 não aconteceram (o laço de espera leu a linha antiga do log): a 2ª
+  rodada de bots de 29/11 usou o build anterior. Conferir sempre a data de `Builds/Mac/.../DeadRoute.Runtime.dll`.
 - Todos caídos/mortos ao mesmo tempo ainda não recomeça a tentativa (GDD seção 5, item 5).
 - Depois de revivido o jogador fica na pistola até trocar (Q); revisar se deve voltar sozinho para a primária.
 - Balanceamento: 4 Andarilhos derrubam e matam um jogador parado em ~10 s no Normal; revisar no playtest.
