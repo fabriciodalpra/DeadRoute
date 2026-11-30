@@ -99,6 +99,12 @@ namespace DeadRoute.EditorTools
                 hp: 200, speed: 2f, chase: 4.5f, detect: 18, dmg: 10, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
             Enemy("Screamer", e => e.EditorSetup(6, "Gritador", EnemyKind.Screamer, true,
                 hp: 120, speed: 1.6f, chase: 3f, detect: 22, dmg: 0, atkRange: 1.5f, atkInterval: 2f, drop: 1f));
+            Enemy("Executioner", e =>
+            {
+                e.EditorSetup(8, "Carrasco", EnemyKind.Executioner, true,
+                    hp: 3000, speed: 1.4f, chase: 2.6f, detect: 35, dmg: 15, atkRange: 2.4f, atkInterval: 2f, drop: 1f);
+                e.EditorSetBoss(true);
+            });
             Enemy("Bloater", e => e.EditorSetup(7, "Inchado", EnemyKind.Bloater, true,
                 hp: 80, speed: 1.1f, chase: 1.8f, detect: 10, dmg: 6, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
         }
@@ -111,6 +117,7 @@ namespace DeadRoute.EditorTools
             Ability("Spitter", range: 14f, cooldown: 6f, windup: 0.6f, power: 8f, radius: 2.5f, duration: 6f, count: 0);
             Ability("Grabber", range: 9f, cooldown: 7f, windup: 0.6f, power: 10f, radius: 0f, duration: 0f, count: 0);
             Ability("Screamer", range: 18f, cooldown: 25f, windup: 1.8f, power: 0f, radius: 0f, duration: 0f, count: 12);
+            Ability("Executioner", range: 3.6f, cooldown: 4.5f, windup: 1.1f, power: 35f, radius: 4f, duration: 0f, count: 0);
             Ability("Bloater", range: 15f, cooldown: 0f, windup: 0f, power: 25f, radius: 3.5f, duration: 5f, count: 0);
         }
 

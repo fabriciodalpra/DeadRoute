@@ -12,6 +12,8 @@ namespace DeadRoute.Data
         [SerializeField] private EnemyKind kind;
         [Tooltip("Especiais tem silhueta, cor e som de aviso proprios e sempre dropam algo.")]
         [SerializeField] private bool isSpecial;
+        [Tooltip("Boss: vida escala por DifficultyData.BossHealthMultiplier e aparece na barra do HUD.")]
+        [SerializeField] private bool isBoss;
 
         [Header("Vida e movimento")]
         [Min(1)] [SerializeField] private float maxHealth = 50f;
@@ -53,6 +55,7 @@ namespace DeadRoute.Data
         public string DisplayName => displayName;
         public EnemyKind Kind => kind;
         public bool IsSpecial => isSpecial;
+        public bool IsBoss => isBoss;
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
         public float ChaseSpeed => chaseSpeed;
@@ -71,6 +74,12 @@ namespace DeadRoute.Data
         public int AbilityCount => abilityCount;
 
 #if UNITY_EDITOR
+        public void EditorSetBoss(bool boss)
+        {
+            isBoss = boss;
+            if (boss) backWeakPointAngle = 140f; // costas largas: flanquear vale a pena
+        }
+
         public void EditorSetupAbility(float range, float cooldown, float windup, float power, float radius, float duration, int count)
         {
             abilityRange = range; abilityCooldown = cooldown; abilityWindup = windup; abilityPower = power;

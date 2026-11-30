@@ -34,6 +34,7 @@ namespace DeadRoute.AI
 
         private NavMeshAgent _agent;
         private float _health;
+        private float _maxHealth = 1f;
         private PlayerHealth _target;
         private float _nextThink;
         private float _nextAttack;
@@ -53,6 +54,10 @@ namespace DeadRoute.AI
         public Vector3 Forward => transform.forward;
         public NavMeshAgent Agent => _agent;
         public bool IsStaggered => Time.time < _staggerUntil;
+        /// <summary>Host: multiplica a velocidade de perseguicao (furia do boss).</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+        /// <summary>Host: fracao de vida restante (0-1).</summary>
+        public float HealthFraction => Mathf.Clamp01(_health / _maxHealth);
         /// <summary>Alvo atual (host). Habilidades podem ler e trocar.</summary>
         public PlayerHealth Target { get => _target; set => _target = value; }
 
@@ -81,6 +86,8 @@ namespace DeadRoute.AI
             if (!IsServer) return;
 
             _health = ScaledMaxHealth();
+            _maxHealth = _health;
+            SpeedMultiplier = 1f;
             _target = null;
             _alerted = false;
             _staggerUntil = 0f;
@@ -118,7 +125,7 @@ namespace DeadRoute.AI
         {
             var rules = GameRules.Instance;
             var multiplier = rules != null && rules.Difficulty != null
-                ? rules.Difficulty.EnemyHealthMultiplier(rules.PlayerCount)
+                ? (data.IsBoss ? rules.Difficulty.BossHealthMultiplier(rules.PlayerCount) : rules.Difficulty.EnemyHealthMultiplier(rules.PlayerCount))
                 : 1f;
             return data.MaxHealth * multiplier;
         }
@@ -161,7 +168,7 @@ namespace DeadRoute.AI
             {
                 // Atraido por barulho: ignora jogadores e vai ate o ponto.
                 _target = null;
-                _agent.speed = data.ChaseSpeed;
+                _agent.speed = data.ChaseSpeed * SpeedMultiplier;
                 _agent.SetDestination(_lurePoint);
                 return;
             }
@@ -177,7 +184,7 @@ namespace DeadRoute.AI
                 return;
             }
 
-            _agent.speed = data.ChaseSpeed;
+            _agent.speed = data.ChaseSpeed * SpeedMultiplier;
             _agent.SetDestination(_target.transform.position);
         }
 
@@ -230,7 +237,7 @@ namespace DeadRoute.AI
         {
             if (!IsServer || !CanReceiveDamage) return;
 
-            _health -= damage.Amount;
+            _health -= ability != null ? ability.ServerModifyDamage(damage) : damage.Amount;
             if (ability != null) ability.ServerOnDamaged(damage);
             if (damage.Knockback > 0f && damage.StaggerSeconds > 0f) Stagger(damage.Direction, damage.Knockback, damage.StaggerSeconds);
 
@@ -245,6 +252,7 @@ namespace DeadRoute.AI
         public void Stagger(Vector3 direction, float distance, float seconds)
         {
             if (!IsServer || _dead.Value || seconds <= 0f || !_agent.enabled) return;
+            if (data.IsBoss) return; // boss nao é empurrado nem atordoado
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.0001f) direction = -transform.forward;
             _staggerVelocity = direction.normalized * (distance / seconds);

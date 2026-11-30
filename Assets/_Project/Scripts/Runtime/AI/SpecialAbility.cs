@@ -44,6 +44,8 @@ namespace DeadRoute.AI
         public abstract bool ServerTick();
 
         public virtual void ServerOnDamaged(in DamageInfo damage) { }
+        /// <summary>Host: dano final antes de aplicar (armadura do boss). Padrao: sem mudanca.</summary>
+        public virtual float ServerModifyDamage(in DamageInfo damage) => damage.Amount;
         public virtual void ServerOnDeath() { SetTelegraph(false); }
         protected virtual void ServerReset() { }
 

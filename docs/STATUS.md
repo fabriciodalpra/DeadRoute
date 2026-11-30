@@ -28,6 +28,11 @@
   `IOpenSignal`/`OpenableBarrier` (porta sobe, colisor e NavMeshObstacle somem), `LeverPair` (2 alavancas em 2 s),
   `PushVehicle` (posição = progresso replicado), `BoostWall` (impulso 2 juntos → corda do outro lado → subir).
   `Level/IAttemptReset` reseta tudo no recomeço. HUD mostra "Precisa de mais N jogadores" / progresso.
+- Boss: `AI/ExecutionerAbility` + prefab `Zombie_Executioner` (3000 de vida × `BossHealthMultiplier`; frente
+  recebe 15% do dano, lados 60%, costas/placa laranja 100% × multiplicador da arma; gira devagar (100°/s);
+  pancada em cone de 120° na frente, 35 de dano, aviso de 1,1 s; fúria < 30%: velocidade × 1,4 e ataques mais
+  rápidos; imune a empurrão/atordoamento; 3 drops ao morrer; evento `Defeated` em todos). Barra de vida no topo do
+  HUD. Ainda sem arena/gatilho: entra com o layout da Fase 1.
 - Diretor: `AI/AIDirector` (NetworkObject de cena; espera o grupo andar 12 m; intensidade 0–100 por jogador por
   dano, queda e zumbis a < 5 m, decai sem estresse; BuildUp = zumbis aos poucos (até 7 por jogador, 20% Corredor)
   + especiais (25–45 s ÷ frequência da dificuldade, máx. 2, tipos variados) → Peak quando intensidade ≥ 70 ou 90 s

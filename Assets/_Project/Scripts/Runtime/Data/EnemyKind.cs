@@ -10,5 +10,6 @@ namespace DeadRoute.Data
         Grabber,
         Screamer,
         Bloater,
+        Executioner,
     }
 }

@@ -43,6 +43,7 @@ namespace DeadRoute.EditorTools
         private const string AcidAreaPrefabPath = Root + "/Prefabs/Area_Acid.prefab";
         private const string DropPrefabPath = Root + "/Prefabs/Item_Drop.prefab";
         private static readonly string[] SpecialNames = { "Brute", "Spitter", "Grabber", "Screamer", "Bloater" };
+        private const string BossName = "Executioner";
         private static string EnemyPrefabPath(string name) => $"{Root}/Prefabs/Zombie_{name}.prefab";
         private const string MaterialFolder = Root + "/Greybox/Materials";
 
@@ -72,6 +73,7 @@ namespace DeadRoute.EditorTools
             BuildDropPrefab();
             BuildEnemyPrefab("Runner", Data("Runner"), Mat("Zombie_Runner", new Color(0.55f, 0.70f, 0.40f)), new Vector3(0.9f, 0.97f, 0.9f), null);
             BuildSpecialPrefabs();
+            BuildBossPrefab();
             var networked = new System.Collections.Generic.List<GameObject>
             {
                 zombiePrefab,
@@ -82,6 +84,7 @@ namespace DeadRoute.EditorTools
             };
             foreach (var special in SpecialNames) networked.Add(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(special)));
             networked.Add(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath("Runner")));
+            networked.Add(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(BossName)));
             BuildNetworkPrefabsList(networked.ToArray());
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -256,6 +259,39 @@ namespace DeadRoute.EditorTools
             {
                 root.AddComponent<BloaterAbility>();
                 Warning(root, DeadRoute.Audio.ProceduralSfx.Kind.Bloater);
+            });
+        }
+
+        // Boss Carrasco: grande, frente com placa cinza (blindada), placa laranja de ponto fraco nas costas na altura do tiro.
+        private static void BuildBossPrefab()
+        {
+            var bossMat = Mat("Boss_Executioner", new Color(0.25f, 0.24f, 0.26f));
+            BuildEnemyPrefab(BossName, Data(BossName), bossMat, new Vector3(1.9f, 1.55f, 1.9f), root =>
+            {
+                root.AddComponent<ExecutionerAbility>();
+                Warning(root, DeadRoute.Audio.ProceduralSfx.Kind.Brute);
+                var agent = root.GetComponent<NavMeshAgent>();
+                agent.angularSpeed = 100f; // gira devagar: da para flanquear
+
+                var weak = new GameObject("BackWeakSpot", typeof(BoxCollider), typeof(WeakPoint));
+                weak.transform.SetParent(root.transform, false);
+                weak.transform.localPosition = new Vector3(0f, 1.2f, -0.72f);
+                weak.GetComponent<BoxCollider>().size = new Vector3(0.9f, 0.6f, 0.2f);
+                var weakMesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(weakMesh.GetComponent<Collider>());
+                weakMesh.transform.SetParent(weak.transform, false);
+                weakMesh.transform.localScale = new Vector3(0.9f, 0.6f, 0.2f);
+                weakMesh.GetComponent<Renderer>().sharedMaterial = _hazard;
+                weakMesh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+                var armor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(armor.GetComponent<Collider>());
+                armor.name = "FrontArmor";
+                armor.transform.SetParent(root.transform.Find("Visual"), false);
+                armor.transform.localPosition = new Vector3(0f, 1.0f, 0.36f);
+                armor.transform.localScale = new Vector3(0.75f, 0.9f, 0.12f);
+                armor.GetComponent<Renderer>().sharedMaterial = _wall;
+                armor.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             });
         }
 
@@ -465,6 +501,7 @@ namespace DeadRoute.EditorTools
             };
             foreach (var special in SpecialNames) poolPrefabs.Add((EnemyPrefabPath(special), 2));
             poolPrefabs.Add((EnemyPrefabPath("Runner"), 6));
+            poolPrefabs.Add((EnemyPrefabPath(BossName), 1));
             entries.arraySize = poolPrefabs.Count;
             for (var i = 0; i < poolPrefabs.Count; i++)
             {

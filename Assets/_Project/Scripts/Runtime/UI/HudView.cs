@@ -34,6 +34,9 @@ namespace DeadRoute.UI
         private Bar _progress;
         private Text _progressText;
         private Text _banner;
+        private GameObject _bossRoot;
+        private Bar _bossBar;
+        private Text _bossName;
         private float _bannerUntil;
 
         private PlayerController _cachedFor;
@@ -96,6 +99,18 @@ namespace DeadRoute.UI
             _progress = MakeBar(progressRect, "Bar", new Vector2(0.5f, 1), new Vector2(0, -40), new Vector2(460, 20));
             _progressRoot.SetActive(false);
 
+            // Topo central: barra do boss (só com boss vivo).
+            _bossRoot = new GameObject("Boss", typeof(RectTransform));
+            var bossRect = (RectTransform)_bossRoot.transform;
+            bossRect.SetParent(root, false);
+            bossRect.anchorMin = bossRect.anchorMax = new Vector2(0.5f, 1f);
+            bossRect.pivot = new Vector2(0.5f, 1f);
+            bossRect.anchoredPosition = new Vector2(0f, -70f);
+            bossRect.sizeDelta = new Vector2(700f, 70f);
+            _bossName = MakeText(bossRect, "Name", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(700f, 34f), 28, TextAnchor.UpperCenter);
+            _bossBar = MakeBar(bossRect, "Bar", new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(640f, 22f));
+            _bossRoot.SetActive(false);
+
             _banner = MakeText(root, "Banner", new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(900, 90), 72, TextAnchor.MiddleCenter);
             _banner.color = new Color(1f, 0.25f, 0.25f);
             _banner.text = "HORDA!";
@@ -137,6 +152,18 @@ namespace DeadRoute.UI
             UpdateWeapon();
             UpdateSlots();
             UpdateProgress();
+            UpdateBoss();
+        }
+
+        private void UpdateBoss()
+        {
+            ExecutionerAbility boss = null;
+            var bosses = ExecutionerAbility.Active;
+            for (var i = 0; i < bosses.Count; i++) if (bosses[i].IsAlive) { boss = bosses[i]; break; }
+            _bossRoot.SetActive(boss != null);
+            if (boss == null) return;
+            if (_bossName.text != boss.DisplayName) _bossName.text = boss.DisplayName;
+            SetBar(_bossBar, boss.HealthFraction, 0f, new Color(0.85f, 0.2f, 0.15f));
         }
 
         private bool Bind()
