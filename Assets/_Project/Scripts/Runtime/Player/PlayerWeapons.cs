@@ -65,6 +65,9 @@ namespace DeadRoute.Player
 
         public byte EquippedSlot => _equippedSlot.Value;
         public bool Reloading => _reloading.Value;
+
+        /// <summary>Golpe corpo a corpo (em todos os aparelhos): animacao.</summary>
+        public event System.Action Swung;
         public WeaponData Equipped => Lookup(SlotWeaponId(EquippedSlot));
         /// <summary>Balas no pente; no corpo a corpo, golpes restantes ate quebrar.</summary>
         public int Magazine => EquippedSlot switch
@@ -197,6 +200,7 @@ namespace DeadRoute.Player
             if (weapon.IsMelee)
             {
                 DrawSwing(weapon, origin, aim);
+                Swung?.Invoke();
                 MeleeRpc(aim);
                 _ownerNextFire = Time.time + weapon.FireInterval;
                 return;
@@ -356,7 +360,11 @@ namespace DeadRoute.Player
         private void MeleeFxRpc(Vector3 aim)
         {
             var weapon = Equipped;
-            if (weapon != null && weapon.IsMelee) DrawSwing(weapon, ShotOrigin(), aim);
+            if (weapon != null && weapon.IsMelee)
+            {
+                DrawSwing(weapon, ShotOrigin(), aim);
+                Swung?.Invoke();
+            }
         }
 
         // Greybox: o golpe aparece como um leque de traçantes curtos. No M3 vira animacao.

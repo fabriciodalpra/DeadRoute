@@ -12,7 +12,16 @@ Compra planejada no início do M3. Até lá, tudo é greybox.
   `Visual` com o modelo, esticado para a pegada do colisor (sem parede invisível). Fora dos muros: casas, árvores e
   prédios de fundo sem colisão. Sem a pasta da Kenney, a fase fica no greybox.
 - Medido no editor (perfil Alto): ~40 batches e até 56 mil triângulos na Fase 1.
-- Pendente: Quaternius Zombie Apocalypse Kit (personagens, zumbis, carros) — Drive com cota excedida; tentar de novo.
+- `Assets/ThirdParty/Quaternius/ZombieApocalypse/` (CC0): personagens, zumbis, veículos, armas e cenário (FBX + atlas).
+  `GreyboxSceneBuilder.Characters.cs` liga loop nos clipes de ciclo, gera um Animator Controller por modelo em
+  `Assets/_Project/Art/Animators/` (Move/MoveGun por `Speed`, `Armed`, `Swing`, `Attacking`, `Downed`, `Dead`),
+  tinge especiais com materiais em `Assets/_Project/Art/Materials/` e põe o modelo no `Visual` a 1,8 m (escala do
+  Visual dá a silhueta). Jogador tem 4 aparências (Matt, Lis, Sam, Shaun) escolhidas pelo id do dono.
+  Mapa: Comum = Zombie_Basic; Corredor/Gritador = Zombie_Ribcage; Brutamontes/Inchado/Carrasco = Zombie_Chubby;
+  Agarrador = Zombie_Arm. Carros da Fase 1 = Vehicle_Pickup/Sports/Truck.
+- `Presentation/CharacterAnimator` só lê estado (velocidade pelo deslocamento, vida, arma, golpe; zumbi "ataca"
+  quando está a 1,7 m de um jogador vivo) — sem tráfego de rede extra. Mostra só a arma equipada na mão.
+- Medido: ~1,7 draw call por zumbi animado (pálpebra desligada); 60 na tela ≈ 135 no total.
 
 ## Regras do greybox (valem desde já)
 

@@ -80,12 +80,13 @@ namespace DeadRoute.EditorTools
                 if (model == null) continue;
                 var footprint = alongZ ? new Vector2(size.x, step) : new Vector2(step, size.z);
                 var offset = -length * 0.5f + step * (s + 0.5f);
-                var center = parent.position + (alongZ ? new Vector3(0f, 0f, offset) : new Vector3(offset, 0f, 0f));
-                PlaceVisual(parent, model, center, footprint, yaw, size.y * heightFactor);
+                var localCenter = alongZ ? new Vector3(0f, 0f, offset) : new Vector3(offset, 0f, 0f);
+                PlaceVisual(parent, model, localCenter, footprint, yaw, size.y * heightFactor);
             }
         }
 
-        private static void PlaceVisual(Transform parent, GameObject model, Vector3 center, Vector2 footprint, float yaw, float maxHeight)
+        /// <param name="localCenter">Centro no espaco do bloco, sem escala (o bloco pode estar girado).</param>
+        private static void PlaceVisual(Transform parent, GameObject model, Vector3 localCenter, Vector2 footprint, float yaw, float maxHeight)
         {
             var bounds = ModelBounds(model);
             var quarter = Mathf.RoundToInt(Mathf.Repeat(yaw, 360f) / 90f) % 4;
@@ -103,14 +104,15 @@ namespace DeadRoute.EditorTools
             var rotation = Quaternion.Euler(0f, yaw, 0f);
             // Escala no espaco do modelo (antes do giro): eixo X do modelo cobre a pegada X ou Z conforme o giro.
             var modelScale = swapped ? new Vector3(kz, ky, kx) : new Vector3(kx, ky, kz);
-            var world = new Vector3(center.x, -bounds.min.y * ky, center.z)
-                        - rotation * Vector3.Scale(new Vector3(bounds.center.x, 0f, bounds.center.z), modelScale);
+            var offset = rotation * Vector3.Scale(new Vector3(bounds.center.x, 0f, bounds.center.z), modelScale);
+            var groundY = -bounds.min.y * ky - parent.position.y; // pe no chao (y = 0), bloco sem inclinacao
+            var local = new Vector3(localCenter.x - offset.x, groundY, localCenter.z - offset.z);
 
-            // Pai com escala nao uniforme (cubo do greybox): compensa por eixo para o modelo ficar com escala k.
+            // Pai com escala nao uniforme (cubo do greybox): compensa por eixo para o modelo ficar com a escala pedida.
             var ps = parent.lossyScale;
             instance.transform.SetParent(parent, false);
             instance.transform.localRotation = rotation;
-            instance.transform.localPosition = new Vector3((world.x - parent.position.x) / ps.x, (world.y - parent.position.y) / ps.y, (world.z - parent.position.z) / ps.z);
+            instance.transform.localPosition = new Vector3(local.x / ps.x, local.y / ps.y, local.z / ps.z);
             instance.transform.localScale = new Vector3(modelScale.x / (swapped ? ps.z : ps.x), ky / ps.y, modelScale.z / (swapped ? ps.x : ps.z));
             SetStatic(instance);
         }
@@ -157,6 +159,12 @@ namespace DeadRoute.EditorTools
                 return;
             }
             var houses = Models("CitySuburban", SuburbanHouses);
+            var vehicles = new List<GameObject>();
+            foreach (var v in new[] { "Vehicle_Pickup", "Vehicle_Sports", "Vehicle_Truck", "Vehicle_Pickup_Armored" })
+            {
+                var m = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/ThirdParty/Quaternius/ZombieApocalypse/Vehicles/{v}.fbx");
+                if (m != null) vehicles.Add(m);
+            }
             var shops = Models("CityCommercial", CommercialBuildings);
             var backdrop = Models("CityCommercial", BackdropBuildings);
             var treeLarge = Kenney("CitySuburban", "tree-large");
@@ -171,6 +179,7 @@ namespace DeadRoute.EditorTools
                 else if (name.StartsWith("Kiosk_")) DressBlock(child.gameObject, shops, child.position.x < 0 ? FaceStreetFromLeft : FaceStreetFromRight, ref seed);
                 else if (name == "Station_Store") DressBlock(child.gameObject, shops, FaceStreetFromRight, ref seed, 2);
                 else if (name.StartsWith("C_Building_L")) DressBlock(child.gameObject, shops, FaceStreetFromLeft, ref seed, Mathf.Max(1, Mathf.RoundToInt(child.localScale.z / 8f)));
+                else if (name.StartsWith("Car_") && vehicles.Count > 0) DressBlock(child.gameObject, vehicles.ToArray(), seed % 2 == 0 ? 0f : 180f, ref seed, 1, 1.3f);
                 else if (name == "C_Building_R") DressBlock(child.gameObject, shops, FaceStreetFromRight, ref seed, Mathf.Max(1, Mathf.RoundToInt(child.localScale.z / 6f)));
             }
 

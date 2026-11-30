@@ -220,6 +220,7 @@ namespace DeadRoute.EditorTools
             so.FindProperty("bodyRenderer").objectReferenceValue = body.GetComponent<Renderer>();
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            ApplyPlayerModels(root);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
@@ -401,6 +402,7 @@ namespace DeadRoute.EditorTools
             addAbility?.Invoke(root);
             if (root.TryGetComponent<SpecialAbility>(out var special)) SetRef(zombie, "ability", special);
 
+            ApplyEnemyModel(root, EnemyModel(name), EnemyTint(name), "Zombie_" + name);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, EnemyPrefabPath(name));
             Object.DestroyImmediate(root);
             return prefab;

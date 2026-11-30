@@ -30,6 +30,7 @@ namespace DeadRoute.Presentation
         private void Apply(bool dead)
         {
             if (visual == null) return;
+            if (GetComponent<CharacterAnimator>() != null) return; // modelo animado: a animacao de morte cuida
             visual.localRotation = dead ? _standingRotation * Quaternion.Euler(-85f, 0f, 0f) : _standingRotation;
             visual.localPosition = dead ? _standingPosition + new Vector3(0f, 0.25f, 0f) : _standingPosition;
         }

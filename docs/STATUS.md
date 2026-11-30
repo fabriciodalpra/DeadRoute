@@ -57,6 +57,9 @@
 - Arte provisória (D17): Fase 1 vestida com Kenney (CC0) — casas na rua A, lojas/quiosques/posto, prédios no
   trecho C, casas/árvores/prédios de fundo fora dos muros. ~40 batches, ≤ 56 mil triângulos (Alto). Personagens,
   zumbis e carros continuam greybox até baixar o kit da Quaternius (Drive bloqueado por cota hoje).
+- Personagens animados (Quaternius, CC0): jogadores (4 aparências, arma equipada na mão), zumbis e especiais
+  tingidos, boss, carros da Fase 1. Testado em Play: correr com a SMG (MoveGun), 60 zumbis correndo, animação de
+  ataque ao encostar. Falta conferir de perto golpe corpo a corpo, caído e reviver.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

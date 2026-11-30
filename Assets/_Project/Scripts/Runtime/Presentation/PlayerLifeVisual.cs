@@ -35,6 +35,7 @@ namespace DeadRoute.Presentation
             if (visual == null) return;
 
             visual.gameObject.SetActive(current != LifeState.Dead);
+            if (GetComponent<CharacterAnimator>() != null) return; // modelo animado: caido/levantar pela animacao
             if (current == LifeState.Downed)
             {
                 visual.localRotation = _standingRotation * Quaternion.Euler(80f, 0f, 0f);
