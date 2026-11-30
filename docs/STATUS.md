@@ -66,6 +66,8 @@
 - Mesh LOD automático (Unity 6) nos personagens; limite por perfil em `GameSettings` (Baixo 10, Médio 6, Alto 3).
   40 zumbis na tela: 411 mil → 163 mil triângulos (limite 10), ~95 draw calls.
 - Animações conferidas em Play: golpe (Swing com taco), caído (Downed) e voltar a andar ao reviver.
+- APK de desenvolvimento gerado em 2026-11-30 (`Builds/Android/DeadRoute-dev.apk`, 84 MB, 0 erros) com toda a
+  arte nova. Ainda não rodou num celular (nenhum aparelho conectado).
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B
