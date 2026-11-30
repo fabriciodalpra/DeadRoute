@@ -33,11 +33,11 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 
 - [x] `Data/`: `WeaponData`, `EnemyData`, `ItemData`, `DifficultyData`, `PlayerData`, `DataRegistry` + menu **Dead Route > 4**
 - [x] Vida do jogador em `NetworkVariable`; dano validado no host (`PlayerHealth`, `HealthModel`, `DamageRules`, 18 testes EditMode)
-- [~] Armas: hitscan com traçante, recarga, munição, troca de arma; uma de cada categoria em greybox (`PlayerWeapons` testado no host com pistola e submetralhadora; falta testar com clientes e as demais armas)
+- [x] Armas: hitscan com traçante, recarga, munição, troca de arma; uma de cada categoria — testado com host + 3 clientes-bot (pistola, revólver, submetralhadora, espingarda, fuzil de assalto, fuzil de precisão e taco: dano e abates contados no host, recarga e durabilidade sincronizadas)
 - [x] Corpo a corpo com empurrão; arremessáveis (molotov, granada, bomba de barulho) — testado no host: empurrão, espingarda empurra, 3 arremessáveis, taco com combo e durabilidade
-- [~] Zumbi comum (Andarilho, Corredor) com NavMesh, ataque e morte; pool (Andarilho testado no host; Corredor só tem dados; falta testar com clientes)
-- [ ] `ZombieSyncManager`: sincronização compacta de muitos zumbis a 10–15 Hz
-- [~] Hordas simples por gatilho de área (`HordeTrigger` testado no host: 16 zumbis dos becos, já perseguindo; falta testar com clientes)
+- [x] Zumbi comum (Andarilho, Corredor) com NavMesh, ataque e morte; pool — testado com 3 clientes (contagem igual em todos, Corredores abatidos por cliente)
+- [x] `ZombieSyncManager`: não necessário (D12) — medido host → 3 clientes com 30–46 zumbis: ~22 KB/s no total, ~7 KB/s (58 kbps) por cliente
+- [x] Hordas simples por gatilho de área — testado com 3 clientes (46 zumbis vistos igual em todos)
 - [~] Inventário com 6 slots; drops por jogador (pílula, atadura e arremessável em `PlayerInventory`; armas em `PlayerWeapons`; `ItemPickup` por jogador; slot corpo a corpo no `PlayerWeapons`; falta drop de especiais, que entram no M2)
 - [x] Pílula e atadura (inclusive em aliado, passar pílula) — testado no host
 - [x] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate — testado no host, inclusive recomeço da tentativa quando ninguém fica de pé
@@ -45,6 +45,8 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 - [~] Teste de desempenho: 50 zumbis a 30 fps no celular intermediário (feito no Mac com host em build + 3 clientes-bot e 60 zumbis: ~62 draw calls, 0 alocação no código do jogo; falta medir no celular)
 
 ## M2 — Co-op e IA (4 semanas) ← ATUAL — código pronto; portão (20 min divertidos) depende de playtest
+
+Testado com clientes-bot (2026-11-30): especiais (Agarrador prende cliente, Cuspidor avisa, Gritador chama horda, Brutamontes), abatidos por clientes, drops pegos e curas usadas pelos clientes, reviver entre jogadores, tentativa falha → reinício sincronizado. Falta com clientes: crescendo, chefe e armário de resgate.
 
 Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir compra do pacote.
 

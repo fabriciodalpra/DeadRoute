@@ -68,6 +68,10 @@
 - Animações conferidas em Play: golpe (Swing com taco), caído (Downed) e voltar a andar ao reviver.
 - APK de desenvolvimento gerado em 2026-11-30 (`Builds/Android/DeadRoute-dev.apk`, 84 MB, 0 erros) com toda a
   arte nova. Ainda não rodou num celular (nenhum aparelho conectado).
+- Bateria com host (editor) + 3 clientes-bot do build Mac em 2026-11-30: todas as 7 armas causam dano/abates
+  pelos clientes; Corredor, horda por gatilho, especiais e drops funcionam com clientes; rede ~7 KB/s por cliente
+  com 30–46 zumbis (ZombieSyncManager dispensado). Bug corrigido: carregar a fase dentro do `OnServerStarted`
+  derrubava o host (NullReference no NetworkSceneManager) — agora espera um quadro.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

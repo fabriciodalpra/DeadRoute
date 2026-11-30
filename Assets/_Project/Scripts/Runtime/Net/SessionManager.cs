@@ -269,7 +269,15 @@ namespace DeadRoute.Net
 
         private void OnServerStarted()
         {
-            if (AutoStartLevel) StartGame();
+            // Carregar cena dentro do proprio OnServerStarted pode quebrar o NetworkSceneManager (ainda inicializando):
+            // espera um quadro.
+            if (AutoStartLevel) StartCoroutine(StartGameNextFrame());
+        }
+
+        private System.Collections.IEnumerator StartGameNextFrame()
+        {
+            yield return null;
+            StartGame();
         }
 
         /// <summary>Host: carrega a primeira fase para todos.</summary>
