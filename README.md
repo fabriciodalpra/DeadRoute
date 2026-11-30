@@ -44,7 +44,7 @@ Assets/_Project/
     Player/            PlayerController, PlayerInputReader
     CameraRig/         TopDownCamera
     Level/             SpawnPoints
-    UI/                DevLobbyUI (provisório), MobileControls
+    UI/                MenuController (UI Toolkit), HudView, MobileControls
   Scripts/Editor/
     Bootstrap/         PackageInstaller (sem dependências, roda primeiro)
     Tools/             ProjectSetup, GreyboxSceneBuilder, DeadRouteBatch

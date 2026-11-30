@@ -13,7 +13,7 @@
 | Câmera | `TopDownCamera` próprio (Cinemachine opcional depois) | ~55°, ajusta zoom pela proporção da tela |
 | Animação | Mecanim humanoide + Animation Rigging | Troca de modelo sem refazer animações |
 | Áudio | Audio Mixer da Unity | FMOD só se precisar |
-| UI | UI Toolkit (menus, M3) + uGUI (joysticks, world-space) | `DevLobbyUI` em IMGUI é provisório |
+| UI | UI Toolkit (menus, M3) + uGUI (joysticks, world-space) | Menu/sala/opções em UI Toolkit (`MenuController`) |
 | Dados | ScriptableObjects | Armas, inimigos, itens, fases, dificuldade |
 | Teste multiplayer | Multiplayer Play Mode | Até 4 jogadores no mesmo editor |
 | Greybox | ProBuilder | Mesmo grid dos módulos Synty |
@@ -58,7 +58,7 @@ Regras:
 | `Interaction/` | Itens, portas, obstáculos co-op, reviver | M1–M2 |
 | `Level/` | Safe rooms, checkpoints, eventos, spawn points | **M0 parcial** (`SpawnPoints`) |
 | `CameraRig/` | Câmera top-down, cutaway de telhados | **M0 parcial** (`TopDownCamera`) |
-| `UI/` | HUD, menus, controles de toque | **M0 parcial** (`DevLobbyUI`, `MobileControls`) |
+| `UI/` | HUD, menus, controles de toque | menu em UI Toolkit (`MenuController`), HUD uGUI, `MobileControls` |
 | `Data/` | ScriptableObjects (WeaponData, EnemyData, ItemData, LevelData, DifficultyData) | M1 |
 | `Presentation/` | Animação, VFX, áudio | M1+ |
 

@@ -1,0 +1,82 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Menu.uss" />
+    <ui:VisualElement name="root" class="menu-root">
+        <ui:Button name="pauseButton" text="Menu" class="pause-button hidden" />
+
+        <ui:VisualElement name="mainScreen" class="screen">
+            <ui:Label text="DEAD ROUTE" class="title" />
+            <ui:Label text="Co-op de 2 a 4 jogadores" class="subtitle" />
+            <ui:Button name="createRoomButton" text="Criar sala online" class="menu-button menu-button--primary" />
+            <ui:Button name="joinCodeButton" text="Entrar com código" class="menu-button" />
+            <ui:Button name="localButton" text="Jogo local (mesma rede)" class="menu-button" />
+            <ui:Button name="optionsButton" text="Opções" class="menu-button" />
+            <ui:Button name="quitButton" text="Sair" class="menu-button" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="joinScreen" class="screen">
+            <ui:Label text="Entrar com código" class="heading" />
+            <ui:TextField name="codeField" max-length="8" class="text-input" />
+            <ui:Button name="joinConfirmButton" text="Entrar" class="menu-button menu-button--primary" />
+            <ui:Button name="joinBackButton" text="Voltar" class="menu-button" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="localScreen" class="screen">
+            <ui:Label text="Jogo local" class="heading" />
+            <ui:Button name="hostLocalButton" text="Criar sala local" class="menu-button menu-button--primary" />
+            <ui:TextField name="addressField" value="127.0.0.1" max-length="40" class="text-input" />
+            <ui:Button name="joinLocalButton" text="Entrar no endereço" class="menu-button" />
+            <ui:Button name="localBackButton" text="Voltar" class="menu-button" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="roomScreen" class="screen">
+            <ui:Label text="Sala" class="heading" />
+            <ui:Label name="roomCodeLabel" class="room-code" />
+            <ui:VisualElement name="playerList" class="player-list" />
+            <ui:VisualElement class="row">
+                <ui:Label text="Dificuldade" class="row-label" />
+                <ui:Button name="difficultyPrevButton" text="&lt;" class="menu-button menu-button--small" />
+                <ui:Label name="difficultyLabel" class="value-label" />
+                <ui:Button name="difficultyNextButton" text="&gt;" class="menu-button menu-button--small" />
+            </ui:VisualElement>
+            <ui:Button name="readyButton" text="Estou pronto" class="menu-button" />
+            <ui:Button name="startButton" text="Começar" class="menu-button menu-button--primary" />
+            <ui:Button name="leaveButton" text="Sair da sala" class="menu-button" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="optionsScreen" class="screen">
+            <ui:Label text="Opções" class="heading" />
+            <ui:VisualElement class="row">
+                <ui:Label text="Qualidade" class="row-label" />
+                <ui:Button name="qualityPrevButton" text="&lt;" class="menu-button menu-button--small" />
+                <ui:Label name="qualityLabel" class="value-label" />
+                <ui:Button name="qualityNextButton" text="&gt;" class="menu-button menu-button--small" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row">
+                <ui:Label text="Música" class="row-label" />
+                <ui:Button name="musicDownButton" text="-" class="menu-button menu-button--small" />
+                <ui:Label name="musicLabel" class="value-label" />
+                <ui:Button name="musicUpButton" text="+" class="menu-button menu-button--small" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row">
+                <ui:Label text="Efeitos" class="row-label" />
+                <ui:Button name="sfxDownButton" text="-" class="menu-button menu-button--small" />
+                <ui:Label name="sfxLabel" class="value-label" />
+                <ui:Button name="sfxUpButton" text="+" class="menu-button menu-button--small" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row">
+                <ui:Label text="Mira assistida" class="row-label" />
+                <ui:Button name="aimAssistButton" class="menu-button value-label" />
+            </ui:VisualElement>
+            <ui:Button name="optionsBackButton" text="Voltar" class="menu-button" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pauseScreen" class="screen">
+            <ui:Label text="Pausa" class="heading" />
+            <ui:Button name="resumeButton" text="Continuar" class="menu-button menu-button--primary" />
+            <ui:Button name="pauseOptionsButton" text="Opções" class="menu-button" />
+            <ui:Button name="pauseLeaveButton" text="Sair da sala" class="menu-button" />
+        </ui:VisualElement>
+
+        <ui:Label name="statusLabel" class="status" />
+    </ui:VisualElement>
+</ui:UXML>

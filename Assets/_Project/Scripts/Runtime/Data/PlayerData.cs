@@ -60,6 +60,11 @@ namespace DeadRoute.Data
         [Header("Movimento")]
         [Min(0)] [SerializeField] private float rollCooldown = 3f;
 
+        [Header("Mira assistida (opcao do jogador; só com o analogico de mira)")]
+        [Tooltip("Meia abertura do cone em graus: zumbis dentro dele puxam a mira.")]
+        [Range(0, 45)] [SerializeField] private float aimAssistAngle = 12f;
+        [Min(0)] [SerializeField] private float aimAssistRange = 16f;
+
         public float MaxHealth => maxHealth;
         public float TemporaryDecayPerSecond => temporaryDecayPerSecond;
         public float DownedDamageCapacity => downedDamageCapacity;
@@ -70,6 +75,8 @@ namespace DeadRoute.Data
         public float ReviveInterruptDamage => reviveInterruptDamage;
         public int DownsBeforeDeath => downsBeforeDeath;
         public float RollCooldown => rollCooldown;
+        public float AimAssistAngle => aimAssistAngle;
+        public float AimAssistRange => aimAssistRange;
         public float RescueDelaySeconds => rescueDelaySeconds;
         public float RescueHealth => rescueHealth;
         public float RescueOpenSeconds => rescueOpenSeconds;

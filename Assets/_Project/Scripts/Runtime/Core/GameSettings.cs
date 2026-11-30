@@ -12,7 +12,7 @@ namespace DeadRoute.Core
     public class GameSettings : MonoBehaviour
     {
         public const int Auto = -1;
-        public static readonly string[] TierNames = { "Baixo", "Medio", "Alto" };
+        public static readonly string[] TierNames = { "Baixo", "Médio", "Alto" };
 
         private const string KeyQuality = "dr.quality";
         private const string KeyMusic = "dr.music";
@@ -99,6 +99,6 @@ namespace DeadRoute.Core
             return 1;
         }
 
-        public static string TierLabel(int tier) => tier >= 0 && tier < TierNames.Length ? TierNames[tier] : "Automatico";
+        public static string TierLabel(int tier) => tier >= 0 && tier < TierNames.Length ? TierNames[tier] : "Automático";
     }
 }

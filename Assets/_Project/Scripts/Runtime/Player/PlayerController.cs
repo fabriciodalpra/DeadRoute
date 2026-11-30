@@ -96,9 +96,11 @@ namespace DeadRoute.Player
             var point = SpawnPoints.Get((int)OwnerClientId);
             if (point == null) return;
 
+            // Um pouco acima do chao: nascer encostado na superficie pode atravessar o colisor no primeiro frame.
             _cc.enabled = false;
-            transform.SetPositionAndRotation(point.position, point.rotation);
+            transform.SetPositionAndRotation(point.position + Vector3.up * 0.1f, point.rotation);
             _cc.enabled = true;
+            _verticalVelocity = 0f;
         }
 
         private void ApplyColor()
@@ -149,7 +151,7 @@ namespace DeadRoute.Player
 
             if (_input.AimStick.sqrMagnitude > 0.04f)
             {
-                look = CameraRelative(_input.AimStick);
+                look = ApplyAimAssist(CameraRelative(_input.AimStick));
             }
             else if (_input.UsingMouse && TryGetMouseAim(out var mouseLook))
             {
@@ -166,6 +168,44 @@ namespace DeadRoute.Player
             _aimDirection = look.normalized;
             var target = Quaternion.LookRotation(look, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Mira assistida (opcao): com o analogico, puxa a mira para o zumbi vivo mais alinhado dentro de um cone
+        /// estreito (PlayerData). Mouse fica sem assistencia. Só muda a direcao local; o host continua validando o tiro.
+        /// </summary>
+        private Vector3 ApplyAimAssist(Vector3 look)
+        {
+            var settings = Core.GameSettings.Instance;
+            var rules = Core.GameRules.Instance != null ? Core.GameRules.Instance.PlayerRules : null;
+            if (settings == null || !settings.AimAssist || rules == null || rules.AimAssistAngle <= 0f) return look;
+
+            look.y = 0f;
+            if (look.sqrMagnitude < 0.0001f) return look;
+            look.Normalize();
+            var origin = transform.position;
+            var maxSqr = rules.AimAssistRange * rules.AimAssistRange;
+            var minDot = Mathf.Cos(rules.AimAssistAngle * Mathf.Deg2Rad);
+            var best = look;
+            var bestDot = minDot;
+            var zombies = AI.ZombieAgent.Active;
+            for (var i = 0; i < zombies.Count; i++)
+            {
+                var zombie = zombies[i];
+                if (zombie == null || zombie.IsDead) continue;
+                var to = zombie.transform.position - origin;
+                to.y = 0f;
+                var sqr = to.sqrMagnitude;
+                if (sqr > maxSqr || sqr < 0.01f) continue;
+                var dir = to / Mathf.Sqrt(sqr);
+                var dot = Vector3.Dot(look, dir);
+                if (dot > bestDot)
+                {
+                    bestDot = dot;
+                    best = dir;
+                }
+            }
+            return best;
         }
 
         /// <summary>Ponto no chao para onde o jogador mira, limitado a <paramref name="maxRange"/> (arremessos).</summary>

@@ -32,6 +32,12 @@ namespace DeadRoute.Net
         public bool Busy { get; private set; }
 
         public string SessionCode => CurrentSession?.Code;
+        /// <summary>
+        /// Comeca a fase assim que a sala abre (testes automaticos: -dr-host). Sem isso o host espera no lobby e
+        /// comeca pelo botao "Comecar" (<see cref="LobbyRoom"/>).
+        /// </summary>
+        public bool AutoStartLevel { get; set; }
+
         /// <summary>Fase que o host carrega ao abrir a sala (testes podem trocar antes de abrir).</summary>
         public string FirstLevelScene { get => firstLevelScene; set => firstLevelScene = value; }
         public bool IsConnected => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
@@ -228,6 +234,12 @@ namespace DeadRoute.Net
         }
 
         private void OnServerStarted()
+        {
+            if (AutoStartLevel) StartGame();
+        }
+
+        /// <summary>Host: carrega a primeira fase para todos.</summary>
+        public void StartGame()
         {
             var nm = NetworkManager.Singleton;
             if (nm == null || !nm.IsServer || nm.SceneManager == null) return;

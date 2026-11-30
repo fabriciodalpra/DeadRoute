@@ -1,0 +1,2 @@
+Roboto (Regular e Bold) - Christian Robertson / Google. Licenca Apache 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Copiada do pacote com.unity.searcher.

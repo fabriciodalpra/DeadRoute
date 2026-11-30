@@ -32,6 +32,13 @@
   troca `QualitySettings.renderPipeline` (`Settings/DR_URP_Baixo` 75% sem sombra sem MSAA, `Medio` 90% sombra 20 m
   MSAA 2x, `Alto` 100% sombra 35 m MSAA 4x); automático por memória/núcleos/memória de vídeo; 30 fps no celular
   (60 só no Alto); guarda volumes e mira assistida para o menu de opções.
+- Menu em UI Toolkit (`UI/Menu/Menu.uxml/.uss`, `MenuController`, Boot, persistente): criar sala online, entrar
+  por código, jogo local (host/IP), opções (qualidade, música, efeitos, mira assistida) e pausa com sair da sala.
+  A sala (cena Lobby + `Net/LobbyRoom`) mostra código, jogadores e prontos (`PlayerProfile`), dificuldade (host
+  muda) e o botão Começar do host. `-dr-host` continua começando a fase direto (`SessionManager.AutoStartLevel`).
+  Testado no editor: menu → sala local → dificuldade/pronto → Começar → fase → pausa → sair → menu; opções.
+- Mira assistida (opção, padrão ligada): com o analógico, puxa a mira para o zumbi mais alinhado num cone de 12°
+  até 16 m (`PlayerData`). Mouse sem assistência.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B
@@ -151,7 +158,7 @@
   Host em build com janela + 3 clientes-bot + 60 zumbis: 120 fps (vsync), **45 batches / ~62 draw calls**,
   clientes 0,21 ms/frame e ~0 B/frame. Antes da correção, 70+ zumbis davam ~240 draw calls: o zumbi greybox
   agora é **uma malha só e sem sombra** (`Greybox/Meshes/Zombie_Greybox.asset`); alvos e itens também sem sombra.
-  O host aloca ~3,7 KB/frame **só por causa do IMGUI** dos painéis de teste (`DevLobbyUI`, `DevHealthHUD`):
+  O host aloca ~3,7 KB/frame **só por causa do IMGUI** dos painéis de teste (`DevHealthHUD`; o lobby IMGUI já saiu):
   confirmado no editor (desligar os dois tira ~3,6 KB) e nos clientes sem tela (0 B). Código do jogo: 0 B/frame.
   Rodar: `"Builds/Mac/DeadRoute.app/Contents/MacOS/Dead Route" -dr-host -dr-stress 60 -screen-fullscreen 0 -logFile host.log`
   e os bots com `-dr-join 127.0.0.1 -dr-bot -dr-perf`.
@@ -191,7 +198,7 @@
 | `Scripts/Runtime/Player/PlayerInputReader.cs` | Input twin-stick (gamepad/joysticks de toque, teclado+mouse) |
 | `Scripts/Runtime/CameraRig/TopDownCamera.cs` | Câmera 55° que segue o jogador local e ajusta à proporção da tela |
 | `Scripts/Runtime/Level/SpawnPoints.cs` | 4 pontos de nascimento na safe room |
-| `Scripts/Runtime/UI/DevLobbyUI.cs` | Lobby provisório (IMGUI) |
+| `Scripts/Runtime/UI/MenuController.cs` + `UI/Menu/` | Menu, sala, opções e pausa (UI Toolkit) |
 | `Scripts/Runtime/UI/MobileControls.cs` | Mostra joysticks só no celular |
 | `tools/unity-batch.sh` | Roda o Unity em batchmode: checa compilação ou executa métodos do `DeadRouteBatch` (editor fechado) |
 

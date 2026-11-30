@@ -1,0 +1,172 @@
+.menu-document {
+    flex-grow: 1;
+}
+
+.menu-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: center;
+    align-items: center;
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Menu/DR_Font.asset");
+}
+
+.menu-root--in-game {
+    justify-content: flex-start;
+    padding-top: 12px;
+}
+
+.screen {
+    display: none;
+    width: 720px;
+    padding: 32px 40px;
+    background-color: rgba(12, 14, 16, 0.92);
+    border-width: 2px;
+    border-color: rgb(120, 30, 25);
+    border-radius: 12px;
+}
+
+.screen--visible {
+    display: flex;
+}
+
+.title {
+    font-size: 72px;
+    -unity-font-style: bold;
+    color: rgb(220, 50, 40);
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 28px;
+    color: rgb(200, 200, 200);
+    -unity-text-align: middle-center;
+    margin-bottom: 24px;
+}
+
+.heading {
+    font-size: 40px;
+    -unity-font-style: bold;
+    color: rgb(235, 235, 235);
+    margin-bottom: 20px;
+}
+
+.menu-button {
+    height: 72px;
+    margin: 6px 0;
+    font-size: 30px;
+    color: rgb(240, 240, 240);
+    background-color: rgb(55, 58, 62);
+    border-width: 0;
+    border-radius: 8px;
+    -unity-text-align: middle-center;
+    transition-duration: 0.1s;
+}
+
+.menu-button:hover {
+    background-color: rgb(80, 84, 90);
+}
+
+.menu-button:active {
+    background-color: rgb(120, 30, 25);
+}
+
+.menu-button--primary {
+    background-color: rgb(150, 35, 28);
+}
+
+.menu-button--primary:hover {
+    background-color: rgb(180, 45, 35);
+}
+
+.menu-button--small {
+    height: 56px;
+    width: 72px;
+    margin: 0 6px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    margin: 6px 0;
+}
+
+.row-label {
+    flex-grow: 1;
+    font-size: 28px;
+    color: rgb(220, 220, 220);
+}
+
+.value-label {
+    width: 260px;
+    font-size: 28px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+}
+
+.text-input {
+    height: 72px;
+    margin: 6px 0;
+    font-size: 34px;
+}
+
+.text-input .unity-base-text-field__input {
+    background-color: rgb(30, 32, 35);
+    color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-color: rgb(90, 94, 100);
+    border-radius: 8px;
+    padding: 0 16px;
+    -unity-text-align: middle-left;
+}
+
+.player-list {
+    margin-bottom: 16px;
+}
+
+.player-entry {
+    font-size: 30px;
+    color: rgb(230, 230, 230);
+    padding: 8px 12px;
+    margin: 3px 0;
+    background-color: rgb(32, 34, 38);
+    border-radius: 6px;
+}
+
+.player-entry--ready {
+    color: rgb(140, 230, 120);
+}
+
+.room-code {
+    font-size: 44px;
+    -unity-font-style: bold;
+    color: rgb(255, 210, 90);
+    -unity-text-align: middle-center;
+    margin-bottom: 12px;
+}
+
+.status {
+    margin-top: 16px;
+    font-size: 24px;
+    color: rgb(190, 190, 190);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.pause-button {
+    width: 120px;
+    height: 64px;
+    font-size: 26px;
+    color: rgb(240, 240, 240);
+    background-color: rgba(20, 22, 25, 0.8);
+    border-width: 0;
+    border-radius: 8px;
+    -unity-text-align: middle-center;
+}
+
+.hidden {
+    display: none;
+}

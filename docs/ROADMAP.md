@@ -16,7 +16,7 @@ Portão: **4 celulares na mesma sala online, andando sem lag perceptível.**
 - [x] Instalador automático de pacotes (`PackageInstaller`)
 - [x] Configuração URP mobile + Android (menu **Dead Route > 2**)
 - [x] Sessões online por código (Sessions + Relay) e conexão local por IP (`SessionManager`)
-- [x] Lobby provisório (`DevLobbyUI`)
+- [x] Lobby provisório (`DevLobbyUI`, substituído pelo menu em UI Toolkit no M3)
 - [x] Jogador: movimento twin-stick, corrida, rotação para a mira (`PlayerController`, `PlayerInputReader`)
 - [x] Câmera top-down que se ajusta à proporção da tela (`TopDownCamera`)
 - [~] Joysticks de toque (`MobileControls` + `OnScreenStick`)
@@ -68,7 +68,7 @@ Portão: **Fase 1 com cara de jogo pronto, aprovada em playtest.**
 - [ ] Animações (Mixamo): locomoção 8 direções, camadas de arma, caído, reviver, escalada; Animation Rigging
 - [ ] Cenário da Fase 1 com módulos Synty; iluminação e pós mobile
 - [ ] Som: mixer, armas, zumbis, ambiente, música adaptativa
-- [ ] UI final: menu principal, lobby (UI Toolkit), HUD, resultados, opções
+- [~] UI final: menu principal, sala, opções e pausa em UI Toolkit testados no editor (`MenuController`); HUD e resultados ainda em uGUI provisório
 - [x] Perfis de qualidade Baixo/Médio/Alto (`Core/GameSettings` + `Settings/DR_URP_Baixo/Medio/Alto`; automático pelo aparelho)
 
 ## M4 — Fases 2 a 4 (10–12 semanas)

@@ -49,7 +49,11 @@ namespace DeadRoute.Dev
             if (sessions == null) return;
             _done = true;
 
-            if (_host) sessions.HostLocal();
+            if (_host)
+            {
+                sessions.AutoStartLevel = true; // teste automatico: sem esperar o botao Comecar
+                sessions.HostLocal();
+            }
             else if (_join != null) sessions.JoinLocal(_join);
         }
 #endif

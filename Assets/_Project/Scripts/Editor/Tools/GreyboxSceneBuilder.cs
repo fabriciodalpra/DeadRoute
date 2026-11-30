@@ -205,6 +205,7 @@ namespace DeadRoute.EditorTools
             root.AddComponent<PlayerShove>();
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerRestraint>();
+            root.AddComponent<PlayerProfile>();
             var throwing = root.AddComponent<PlayerThrowing>();
             var throwSo = new SerializedObject(throwing);
             throwSo.FindProperty("fireAreaPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(FireAreaPrefabPath);
@@ -765,7 +766,14 @@ namespace DeadRoute.EditorTools
 
             var services = new GameObject("Session");
             services.AddComponent<SessionManager>();
-            services.AddComponent<DevLobbyUI>();
+            // Menu/lobby/opcoes em UI Toolkit e o EventSystem unico (vivem com a sessao, DontDestroyOnLoad).
+            var document = services.AddComponent<UnityEngine.UIElements.UIDocument>();
+            document.panelSettings = MenuPanelSettings();
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>(Root + "/UI/Menu/Menu.uxml");
+            document.sortingOrder = 20;
+            services.AddComponent<MenuController>();
+            services.AddComponent<EventSystem>();
+            services.AddComponent<InputSystemUIInputModule>();
             services.AddComponent<DevHealthHUD>();
             services.AddComponent<DeadRoute.Dev.DevAutoConnect>();
             services.AddComponent<DeadRoute.Dev.PerfProbe>().enabled = false;
@@ -1128,11 +1136,7 @@ namespace DeadRoute.EditorTools
 
         private static void SetupMobileControls()
         {
-            if (Object.FindFirstObjectByType<EventSystem>() == null)
-            {
-                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-                es.transform.SetAsLastSibling();
-            }
+            // EventSystem unico mora na cena Boot (com a sessao).
 
             var canvasGo = new GameObject("MobileControls", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasGo.GetComponent<Canvas>();
@@ -1301,7 +1305,64 @@ namespace DeadRoute.EditorTools
             GameObjectUtility.SetStaticEditorFlags(ground, 0);
             var cam = Camera.main;
             if (cam != null) cam.transform.SetPositionAndRotation(new Vector3(0f, 12f, -12f), Quaternion.Euler(45f, 0f, 0f));
+            // Os jogadores nascem aqui ao entrar na sala (andam enquanto esperam).
+            BuildSafeRoomSpawns(Vector3.zero);
+            var room = new GameObject("LobbyRoom");
+            room.AddComponent<NetworkObject>();
+            room.AddComponent<LobbyRoom>();
             EditorSceneManager.SaveScene(lobby, LobbyScenePath);
+            RefreshInSceneNetworkObjects(lobby, LobbyScenePath);
+        }
+
+        // Fonte do UI Toolkit (o tema proprio nao traz fonte): FontAsset dinamico da Roboto.
+        private static void EnsureMenuFont()
+        {
+            var path = Root + "/UI/Menu/DR_Font.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<UnityEngine.TextCore.Text.FontAsset>(path);
+            if (existing != null && existing.atlasTextures != null && existing.atlasTextures.Length > 0 && existing.atlasTextures[0] != null) return;
+            if (existing != null) AssetDatabase.DeleteAsset(path);
+            // Roboto (Apache 2.0) dentro do projeto: atlas dinamico funciona no build Android.
+            var font = AssetDatabase.LoadAssetAtPath<Font>(Root + "/UI/Fonts/Roboto-Regular.ttf");
+            var fontAsset = UnityEngine.TextCore.Text.FontAsset.CreateFontAsset(font);
+            fontAsset.hideFlags = HideFlags.None;
+            fontAsset.name = "DR_Font";
+            AssetDatabase.CreateAsset(fontAsset, path);
+            if (fontAsset.material != null)
+            {
+                fontAsset.material.hideFlags = HideFlags.None; // vem como DontSave; precisa salvar junto do asset
+                fontAsset.material.name = "DR_Font Material";
+                AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
+            }
+            foreach (var atlas in fontAsset.atlasTextures)
+            {
+                if (atlas == null) continue;
+                atlas.hideFlags = HideFlags.None;
+                atlas.name = "DR_Font Atlas";
+                AssetDatabase.AddObjectToAsset(atlas, fontAsset);
+            }
+            AssetDatabase.SaveAssets();
+            // O USS referencia a fonte pelo caminho: reimporta para resolver a referencia nova.
+            AssetDatabase.ImportAsset(Root + "/UI/Menu/Menu.uss", ImportAssetOptions.ForceUpdate);
+        }
+
+        private static UnityEngine.UIElements.PanelSettings MenuPanelSettings()
+        {
+            EnsureMenuFont();
+            var path = Root + "/UI/Menu/DR_PanelSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>(path);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<UnityEngine.UIElements.PanelSettings>();
+                AssetDatabase.CreateAsset(settings, path);
+            }
+            settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.ThemeStyleSheet>(Root + "/UI/Menu/DR_Theme.tss");
+            settings.scaleMode = UnityEngine.UIElements.PanelScaleMode.ScaleWithScreenSize;
+            settings.referenceResolution = new Vector2Int(1920, 1080);
+            settings.screenMatchMode = UnityEngine.UIElements.PanelScreenMatchMode.MatchWidthOrHeight;
+            settings.match = 1f;
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+            return settings;
         }
 
         // Fluxo da fase: inicio/resultados/proxima fase e safe room final com porta que fecha.
