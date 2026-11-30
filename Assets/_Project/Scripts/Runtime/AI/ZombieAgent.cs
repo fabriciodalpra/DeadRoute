@@ -197,7 +197,7 @@ namespace DeadRoute.AI
             for (var i = 0; i < players.Count; i++)
             {
                 var player = players[i];
-                if (player == null || player.State == LifeState.Dead) continue;
+                if (player == null || player.State == LifeState.Dead || Interaction.RescueCloset.IsTrapped(player)) continue;
                 var sqr = (player.transform.position - transform.position).sqrMagnitude;
                 if (sqr < bestSqr)
                 {
@@ -211,6 +211,7 @@ namespace DeadRoute.AI
         private bool IsValidTarget(PlayerHealth player, float range)
         {
             if (player == null || !player.IsSpawned || player.State == LifeState.Dead) return false;
+            if (Interaction.RescueCloset.IsTrapped(player)) return false;
             if (range >= float.MaxValue) return true;
             return (player.transform.position - transform.position).sqrMagnitude <= range * range;
         }

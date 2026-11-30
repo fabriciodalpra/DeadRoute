@@ -161,6 +161,16 @@ namespace DeadRoute.Player
             return true;
         }
 
+        /// <summary>Host: volta um morto com vida reduzida (armario de resgate).</summary>
+        public bool Respawn(float health)
+        {
+            if (!IsServer || _model == null || !_model.Respawn(health)) return false;
+            _healRemaining = 0f;
+            Publish(force: true);
+            LogState();
+            return true;
+        }
+
         public void ResetHealth()
         {
             if (!IsServer || _model == null) return;

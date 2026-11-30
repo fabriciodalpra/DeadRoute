@@ -35,6 +35,16 @@ namespace DeadRoute.Data
         [Tooltip("Id da arma corpo a corpo inicial (0 = nenhuma).")]
         [SerializeField] private byte startingMeleeWeaponId = 7;
 
+        [Header("Armario de resgate")]
+        [Tooltip("Segundos depois da morte ate o jogador aparecer trancado num armario.")]
+        [Min(0)] [SerializeField] private float rescueDelaySeconds = 8f;
+        [Tooltip("Vida ao sair do armario.")]
+        [Min(1)] [SerializeField] private float rescueHealth = 50f;
+        [Tooltip("Segundos segurando Interagir para abrir o armario.")]
+        [Min(0.1f)] [SerializeField] private float rescueOpenSeconds = 1.5f;
+        [Tooltip("O armario escolhido fica pelo menos a esta distancia dos vivos (mais a frente, fora da briga).")]
+        [Min(0)] [SerializeField] private float rescueMinDistance = 12f;
+
         [Header("Empurrao (qualquer arma)")]
         [Min(0.5f)] [SerializeField] private float shoveRange = 2f;
         [Tooltip("Abertura do cone na frente do jogador, em graus.")]
@@ -60,6 +70,10 @@ namespace DeadRoute.Data
         public float ReviveInterruptDamage => reviveInterruptDamage;
         public int DownsBeforeDeath => downsBeforeDeath;
         public float RollCooldown => rollCooldown;
+        public float RescueDelaySeconds => rescueDelaySeconds;
+        public float RescueHealth => rescueHealth;
+        public float RescueOpenSeconds => rescueOpenSeconds;
+        public float RescueMinDistance => rescueMinDistance;
         public float ShoveRange => shoveRange;
         public float ShoveAngle => shoveAngle;
         public float ShoveKnockback => shoveKnockback;

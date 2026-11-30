@@ -157,6 +157,18 @@ namespace DeadRoute.Player
             return true;
         }
 
+        /// <summary>Volta um morto (armario de resgate) com vida permanente reduzida e sem quedas.</summary>
+        public bool Respawn(float health)
+        {
+            if (State != LifeState.Dead) return false;
+            State = LifeState.Alive;
+            Health = Mathf.Clamp(health, 1f, _config.MaxHealth);
+            TemporaryHealth = 0f;
+            Downs = 0;
+            BleedOutRemaining = 0f;
+            return true;
+        }
+
         private void Die()
         {
             State = LifeState.Dead;

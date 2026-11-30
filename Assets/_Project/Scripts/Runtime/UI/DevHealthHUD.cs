@@ -88,6 +88,16 @@ namespace DeadRoute.UI
         private string ReviveText()
         {
             if (_revive != null && _revive.IsReviving) return $"<color=#7fd0ff>Revivendo aliado {_revive.Progress * 100f:0}%</color>";
+            var trapped = RescueCloset.FindTrapping(_health);
+            if (trapped != null)
+            {
+                return trapped.OpenProgress > 0f
+                    ? $"<color=#7fd0ff>Abrindo o armario {trapped.OpenProgress * 100f:0}%</color>"
+                    : "<color=#ffd060>Preso no armario: um aliado abre segurando Interagir (E)</color>";
+            }
+            var nearCloset = RescueCloset.FindLockedNear(_health.transform.position);
+            if (nearCloset != null) return $"<color=#ffd060>Aliado preso! Segure Interagir (E) {nearCloset.OpenProgress * 100f:0}%</color>";
+            if (_health.State == LifeState.Dead) return "Voce vai reaparecer num armario de resgate mais a frente";
             if (_health.State != LifeState.Downed) return "";
             var reviver = PlayerRevive.FindReviverOf(_health);
             return reviver != null

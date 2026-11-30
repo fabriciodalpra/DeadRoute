@@ -55,6 +55,13 @@
   4 s e cura 60 em 8 s, zera as quedas; não atira usando item) e `Interaction/ItemPickup` (coleta automática com
   slot livre, cada jogador pega o seu, some só para quem pegou; pilha de munição não acaba). Mesa na safe room
   inicial (pílula, atadura, molotov, munição) + pílula e atadura na rua.
+- Armário de resgate: `Interaction/RescueCloset` (NetworkObject de cena, uso único; porta some ao abrir;
+  NavMeshObstacle) + `Interaction/RescueManager` (morto aparece em 8 s no armário livre mais perto do grupo e a 12 m+
+  dos vivos, com 50 de vida e sem quedas; `PlayerController.TeleportRpc` pede ao dono para teleportar). Aliado abre
+  segurando Interagir 1,5 s na porta (via `PlayerRevive`). Zumbis ignoram jogador trancado. 2 armários na rua.
+- Testado no host (segundo jogador de teste): morre → aparece trancado com 50 → porta segura → aliado abre.
+- Preferência do editor `ScriptCompilationDuringPlay` = 1 (recompila só ao sair do Play): recompilar no meio do
+  Play derrubava o NGO.
 - Corpo a corpo: 3º slot do `PlayerWeapons` (Q troca primária → secundária → taco). Golpe em cone
   (`SpreadDegrees` = abertura, `Range` = alcance, `Penetration` = alvos), costas contam como ponto fraco, 3º golpe
   do combo empurra e atordoa, durabilidade cai a cada golpe que acerta e a arma quebra. Taco inicial via
@@ -112,6 +119,7 @@
 
 ## Pontos em aberto do M1
 
+- Todos caídos/mortos ao mesmo tempo ainda não recomeça a tentativa (GDD seção 5, item 5).
 - Depois de revivido o jogador fica na pistola até trocar (Q); revisar se deve voltar sozinho para a primária.
 - Balanceamento: 4 Andarilhos derrubam e matam um jogador parado em ~10 s no Normal; revisar no playtest.
 - Tiros "semi-automáticos" disparam segurando, limitados pela cadência (melhor para toque); rever no playtest.

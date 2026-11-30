@@ -79,6 +79,16 @@ namespace DeadRoute.Player
             if (Local == this) Local = null;
         }
 
+        /// <summary>Host pede ao dono para teleportar (o movimento é do dono, o host nao mexe direto no transform).</summary>
+        [Rpc(SendTo.Owner)]
+        public void TeleportRpc(Vector3 position, Quaternion rotation)
+        {
+            _cc.enabled = false;
+            transform.SetPositionAndRotation(position, rotation);
+            _cc.enabled = true;
+            _verticalVelocity = 0f;
+        }
+
         private void MoveToSpawnPoint()
         {
             var point = SpawnPoints.Get((int)OwnerClientId);

@@ -78,6 +78,7 @@ namespace DeadRoute.EditorTools
             BuildTestHazard();
             BuildTrainingDummies();
             BuildItemPickups();
+            BuildRescueClosets();
             SetupTracers();
             SetupThrowFx();
             SetupMobileControls();
@@ -525,6 +526,57 @@ namespace DeadRoute.EditorTools
             var so = new SerializedObject(rules);
             so.FindProperty("registry").objectReferenceValue = registry;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Armarios de resgate encostados nos predios, porta virada para a rua.
+        private static void BuildRescueClosets()
+        {
+            new GameObject("RescueManager").AddComponent<RescueManager>();
+            Closet("RescueCloset_1", new Vector3(-3.6f, 0f, 6f), 90f);
+            Closet("RescueCloset_2", new Vector3(3.6f, 0f, 18f), -90f);
+        }
+
+        private static void Closet(string name, Vector3 position, float yaw)
+        {
+            var root = new GameObject(name);
+            root.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+
+            // Caixa 1,4 x 2,4 x 1,4 m: fundo e laterais fixos, porta na frente (+Z local).
+            ClosetPart(root.transform, "Back", new Vector3(0f, 1.2f, -0.7f), new Vector3(1.4f, 2.4f, 0.1f), _wall);
+            ClosetPart(root.transform, "Left", new Vector3(-0.7f, 1.2f, 0f), new Vector3(0.1f, 2.4f, 1.4f), _wall);
+            ClosetPart(root.transform, "Right", new Vector3(0.7f, 1.2f, 0f), new Vector3(0.1f, 2.4f, 1.4f), _wall);
+            ClosetPart(root.transform, "Roof", new Vector3(0f, 2.45f, 0f), new Vector3(1.5f, 0.1f, 1.5f), _wall);
+            var door = ClosetPart(root.transform, "Door", new Vector3(0f, 1.2f, 0.7f), new Vector3(1.4f, 2.4f, 0.1f), _safeEnd);
+
+            var inside = new GameObject("Inside").transform;
+            inside.SetParent(root.transform, false);
+            inside.localPosition = new Vector3(0f, 0.1f, 0f);
+            inside.localRotation = Quaternion.identity;
+
+            // Zumbis contornam o armario (ele nao faz parte do NavMesh assado).
+            var obstacle = root.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.center = new Vector3(0f, 1.2f, 0f);
+            obstacle.size = new Vector3(1.5f, 2.4f, 1.5f);
+            obstacle.carving = true;
+
+            root.AddComponent<NetworkObject>();
+            var closet = root.AddComponent<RescueCloset>();
+            var so = new SerializedObject(closet);
+            so.FindProperty("inside").objectReferenceValue = inside;
+            so.FindProperty("door").objectReferenceValue = door;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static GameObject ClosetPart(Transform parent, string name, Vector3 localPosition, Vector3 size, Material material)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            return go;
         }
 
         // Mesa da safe room inicial + alguns itens na rua. Cada jogador pega o seu.

@@ -75,6 +75,17 @@ namespace DeadRoute.Interaction
         {
             var holding = _input != null && _input.InteractHeld && _health.IsAlive;
 
+            // Sem aliado caido por perto, Interagir abre armario de resgate.
+            if (holding && !_ownerHolding && !IsReviving)
+            {
+                var closet = RescueCloset.FindLockedNear(transform.position);
+                if (closet != null && FindDownedAllyInRange() == null)
+                {
+                    HoldClosetRpc(closet.NetworkObjectId);
+                    return;
+                }
+            }
+
             if (holding && !_ownerHolding)
             {
                 var target = FindDownedAllyInRange();
@@ -136,6 +147,16 @@ namespace DeadRoute.Interaction
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
             Cancel();
+        }
+
+        [Rpc(SendTo.Server)]
+        private void HoldClosetRpc(ulong closetNetworkObjectId, RpcParams rpcParams = default)
+        {
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || !_health.IsAlive) return;
+            if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(closetNetworkObjectId, out var obj)) return;
+            if (!obj.TryGetComponent<RescueCloset>(out var closet)) return;
+            if ((closet.DoorPosition - transform.position).sqrMagnitude > 3f * 3f) return;
+            closet.ServerHoldOpen(_health);
         }
 
         private void ServerUpdate()
