@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Data.DataRegistry
   playerRules: {fileID: 11400000, guid: 247ff213201d34166bb2828f5b53716b, type: 2}
   defaultDifficulty: {fileID: 11400000, guid: 33253edd32a454adc8a9e7bda8ff9ee1, type: 2}
+  director: {fileID: 11400000, guid: 34e4722daaa8c46d69d9b9e7e4505730, type: 2}
   difficulties:
   - {fileID: 11400000, guid: 95a116178b91c4015a9cbdc435dd51e6, type: 2}
   - {fileID: 11400000, guid: 33253edd32a454adc8a9e7bda8ff9ee1, type: 2}

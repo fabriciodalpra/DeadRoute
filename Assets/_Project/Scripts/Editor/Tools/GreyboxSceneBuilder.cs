@@ -70,6 +70,7 @@ namespace DeadRoute.EditorTools
             var zombiePrefab = BuildZombiePrefab();
             BuildAreaPrefab("Area_Acid", AcidAreaPrefabPath, _acid);
             BuildDropPrefab();
+            BuildEnemyPrefab("Runner", Data("Runner"), Mat("Zombie_Runner", new Color(0.55f, 0.70f, 0.40f)), new Vector3(0.9f, 0.97f, 0.9f), null);
             BuildSpecialPrefabs();
             var networked = new System.Collections.Generic.List<GameObject>
             {
@@ -80,6 +81,7 @@ namespace DeadRoute.EditorTools
                 AssetDatabase.LoadAssetAtPath<GameObject>(DropPrefabPath),
             };
             foreach (var special in SpecialNames) networked.Add(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(special)));
+            networked.Add(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath("Runner")));
             BuildNetworkPrefabsList(networked.ToArray());
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -462,6 +464,7 @@ namespace DeadRoute.EditorTools
                 (ZombiePrefabPath, 20), (FireAreaPrefabPath, 4), (NoiseAreaPrefabPath, 4), (AcidAreaPrefabPath, 6), (DropPrefabPath, 8),
             };
             foreach (var special in SpecialNames) poolPrefabs.Add((EnemyPrefabPath(special), 2));
+            poolPrefabs.Add((EnemyPrefabPath("Runner"), 6));
             entries.arraySize = poolPrefabs.Count;
             for (var i = 0; i < poolPrefabs.Count; i++)
             {
@@ -471,8 +474,11 @@ namespace DeadRoute.EditorTools
             poolSo.ApplyModifiedPropertiesWithoutUndo();
 
 
-            // Pontos de spawn na metade de cima da rua (longe da safe room inicial).
+            BuildDirector(zombiePrefab);
+
+            // Spawner de ambiente do M1 desligado: o diretor de IA cuida dos zumbis. Fica na cena para testes.
             var spawnerGo = new GameObject("ZombieSpawner_Test");
+            spawnerGo.SetActive(false);
             var spawner = spawnerGo.AddComponent<ZombieSpawner>();
             var points = new[]
             {
@@ -495,6 +501,38 @@ namespace DeadRoute.EditorTools
             spawnerSo.ApplyModifiedPropertiesWithoutUndo();
 
             BuildHordeTrigger(zombiePrefab);
+        }
+
+        private static void BuildDirector(GameObject walker)
+        {
+            var go = new GameObject("AIDirector");
+            go.AddComponent<NetworkObject>();
+            var director = go.AddComponent<AIDirector>();
+            var so = new SerializedObject(director);
+            so.FindProperty("walkerPrefab").objectReferenceValue = walker;
+            so.FindProperty("runnerPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath("Runner"));
+            var specials = so.FindProperty("specialPrefabs");
+            specials.arraySize = SpecialNames.Length;
+            for (var i = 0; i < SpecialNames.Length; i++)
+            {
+                specials.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(SpecialNames[i]));
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Pontos de loot (conteudo sorteado pelo diretor): becos e cantos da rua.
+            var loot = new GameObject("LootSpots").transform;
+            var spots = new[]
+            {
+                new Vector3(-11f, 0f, -18f), new Vector3(11f, 0f, -6f), new Vector3(-12f, 0f, 6f),
+                new Vector3(12f, 0f, 18f), new Vector3(-3.8f, 0f, 2f), new Vector3(3.8f, 0f, 28f),
+            };
+            for (var i = 0; i < spots.Length; i++)
+            {
+                var spot = new GameObject($"LootSpot_{i + 1}");
+                spot.transform.SetParent(loot, false);
+                spot.transform.position = spots[i];
+                spot.AddComponent<LootSpot>();
+            }
         }
 
         // Horda de teste: entrar na faixa do meio da rua solta zumbis pelos becos entre os predios.

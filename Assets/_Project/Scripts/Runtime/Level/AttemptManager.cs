@@ -74,7 +74,12 @@ namespace DeadRoute.Level
 
             for (var i = 0; i < HordeTrigger.All.Count; i++) HordeTrigger.All[i].ServerResetForAttempt();
             for (var i = 0; i < RescueCloset.All.Count; i++) RescueCloset.All[i].ServerResetForAttempt();
-            for (var i = 0; i < ItemPickup.All.Count; i++) ItemPickup.All[i].ServerResetForAttempt();
+            for (var i = ItemPickup.All.Count - 1; i >= 0; i--)
+            {
+                var pickup = ItemPickup.All[i];
+                if (pickup.IsDropped) pickup.NetworkObject.Despawn(); // drops e loot do diretor somem; o diretor sorteia de novo
+                else pickup.ServerResetForAttempt();
+            }
             for (var i = 0; i < AttemptResets.All.Count; i++) AttemptResets.All[i].ServerResetForAttempt();
 
             var players = PlayerHealth.All;

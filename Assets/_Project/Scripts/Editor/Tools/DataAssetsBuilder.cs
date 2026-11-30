@@ -39,7 +39,9 @@ namespace DeadRoute.EditorTools
             BuildItems();
             BuildDifficulties();
 
+            var director = GetOrCreate<DirectorData>(Root + "/Director.asset", _ => { });
             var registry = GetOrCreate<DataRegistry>(RegistryPath, _ => { });
+            registry.EditorSetDirector(director);
             var difficulties = LoadAll<DifficultyData>(DifficultyFolder);
             difficulties.Sort((a, b) => a.Level.CompareTo(b.Level));
             var defaultDifficulty = difficulties.Find(d => d.Level == 1) ?? (difficulties.Count > 0 ? difficulties[0] : null);

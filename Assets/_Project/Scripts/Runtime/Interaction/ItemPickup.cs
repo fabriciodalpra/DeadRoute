@@ -48,12 +48,16 @@ namespace DeadRoute.Interaction
         }
 
         /// <summary>Host, logo apos o spawn de um drop: define o item.</summary>
-        public void ServerSetItem(ItemData data)
+        /// <summary>Item largado em jogo (drop/loot dinamico), nao um pickup fixo da cena.</summary>
+        public bool IsDropped { get; private set; }
+
+        public void ServerSetItem(ItemData data, bool persistent = false)
         {
             if (!IsServer || data == null) return;
+            IsDropped = true;
             _itemId.Value = data.Id;
             _takenMask.Value = 0;
-            _despawnAt = lifetime > 0f ? Time.time + lifetime : 0f;
+            _despawnAt = lifetime > 0f && !persistent ? Time.time + lifetime : 0f;
         }
 
         public override void OnNetworkSpawn()

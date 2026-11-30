@@ -14,7 +14,7 @@ namespace DeadRoute.AI
         private const int MaxAliveTotal = 70;
 
         public static int SpawnAround(GameObject prefab, Vector3 center, int count, float minDistance, float maxDistance,
-            PlayerHealth alertTarget)
+            PlayerHealth alertTarget, Vector3 preferBehindOf = default)
         {
             var pool = NetworkObjectPool.Instance;
             if (pool == null || prefab == null || count <= 0) return 0;
@@ -24,7 +24,7 @@ namespace DeadRoute.AI
             for (var i = 0; i < tries && spawned < count; i++)
             {
                 if (ZombieAgent.Active.Count >= MaxAliveTotal) break;
-                if (!TryFindPoint(center, minDistance, maxDistance, out var point)) continue;
+                if (!TryFindPoint(center, minDistance, maxDistance, out var point, preferBehindOf)) continue;
                 var networkObject = pool.Spawn(prefab, point, Quaternion.LookRotation(center - point));
                 if (networkObject.TryGetComponent<ZombieAgent>(out var zombie)) zombie.Alert(alertTarget);
                 spawned++;
@@ -32,9 +32,24 @@ namespace DeadRoute.AI
             return spawned;
         }
 
-        public static bool TryFindPoint(Vector3 center, float minDistance, float maxDistance, out Vector3 point)
+        /// <summary>
+        /// Ponto do NavMesh no anel. Com <paramref name="forward"/> (direcao em que o grupo avanca), sorteia atras do
+        /// grupo (cone de 160° nas costas), "nunca na frente do jogador" (GDD seção 10).
+        /// </summary>
+        public static bool TryFindPoint(Vector3 center, float minDistance, float maxDistance, out Vector3 point,
+            Vector3 forward = default)
         {
-            var angle = Random.value * Mathf.PI * 2f;
+            float angle;
+            forward.y = 0f;
+            if (forward.sqrMagnitude > 0.01f)
+            {
+                var back = Mathf.Atan2(-forward.z, -forward.x);
+                angle = back + Random.Range(-80f, 80f) * Mathf.Deg2Rad;
+            }
+            else
+            {
+                angle = Random.value * Mathf.PI * 2f;
+            }
             var distance = Random.Range(minDistance, maxDistance);
             var candidate = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
             point = default;

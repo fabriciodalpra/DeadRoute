@@ -12,6 +12,7 @@ namespace DeadRoute.Data
     {
         [SerializeField] private PlayerData playerRules;
         [SerializeField] private DifficultyData defaultDifficulty;
+        [SerializeField] private DirectorData director;
         [SerializeField] private List<DifficultyData> difficulties = new();
         [SerializeField] private List<WeaponData> weapons = new();
         [SerializeField] private List<EnemyData> enemies = new();
@@ -23,6 +24,7 @@ namespace DeadRoute.Data
 
         public PlayerData PlayerRules => playerRules;
         public DifficultyData DefaultDifficulty => defaultDifficulty;
+        public DirectorData Director => director;
         public IReadOnlyList<DifficultyData> Difficulties => difficulties;
         public IReadOnlyList<WeaponData> Weapons => weapons;
         public IReadOnlyList<EnemyData> Enemies => enemies;
@@ -58,6 +60,8 @@ namespace DeadRoute.Data
         }
 
 #if UNITY_EDITOR
+        public void EditorSetDirector(DirectorData data) => director = data;
+
         public void EditorSetup(PlayerData rules, DifficultyData defaultDiff, List<DifficultyData> diffs,
             List<WeaponData> weaponList, List<EnemyData> enemyList, List<ItemData> itemList)
         {

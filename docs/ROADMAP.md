@@ -51,7 +51,7 @@ Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir
 - [x] `CoopInteractable` genérico (mín. jogadores, tempo, cancelamento) validado no host
 - [x] Muro com impulso + corda; portão pesado; alavancas duplas; empurrar veículo — testados no host com 2 jogadores
 - [x] Especiais: Brutamontes, Cuspidor, Agarrador, Gritador, Inchado (com sons de aviso) — testados no host um a um
-- [ ] Diretor de IA: intensidade por jogador, ciclo tensão/pico/calmaria, spawn fora da câmera, loot dinâmico
+- [x] Diretor de IA: intensidade por jogador, ciclo tensão/pico/calmaria, spawn fora da câmera, loot dinâmico — testado no host (eventos de pânico e música entram com a fase/M3)
 - [ ] Boss 1: Carrasco (frente blindada, costas fracas)
 - [ ] Escalonamento por número de jogadores e por dificuldade
 - [ ] Safe rooms: porta que fecha com todos os vivos dentro, transição de fase

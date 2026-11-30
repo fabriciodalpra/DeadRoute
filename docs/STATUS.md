@@ -28,6 +28,13 @@
   `IOpenSignal`/`OpenableBarrier` (porta sobe, colisor e NavMeshObstacle somem), `LeverPair` (2 alavancas em 2 s),
   `PushVehicle` (posição = progresso replicado), `BoostWall` (impulso 2 juntos → corda do outro lado → subir).
   `Level/IAttemptReset` reseta tudo no recomeço. HUD mostra "Precisa de mais N jogadores" / progresso.
+- Diretor: `AI/AIDirector` (NetworkObject de cena; espera o grupo andar 12 m; intensidade 0–100 por jogador por
+  dano, queda e zumbis a < 5 m, decai sem estresse; BuildUp = zumbis aos poucos (até 7 por jogador, 20% Corredor)
+  + especiais (25–45 s ÷ frequência da dificuldade, máx. 2, tipos variados) → Peak quando intensidade ≥ 70 ou 90 s
+  (horda 16 × dificuldade) → Relax 30–45 s até intensidade < 25). Spawns via `ZombieSpawnService` fora da tela e
+  **atrás do grupo** (direção de avanço medida a cada 2 s). Loot: `Interaction/LootSpot` (6 na cena) preenchido
+  quando alguém chega a 25 m, com cura privilegiada se a vida média < 55. Números em `Data/Director.asset`.
+  Prefab `Zombie_Runner` criado. Spawner de ambiente do M1 desligado. Recomeço apaga drops e reseta o diretor.
 - Especiais: `AI/SpecialAbility` (base: telegraph replicado faz o Visual pulsar; habilidade assume o zumbi
   enquanto age) + `BruteCharge` (para, avisa, investe; parede encerra e atordoa), `SpitterAbility` (meia
   distância, cospe poça `Area_Acid`; poça menor ao morrer), `GrabberAbility` (meia distância até poder agarrar;
