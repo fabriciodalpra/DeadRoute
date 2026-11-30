@@ -46,6 +46,14 @@
   reviver, clique, vento) e música em 4 camadas (`ProceduralMusic`, 96 BPM em Lá menor) que segue os zumbis
   perto do jogador local, o aviso de horda e o chefe vivo. Testado no editor: camadas sobem com 12 zumbis perto,
   tiros/recarga/empurrão/morte/explosão/dor/queda tocam, ducking 0,30 → 0,17, horda puxa a ação.
+- Amigos (`Net/FriendsManager`, Boot; pacote `com.unity.services.friends` 1.4.1): login anônimo ao abrir o jogo,
+  nome `Nome#1234` (mudar na tela Amigos), adicionar pelo nome completo, aceitar/recusar/cancelar pedidos, remover,
+  lista com status (no menu / na sala 2/4 / jogando / offline). Na sala online, "Convidar amigos" manda convite;
+  quem recebe vê o aviso "X te convidou" com Entrar/Recusar. Amigo esperando numa sala online com vaga mostra
+  "Entrar". Testado editor + build Mac (`-dr-profile bob`, conta separada): pedido aceito, status atualiza,
+  convite → Bob entrou na sala; Bob criou sala → editor entrou pela lista; aviso de convite → Entrar funcionou.
+  Argumentos de teste: `-dr-profile`, `-dr-name`, `-dr-add-friend`, `-dr-friend-bot`, `-dr-online-host`.
+  Sem conta permanente ainda (Q6): reinstalar o app perde a lista.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

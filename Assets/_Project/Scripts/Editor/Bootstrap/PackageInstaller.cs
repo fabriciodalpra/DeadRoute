@@ -21,6 +21,7 @@ namespace DeadRoute.EditorTools
             "com.unity.inputsystem",
             "com.unity.netcode.gameobjects",
             "com.unity.services.multiplayer",
+            "com.unity.services.friends",
             "com.unity.multiplayer.playmode",
             "com.unity.ai.navigation",
             "com.unity.animation.rigging",

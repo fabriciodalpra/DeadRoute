@@ -9,6 +9,7 @@
             <ui:Button name="createRoomButton" text="Criar sala online" class="menu-button menu-button--primary" />
             <ui:Button name="joinCodeButton" text="Entrar com código" class="menu-button" />
             <ui:Button name="localButton" text="Jogo local (mesma rede)" class="menu-button" />
+            <ui:Button name="friendsButton" text="Amigos" class="menu-button" />
             <ui:Button name="optionsButton" text="Opções" class="menu-button" />
             <ui:Button name="quitButton" text="Sair" class="menu-button" />
         </ui:VisualElement>
@@ -40,6 +41,7 @@
             </ui:VisualElement>
             <ui:Button name="readyButton" text="Estou pronto" class="menu-button" />
             <ui:Button name="startButton" text="Começar" class="menu-button menu-button--primary" />
+            <ui:Button name="inviteButton" text="Convidar amigos" class="menu-button" />
             <ui:Button name="leaveButton" text="Sair da sala" class="menu-button" />
         </ui:VisualElement>
 
@@ -68,6 +70,33 @@
                 <ui:Button name="aimAssistButton" class="menu-button value-label" />
             </ui:VisualElement>
             <ui:Button name="optionsBackButton" text="Voltar" class="menu-button" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="friendsScreen" class="screen screen--tall">
+            <ui:Label text="Amigos" class="heading" />
+            <ui:Label name="myNameLabel" class="friend-me" />
+            <ui:VisualElement class="row">
+                <ui:TextField name="nameField" max-length="20" class="text-input row-field" />
+                <ui:Button name="renameButton" text="Mudar nome" class="menu-button row-button" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row">
+                <ui:TextField name="addFriendField" max-length="40" class="text-input row-field" />
+                <ui:Button name="addFriendButton" text="Adicionar" class="menu-button row-button" />
+            </ui:VisualElement>
+            <ui:Label text="Digite o nome completo do amigo, com o #numero" class="hint" />
+            <ui:ScrollView name="friendsScroll" class="friends-scroll">
+                <ui:VisualElement name="friendList" />
+            </ui:ScrollView>
+            <ui:Label name="friendsStatusLabel" class="hint" />
+            <ui:Button name="friendsBackButton" text="Voltar" class="menu-button" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="inviteBanner" class="invite-banner hidden">
+            <ui:Label name="inviteLabel" class="invite-label" />
+            <ui:VisualElement class="row">
+                <ui:Button name="inviteAcceptButton" text="Entrar" class="menu-button menu-button--primary row-button" />
+                <ui:Button name="inviteDeclineButton" text="Recusar" class="menu-button row-button" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="pauseScreen" class="screen">

@@ -6,7 +6,8 @@
         "Unity.InputSystem",
         "Unity.Services.Core",
         "Unity.Services.Authentication",
-        "Unity.Services.Multiplayer"
+        "Unity.Services.Multiplayer",
+        "Unity.Services.Friends"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -17,7 +18,8 @@
     "defineConstraints": [
         "DR_NGO",
         "DR_INPUT",
-        "DR_MPS"
+        "DR_MPS",
+        "DR_FRIENDS"
     ],
     "versionDefines": [
         {
@@ -34,6 +36,11 @@
             "name": "com.unity.services.multiplayer",
             "expression": "1.0.0",
             "define": "DR_MPS"
+        },
+        {
+            "name": "com.unity.services.friends",
+            "expression": "1.0.0",
+            "define": "DR_FRIENDS"
         }
     ],
     "noEngineReferences": false

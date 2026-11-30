@@ -772,6 +772,7 @@ namespace DeadRoute.EditorTools
             document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>(Root + "/UI/Menu/Menu.uxml");
             document.sortingOrder = 20;
             services.AddComponent<MenuController>();
+            services.AddComponent<FriendsManager>();
             services.AddComponent<EventSystem>();
             services.AddComponent<InputSystemUIInputModule>();
             services.AddComponent<DevHealthHUD>();

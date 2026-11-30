@@ -94,7 +94,7 @@ namespace DeadRoute.Net
 
         public async Task<string> HostOnlineAsync()
         {
-            if (Busy) return null;
+            if (Busy || IsConnected) return null;
             Busy = true;
             try
             {
@@ -126,6 +126,11 @@ namespace DeadRoute.Net
         public async Task<bool> JoinOnlineAsync(string code)
         {
             if (Busy || string.IsNullOrWhiteSpace(code)) return false;
+            if (IsConnected)
+            {
+                SetStatus("Saia da sala atual antes de entrar em outra");
+                return false;
+            }
             Busy = true;
             try
             {
@@ -148,7 +153,33 @@ namespace DeadRoute.Net
             }
         }
 
-        private static async Task EnsureServicesAsync()
+        /// <summary>
+        /// Perfil de login (-dr-profile nome): contas anonimas diferentes no mesmo computador (testes com 2+ jogadores
+        /// online: editor + build). Sem o argumento, o perfil padrao do aparelho.
+        /// </summary>
+        private static string AuthProfile()
+        {
+            var args = Environment.GetCommandLineArgs();
+            for (var i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-dr-profile") return args[i + 1];
+            }
+            return null;
+        }
+
+        private static Task _servicesTask;
+
+        /// <summary>
+        /// Inicializa os servicos da Unity e faz login anonimo (sala online, amigos). Chamadas ao mesmo tempo
+        /// esperam o mesmo login; se falhou, a proxima tenta de novo.
+        /// </summary>
+        public static Task EnsureServicesAsync()
+        {
+            if (_servicesTask == null || _servicesTask.IsFaulted || _servicesTask.IsCanceled) _servicesTask = EnsureServicesCoreAsync();
+            return _servicesTask;
+        }
+
+        private static async Task EnsureServicesCoreAsync()
         {
             // Sem Project ID os servicos online falham com uma excecao generica; avisa de forma clara.
             if (string.IsNullOrEmpty(Application.cloudProjectId))
@@ -159,7 +190,10 @@ namespace DeadRoute.Net
 
             if (UnityServices.State == ServicesInitializationState.Uninitialized)
             {
-                await UnityServices.InitializeAsync();
+                var options = new InitializationOptions();
+                var profile = AuthProfile();
+                if (!string.IsNullOrEmpty(profile)) options.SetProfile(profile);
+                await UnityServices.InitializeAsync(options);
             }
 
             if (!AuthenticationService.Instance.IsSignedIn)
