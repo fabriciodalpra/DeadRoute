@@ -1185,7 +1185,8 @@ namespace DeadRoute.EditorTools
             safeRect.anchorMin = Vector2.zero;
             safeRect.anchorMax = Vector2.one;
             safeRect.offsetMin = safeRect.offsetMax = Vector2.zero;
-            safe.AddComponent<HudView>();
+            var hud = safe.AddComponent<HudView>();
+            SetRef(hud, "font", AssetDatabase.LoadAssetAtPath<Font>(Root + "/UI/Fonts/Roboto-Bold.ttf"));
         }
 
         private static void Stick(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath)

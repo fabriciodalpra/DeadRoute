@@ -19,6 +19,8 @@ namespace DeadRoute.UI
         private static readonly Color DownedColor = new(0.95f, 0.30f, 0.25f);
         private static readonly Color EmptySlot = new(1f, 1f, 1f, 0.15f);
 
+        [Tooltip("Fonte do HUD (a mesma familia do menu). Vazio = fonte embutida do Unity.")]
+        [SerializeField] private Font font;
         private Font _font;
 
         private Bar _health;
@@ -65,7 +67,7 @@ namespace DeadRoute.UI
 
         private void Awake()
         {
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var root = (RectTransform)transform;
 
             // Canto superior esquerdo: vida propria e aliados.
