@@ -44,7 +44,7 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 - [x] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate (`HudView` uGUI com área segura; botões Recarregar, Troca, Usar, Empurra, Joga, Pílula, Atadura, Dar)
 - [~] Teste de desempenho: 50 zumbis a 30 fps no celular intermediário (feito no Mac com host em build + 3 clientes-bot e 60 zumbis: ~62 draw calls, 0 alocação no código do jogo; falta medir no celular)
 
-## M2 — Co-op e IA (4 semanas) ← ATUAL
+## M2 — Co-op e IA (4 semanas) ← ATUAL — código pronto; portão (20 min divertidos) depende de playtest
 
 Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir compra do pacote.
 
@@ -55,7 +55,7 @@ Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir
 - [x] Boss 1: Carrasco (frente blindada, costas fracas) — testado no host
 - [x] Escalonamento por número de jogadores e por dificuldade (vida de inimigos e boss por nº de jogadores; dano, horda, especiais e fogo amigo por dificuldade)
 - [x] Safe rooms: porta que fecha com todos os vivos dentro, transição de fase — testado no host (Boot → Lobby → fase → resultados → próxima fase)
-- [ ] Layout completo da Fase 1 (Bairro Perdido) em ProBuilder, com crescendo do alarme do posto
+- [x] Layout completo da Fase 1 (Bairro Perdido) em greybox (blocos gerados por script), com crescendo do alarme do posto — percurso testado no host (falta playtest de 20 min)
 - [x] Cutaway de telhados/paredes (`CutawayController` na câmera + `CutawayTarget` nos prédios e paredes)
 
 ## M3 — Fatia vertical (4 semanas)

@@ -29,7 +29,7 @@ namespace DeadRoute.EditorTools
     /// com safe room inicial, rua com predios e carros, safe room final, rede, camera e joysticks de toque.
     /// Pode rodar de novo a qualquer momento: sobrescreve a cena e o prefab do jogador.
     /// </summary>
-    internal static class GreyboxSceneBuilder
+    internal static partial class GreyboxSceneBuilder
     {
         private const string Root = "Assets/_Project";
         private const string ScenePath = Root + "/Scenes/Greybox_Test.unity";
@@ -111,7 +111,10 @@ namespace DeadRoute.EditorTools
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             RefreshInSceneNetworkObjects(scene);
-            SetBuildScenes(BootScenePath, LobbyScenePath, ScenePath);
+
+            // Fase 1 (Bairro Perdido): primeira fase da campanha. A cena de teste continua como parque de testes.
+            BuildFase1Scene();
+            SetBuildScenes(BootScenePath, LobbyScenePath, Fase1ScenePath, ScenePath);
             // Play no editor sempre comeca pelo Boot (a rede mora la), mesmo com a fase aberta.
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(BootScenePath);
             Selection.activeObject = spawns;
@@ -484,18 +487,26 @@ namespace DeadRoute.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void BakeNavMesh(Transform level)
+        private static void BakeNavMesh(Transform level, string path = null)
         {
+            path ??= NavMeshPath;
             var surface = level.gameObject.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.BuildNavMesh();
 
-            AssetDatabase.DeleteAsset(NavMeshPath);
-            AssetDatabase.CreateAsset(surface.navMeshData, NavMeshPath);
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(surface.navMeshData, path);
         }
 
         private static void SetupZombies()
+        {
+            var zombiePrefab = SetupPool();
+            BuildDirector(zombiePrefab);
+            BuildTestSpawners(zombiePrefab);
+        }
+
+        private static GameObject SetupPool()
         {
             var zombiePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ZombiePrefabPath);
             var poolGo = new GameObject("NetworkObjectPool");
@@ -516,10 +527,11 @@ namespace DeadRoute.EditorTools
                 entries.GetArrayElementAtIndex(i).FindPropertyRelative("prewarm").intValue = poolPrefabs[i].prewarm;
             }
             poolSo.ApplyModifiedPropertiesWithoutUndo();
+            return zombiePrefab;
+        }
 
-
-            BuildDirector(zombiePrefab);
-
+        private static void BuildTestSpawners(GameObject zombiePrefab)
+        {
             // Spawner de ambiente do M1 desligado: o diretor de IA cuida dos zumbis. Fica na cena para testes.
             var spawnerGo = new GameObject("ZombieSpawner_Test");
             spawnerGo.SetActive(false);
@@ -547,7 +559,7 @@ namespace DeadRoute.EditorTools
             BuildHordeTrigger(zombiePrefab);
         }
 
-        private static void BuildDirector(GameObject walker)
+        private static void BuildDirector(GameObject walker, Vector3[] lootSpots = null)
         {
             var go = new GameObject("AIDirector");
             go.AddComponent<NetworkObject>();
@@ -565,7 +577,7 @@ namespace DeadRoute.EditorTools
 
             // Pontos de loot (conteudo sorteado pelo diretor): becos e cantos da rua.
             var loot = new GameObject("LootSpots").transform;
-            var spots = new[]
+            var spots = lootSpots ?? new[]
             {
                 new Vector3(-11f, 0f, -18f), new Vector3(11f, 0f, -6f), new Vector3(-12f, 0f, 6f),
                 new Vector3(12f, 0f, 18f), new Vector3(-3.8f, 0f, 2f), new Vector3(3.8f, 0f, 28f),
@@ -582,17 +594,22 @@ namespace DeadRoute.EditorTools
         // Horda de teste: entrar na faixa do meio da rua solta zumbis pelos becos entre os predios.
         private static void BuildHordeTrigger(GameObject zombiePrefab)
         {
-            var go = new GameObject("HordeTrigger_Test");
-            go.transform.position = new Vector3(0f, 1.5f, -2f);
-            go.AddComponent<NetworkObject>();
-            var horde = go.AddComponent<HordeTrigger>();
-
-            var alleys = new[]
+            HordeTriggerAt("HordeTrigger_Test", zombiePrefab, new Vector3(0f, 1.5f, -2f), new Vector3(8f, 3f, 4f), 16, new[]
             {
                 new Vector3(-11f, 0f, 6f), new Vector3(11f, 0f, 6f), new Vector3(-11f, 0f, 18f),
                 new Vector3(11f, 0f, 18f), new Vector3(-11f, 0f, -18f), new Vector3(11f, 0f, -18f),
-            };
+            });
+        }
+
+        private static void HordeTriggerAt(string name, GameObject zombiePrefab, Vector3 center, Vector3 size, int baseCount, Vector3[] alleys)
+        {
+            var go = new GameObject(name);
+            go.transform.position = center;
+            go.AddComponent<NetworkObject>();
+            var horde = go.AddComponent<HordeTrigger>();
             var so = new SerializedObject(horde);
+            so.FindProperty("size").vector3Value = size;
+            so.FindProperty("baseCount").intValue = baseCount;
             so.FindProperty("zombiePrefab").objectReferenceValue = zombiePrefab;
             var arr = so.FindProperty("spawnPoints");
             arr.arraySize = alleys.Length;
@@ -673,14 +690,16 @@ namespace DeadRoute.EditorTools
             return go;
         }
 
-        private static GameObject BuildSafeRoomSpawns()
+        private static GameObject BuildSafeRoomSpawns() => BuildSafeRoomSpawns(new Vector3(0f, 0f, -38f));
+
+        private static GameObject BuildSafeRoomSpawns(Vector3 center)
         {
             var go = new GameObject("SpawnPoints");
             var spawns = go.AddComponent<SpawnPoints>();
             var offsets = new[]
             {
-                new Vector3(-1.5f, 0f, -39.5f), new Vector3(1.5f, 0f, -39.5f),
-                new Vector3(-1.5f, 0f, -36.5f), new Vector3(1.5f, 0f, -36.5f),
+                center + new Vector3(-1.5f, 0f, -1.5f), center + new Vector3(1.5f, 0f, -1.5f),
+                center + new Vector3(-1.5f, 0f, 1.5f), center + new Vector3(1.5f, 0f, 1.5f),
             };
 
             var so = new SerializedObject(spawns);
@@ -951,26 +970,29 @@ namespace DeadRoute.EditorTools
             pushSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void BuildBoostWall(Transform parent)
+        private static void BuildBoostWall(Transform parent) => BuildBoostWall(parent, 24f);
+
+        // Pontos do muro alto co-op em z = wallZ (o bloco do muro em si é criado no Level, para o NavMesh).
+        private static void BuildBoostWall(Transform parent, float wallZ)
         {
             var root = new GameObject("BoostWall");
             root.transform.SetParent(parent, false);
-            root.transform.position = new Vector3(0f, 0f, 24f);
+            root.transform.position = new Vector3(0f, 0f, wallZ);
             root.AddComponent<NetworkObject>();
             var wall = root.AddComponent<BoostWall>();
 
-            var boost = CoopPoint(parent, "BoostWall_Boost", new Vector3(-2f, 0f, 22.6f), "Dando impulso", 2, 1.5f, 1.8f,
+            var boost = CoopPoint(parent, "BoostWall_Boost", new Vector3(-2f, 0f, wallZ - 1.4f), "Dando impulso", 2, 1.5f, 1.8f,
                 speedPerExtra: 0f, decay: 1f, repeatable: true, startActive: true);
-            var ropeTop = CoopPoint(parent, "BoostWall_RopeTop", new Vector3(2f, 0f, 25.4f), "Jogando a corda", 1, 1.5f, 1.6f,
+            var ropeTop = CoopPoint(parent, "BoostWall_RopeTop", new Vector3(2f, 0f, wallZ + 1.4f), "Jogando a corda", 1, 1.5f, 1.6f,
                 speedPerExtra: 0f, decay: 1f, repeatable: false, startActive: true);
-            var ropeBottom = CoopPoint(parent, "BoostWall_RopeBottom", new Vector3(2f, 0f, 22.6f), "Subindo pela corda", 1, 1f, 1.6f,
+            var ropeBottom = CoopPoint(parent, "BoostWall_RopeBottom", new Vector3(2f, 0f, wallZ - 1.4f), "Subindo pela corda", 1, 1f, 1.6f,
                 speedPerExtra: 0f, decay: 1f, repeatable: true, startActive: false);
 
             var landing = new GameObject("FarLanding").transform;
             landing.SetParent(root.transform, false);
-            landing.position = new Vector3(0f, 0.1f, 26.2f);
+            landing.position = new Vector3(0f, 0.1f, wallZ + 2.2f);
 
-            var rope = Block("Rope", root.transform, new Vector3(2f, 1.6f, 23.7f), new Vector3(0.12f, 3.2f, 0.12f), _safeEnd, false);
+            var rope = Block("Rope", root.transform, new Vector3(2f, 1.6f, wallZ - 0.3f), new Vector3(0.12f, 3.2f, 0.12f), _safeEnd, false);
             GameObjectUtility.SetStaticEditorFlags(rope, 0);
 
             var so = new SerializedObject(wall);
@@ -1223,7 +1245,10 @@ namespace DeadRoute.EditorTools
         /// NetworkObjects criados numa cena ainda sem caminho ficam com GlobalObjectIdHash = 0 e nao spawnam.
         /// Depois do primeiro save, recalcula (OnValidate do NGO) e salva de novo.
         /// </summary>
-        private static void RefreshInSceneNetworkObjects(UnityEngine.SceneManagement.Scene scene)
+        private static void RefreshInSceneNetworkObjects(UnityEngine.SceneManagement.Scene scene) =>
+            RefreshInSceneNetworkObjects(scene, ScenePath);
+
+        private static void RefreshInSceneNetworkObjects(UnityEngine.SceneManagement.Scene scene, string path)
         {
             var onValidate = typeof(NetworkObject).GetMethod("OnValidate",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
@@ -1246,7 +1271,7 @@ namespace DeadRoute.EditorTools
 
             if (!any) return;
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorSceneManager.SaveScene(scene, path);
         }
 
         private static void BuildBootScene(GameObject playerPrefab)
@@ -1269,20 +1294,24 @@ namespace DeadRoute.EditorTools
         }
 
         // Fluxo da fase: inicio/resultados/proxima fase e safe room final com porta que fecha.
-        private static void SetupLevelFlow()
+        private static void SetupLevelFlow() => SetupLevelFlow("Fase de teste", new Vector3(0f, 0f, 38f), "");
+
+        // Safe room final em endCenter com a porta virada para -Z (em endCenter.z - 4).
+        private static void SetupLevelFlow(string levelName, Vector3 endCenter, string nextScene)
         {
             var flowGo = new GameObject("LevelFlow");
             flowGo.AddComponent<NetworkObject>();
             var flow = flowGo.AddComponent<LevelFlow>();
             var flowSo = new SerializedObject(flow);
-            flowSo.FindProperty("levelName").stringValue = "Fase de teste";
+            flowSo.FindProperty("levelName").stringValue = levelName;
+            flowSo.FindProperty("nextScene").stringValue = nextScene;
             flowSo.ApplyModifiedPropertiesWithoutUndo();
 
             var endGo = new GameObject("EndSafeRoom");
-            endGo.transform.position = new Vector3(0f, 1.5f, 38f);
+            endGo.transform.position = endCenter + new Vector3(0f, 1.5f, 0f);
             endGo.AddComponent<NetworkObject>();
             var end = endGo.AddComponent<EndSafeRoom>();
-            Barrier(endGo.transform, "EndSafeRoom_Door", new Vector3(0f, 0f, 34f), new Vector3(2.4f, 3f, 0.3f), end);
+            Barrier(endGo.transform, "EndSafeRoom_Door", endCenter + new Vector3(0f, 0f, -4f), new Vector3(2.4f, 3f, 0.3f), end);
         }
 
         private static void SetBuildScenes(params string[] paths)

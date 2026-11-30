@@ -196,12 +196,24 @@ namespace DeadRoute.UI
         private void UpdateEndRoom()
         {
             _resultsRoot.SetActive(Time.time < _resultsUntil);
+            // Alarme do crescendo tem prioridade (codigo 100000+ segundos); depois a contagem da porta final.
+            var crescendo = Level.CrescendoEvent.Instance;
             var room = Level.EndSafeRoom.Instance;
-            var seconds = room != null && room.Countdown >= 0f ? Mathf.CeilToInt(room.Countdown) : -1;
-            _countdownText.gameObject.SetActive(seconds >= 0);
-            if (seconds == _shownCountdown) return;
-            _shownCountdown = seconds;
-            if (seconds >= 0) _countdownText.text = "Fechando a porta em " + seconds;
+            var code = -1;
+            if (crescendo != null && crescendo.Remaining > 0f) code = 100000 + Mathf.CeilToInt(crescendo.Remaining);
+            else if (room != null && room.Countdown >= 0f) code = Mathf.CeilToInt(room.Countdown);
+            _countdownText.gameObject.SetActive(code >= 0);
+            if (code == _shownCountdown) return;
+            _shownCountdown = code;
+            if (code >= 100000)
+            {
+                var left = code - 100000;
+                _countdownText.text = "ALARME! Aguentem " + left / 60 + ":" + (left % 60).ToString("00");
+            }
+            else if (code >= 0)
+            {
+                _countdownText.text = "Fechando a porta em " + code;
+            }
         }
 
         private void UpdateBoss()

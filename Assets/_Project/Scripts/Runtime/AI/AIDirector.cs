@@ -52,6 +52,8 @@ namespace DeadRoute.AI
         private Vector3 _startPoint;
 
         public static AIDirector Instance { get; private set; }
+        /// <summary>Host: eventos roteirizados (crescendo) pausam os spawns do diretor.</summary>
+        public bool Suspended { get; set; }
         public Phase CurrentPhase => _phase;
         public float MaxIntensity { get; private set; }
         /// <summary>Direcao em que o grupo avanca (para spawns atras dele).</summary>
@@ -67,6 +69,7 @@ namespace DeadRoute.AI
         public void ServerResetForAttempt()
         {
             _phase = Phase.Waiting;
+            Suspended = false;
             _startPoint = Vector3.zero;
             _stress.Clear();
             _flowCount = 0;
@@ -84,6 +87,8 @@ namespace DeadRoute.AI
             UpdateIntensity(dt);
             UpdateFlow();
             UpdateLoot();
+
+            if (Suspended) return;
 
             switch (_phase)
             {

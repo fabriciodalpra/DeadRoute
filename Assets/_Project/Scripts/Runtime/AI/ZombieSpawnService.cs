@@ -12,6 +12,7 @@ namespace DeadRoute.AI
     public static class ZombieSpawnService
     {
         private const int MaxAliveTotal = 70;
+        private static readonly NavMeshPath Path = new();
 
         public static int SpawnAround(GameObject prefab, Vector3 center, int count, float minDistance, float maxDistance,
             PlayerHealth alertTarget, Vector3 preferBehindOf = default)
@@ -55,6 +56,8 @@ namespace DeadRoute.AI
             point = default;
             if (!NavMesh.SamplePosition(candidate, out var hit, 2.5f, NavMesh.AllAreas)) return false;
             if (NearestPlayerSqr(hit.position) < minDistance * minDistance * 0.8f) return false;
+            // Precisa chegar ao grupo andando (nao nasce atras de muro ou portao fechado).
+            if (!NavMesh.CalculatePath(hit.position, center, NavMesh.AllAreas, Path) || Path.status != NavMeshPathStatus.PathComplete) return false;
             point = hit.position;
             return true;
         }

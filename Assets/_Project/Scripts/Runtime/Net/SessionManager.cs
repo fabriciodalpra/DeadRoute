@@ -21,7 +21,7 @@ namespace DeadRoute.Net
         public const ushort DefaultPort = 7777;
 
         [Tooltip("Primeira fase carregada pelo host quando a sala abre (os clientes acompanham).")]
-        [SerializeField] private string firstLevelScene = "Greybox_Test";
+        [SerializeField] private string firstLevelScene = "Fase1_BairroPerdido";
         [Tooltip("Cena de espera sem rede (lobby provisorio) para onde volta ao sair.")]
         [SerializeField] private string lobbyScene = "Lobby";
 
@@ -32,6 +32,8 @@ namespace DeadRoute.Net
         public bool Busy { get; private set; }
 
         public string SessionCode => CurrentSession?.Code;
+        /// <summary>Fase que o host carrega ao abrir a sala (testes podem trocar antes de abrir).</summary>
+        public string FirstLevelScene { get => firstLevelScene; set => firstLevelScene = value; }
         public bool IsConnected => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
 
         public event Action<string> StatusChanged;
@@ -46,6 +48,13 @@ namespace DeadRoute.Net
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+            // Testes: -dr-level <cena> escolhe a fase inicial (ex.: Greybox_Test, o parque de testes).
+            var args = Environment.GetCommandLineArgs();
+            for (var i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-dr-level") firstLevelScene = args[i + 1];
+            }
 
             // Celular: 30 fps travados (meta do plano). Editor/desktop sem limite.
             if (Application.isMobilePlatform)

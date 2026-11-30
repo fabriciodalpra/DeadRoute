@@ -28,6 +28,18 @@
   `IOpenSignal`/`OpenableBarrier` (porta sobe, colisor e NavMeshObstacle somem), `LeverPair` (2 alavancas em 2 s),
   `PushVehicle` (posição = progresso replicado), `BoostWall` (impulso 2 juntos → corda do outro lado → subir).
   `Level/IAttemptReset` reseta tudo no recomeço. HUD mostra "Precisa de mais N jogadores" / progresso.
+- **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
+  código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
+  casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B
+  estacionamento com carros e quiosques, horda em z 130 (z 92–160) → posto: `Level/CrescendoEvent` (interruptor do
+  alarme; 2 min de ondas de todos os lados a cada 12 s, diretor pausado, contador "ALARME! Aguentem m:ss" no HUD;
+  portão norte abre no fim) (z 160–202) → Trecho C rua estreita com rota alternativa pelo beco (z 202–250) →
+  `Level/BossArena` (Carrasco nasce quando alguém entra; saída abre quando ele cai; pilares e mureta de cobertura)
+  (z 250–290) → safe room final (z 298). 3 armários, 13 pontos de loot, munição no posto e antes do boss.
+  **É a primeira fase da sala** (`SessionManager.firstLevelScene`); `-dr-level Greybox_Test` abre o parque de testes.
+- Spawns só em pontos com caminho completo até o grupo (não nascem atrás de muro/portão fechado).
+- Testado no host com 2 jogadores (imunes): NavMesh fechado pelos obstáculos; muro → crescendo (ondas, portão abre,
+  diretor volta) → arena (boss nasce, saída fechada até ele cair) → safe room final → resultados.
 - Cutaway: `CameraRig/CutawayController` (câmera; a cada 0,1 s esferas da câmera até cabeça e pés do jogador
   local) esconde `CameraRig/CutawayTarget` no caminho (malha some, sombra fica; volta após 6 frames fora).
   Prédios, paredes de safe room e muro marcados. Testado: jogador no beco atrás do prédio fica visível.
@@ -180,6 +192,9 @@
 | `tools/unity-batch.sh` | Roda o Unity em batchmode: checa compilação ou executa métodos do `DeadRouteBatch` (editor fechado) |
 
 ## Próximos passos (em ordem)
+
+0. **M2 com código pronto.** Faltam: playtest de 20 min da Fase 1 (portão do M2), refazer o build Mac e rodar
+   clientes-bot nos sistemas novos, teste em celular, e decidir a compra do pacote Synty (início do M3).
 
 1. ~~Abrir no Unity, instalar pacotes, rodar menus 2 e 3, zerar erros, Play com Host local.~~ Feito.
 3. ~~Testar 4 jogadores com Multiplayer Play Mode.~~ Feito.
