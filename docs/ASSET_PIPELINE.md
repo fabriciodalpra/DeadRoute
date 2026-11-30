@@ -4,6 +4,16 @@ Pacote alvo: **POLYGON Apocalypse Pack (Synty)** —
 https://assetstore.unity.com/packages/3d/environments/urban/polygon-apocalypse-pack-art-by-synty-154193
 Compra planejada no início do M3. Até lá, tudo é greybox.
 
+## Arte gratuita provisória (D17)
+
+- `Assets/ThirdParty/Kenney/` (CC0): City Kit Suburban, City Kit Commercial, Modular Buildings — só FBX + `colormap.png`.
+  Créditos em `Assets/ThirdParty/CREDITS.md`. Importam direto com URP Lit e um único material (bom para batching).
+- O gerador da Fase 1 (`GreyboxSceneBuilder.Dressing.cs`) esconde a malha cinza de casas/prédios e põe um filho
+  `Visual` com o modelo, esticado para a pegada do colisor (sem parede invisível). Fora dos muros: casas, árvores e
+  prédios de fundo sem colisão. Sem a pasta da Kenney, a fase fica no greybox.
+- Medido no editor (perfil Alto): ~40 batches e até 56 mil triângulos na Fase 1.
+- Pendente: Quaternius Zombie Apocalypse Kit (personagens, zumbis, carros) — Drive com cota excedida; tentar de novo.
+
 ## Regras do greybox (valem desde já)
 
 - **Visual separado da lógica.** Todo prefab (jogador, zumbi, arma, porta, item) tem um filho `Visual`.

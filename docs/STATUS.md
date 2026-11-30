@@ -54,6 +54,9 @@
   convite → Bob entrou na sala; Bob criou sala → editor entrou pela lista; aviso de convite → Entrar funcionou.
   Argumentos de teste: `-dr-profile`, `-dr-name`, `-dr-add-friend`, `-dr-friend-bot`, `-dr-online-host`.
   Sem conta permanente ainda (Q6): reinstalar o app perde a lista.
+- Arte provisória (D17): Fase 1 vestida com Kenney (CC0) — casas na rua A, lojas/quiosques/posto, prédios no
+  trecho C, casas/árvores/prédios de fundo fora dos muros. ~40 batches, ≤ 56 mil triângulos (Alto). Personagens,
+  zumbis e carros continuam greybox até baixar o kit da Quaternius (Drive bloqueado por cota hoje).
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

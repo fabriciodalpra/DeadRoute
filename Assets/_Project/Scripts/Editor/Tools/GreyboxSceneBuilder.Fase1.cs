@@ -45,6 +45,7 @@ namespace DeadRoute.EditorTools
             if (cam != null) cam.transform.SetPositionAndRotation(new Vector3(0f, 16f, -12f), Quaternion.Euler(55f, 0f, 0f));
 
             BakeNavMesh(level, Fase1NavMeshPath);
+            DressFase1(level); // arte por cima depois da NavMesh (ela usa só colisores)
             var walker = SetupPool();
             BuildDirector(walker, new[]
             {
