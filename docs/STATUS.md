@@ -28,6 +28,18 @@
   `IOpenSignal`/`OpenableBarrier` (porta sobe, colisor e NavMeshObstacle somem), `LeverPair` (2 alavancas em 2 s),
   `PushVehicle` (posição = progresso replicado), `BoostWall` (impulso 2 juntos → corda do outro lado → subir).
   `Level/IAttemptReset` reseta tudo no recomeço. HUD mostra "Precisa de mais N jogadores" / progresso.
+- Especiais: `AI/SpecialAbility` (base: telegraph replicado faz o Visual pulsar; habilidade assume o zumbi
+  enquanto age) + `BruteCharge` (para, avisa, investe; parede encerra e atordoa), `SpitterAbility` (meia
+  distância, cospe poça `Area_Acid`; poça menor ao morrer), `GrabberAbility` (meia distância até poder agarrar;
+  puxa e fere; preso não anda/atira/usa nada — `Player/PlayerRestraint`; só dano/empurrão de ALIADO solta e
+  atordoa; língua desenhada em todos), `ScreamerAbility` (grita 1,8 s; chama 12 × dificuldade fora da tela via
+  `AI/ZombieSpawnService`), `BloaterAbility` (explode ao morrer e atrai). Números em `EnemyData.Ability*`
+  (o gerador preenche quando zerados). Sons de aviso gerados em código (`Audio/ProceduralSfx`,
+  `Audio/SpecialWarningAudio`). Especiais sempre dropam (`Interaction/LootDrop` + prefab `Item_Drop`, some em 60 s).
+  Prefabs `Zombie_Brute/Spitter/Grabber/Screamer/Bloater` (silhueta por escala e cor própria).
+- Corrigido: alcance de ataque corpo a corpo dos especiais estava com o alcance da habilidade (8–18 m).
+- Corrigido: morte do Inchado entrava em recursão (a explosão o atingia antes de constar morto) e **derrubou o
+  editor** (StackOverflow); agora marca morto antes da habilidade de morte.
 - Parque de testes na cena: portão (z -10), alavancas nos becos x ±10 + grade (z 10), contêiner (z 18, empurra
   para o beco da direita a partir da ponta esquerda), muro alto (z 24). Armário 2 foi para z 31.
 - Testado no host com 2 jogadores (segundo jogador de teste): portão só abre com 2; alavanca sozinha não abre e

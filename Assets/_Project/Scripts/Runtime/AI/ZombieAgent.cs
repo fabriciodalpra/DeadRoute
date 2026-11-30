@@ -27,6 +27,8 @@ namespace DeadRoute.AI
 
         [SerializeField] private EnemyData data;
         [SerializeField] private Collider bodyCollider;
+        [Tooltip("Habilidade de especial (opcional). Assume o controle enquanto age.")]
+        [SerializeField] private SpecialAbility ability;
 
         private readonly NetworkVariable<bool> _dead = new();
 
@@ -49,6 +51,10 @@ namespace DeadRoute.AI
         public bool CanReceiveDamage => IsSpawned && !_dead.Value;
         public float BackWeakPointAngle => data != null ? data.BackWeakPointAngle : 0f;
         public Vector3 Forward => transform.forward;
+        public NavMeshAgent Agent => _agent;
+        public bool IsStaggered => Time.time < _staggerUntil;
+        /// <summary>Alvo atual (host). Habilidades podem ler e trocar.</summary>
+        public PlayerHealth Target { get => _target; set => _target = value; }
 
         /// <summary>Disparado em todos os aparelhos quando morre ou volta do pool (true = morto).</summary>
         public event Action<bool> DeadChanged;
@@ -58,6 +64,7 @@ namespace DeadRoute.AI
             _agent = GetComponent<NavMeshAgent>();
             _agent.enabled = false;
             if (bodyCollider == null) TryGetComponent(out bodyCollider);
+            if (ability == null) TryGetComponent(out ability);
         }
 
         public override void OnNetworkSpawn()
@@ -142,6 +149,9 @@ namespace DeadRoute.AI
                 Think();
             }
 
+            // Especial agindo (investida, cuspe, puxao, grito): a habilidade controla o zumbi neste frame.
+            if (ability != null && ability.ServerTick()) return;
+
             if (_target != null) TryAttack();
         }
 
@@ -221,6 +231,7 @@ namespace DeadRoute.AI
             if (!IsServer || !CanReceiveDamage) return;
 
             _health -= damage.Amount;
+            if (ability != null) ability.ServerOnDamaged(damage);
             if (damage.Knockback > 0f && damage.StaggerSeconds > 0f) Stagger(damage.Direction, damage.Knockback, damage.StaggerSeconds);
 
             // Levou tiro: vai atras de quem atirou, mesmo fora do alcance de deteccao.
@@ -263,7 +274,12 @@ namespace DeadRoute.AI
 
         private void Die()
         {
+            if (_dead.Value) return;
+            // Marca morto ANTES da habilidade de morte: a explosao do Inchado nao pode atingir ele mesmo (recursao).
             _dead.Value = true;
+            if (ability != null) ability.ServerOnDeath();
+            // Especiais sempre dropam algo (GDD seção 6). Drop raro de zumbi comum entra com o diretor (loot dinamico).
+            if (data.IsSpecial) Interaction.LootDrop.Drop(transform.position);
             _target = null;
             _despawnAt = Time.time + DespawnDelay;
             if (_agent.enabled)

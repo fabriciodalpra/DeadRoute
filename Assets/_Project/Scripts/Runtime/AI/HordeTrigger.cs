@@ -100,6 +100,9 @@ namespace DeadRoute.AI
             HordeIncoming?.Invoke();
         }
 
+        /// <summary>Chamado localmente (em cada aparelho) por outras fontes de horda: Gritador, diretor.</summary>
+        public static void RaiseHordeIncoming() => HordeIncoming?.Invoke();
+
         private void SpawnBatch()
         {
             var pool = NetworkObjectPool.Instance;

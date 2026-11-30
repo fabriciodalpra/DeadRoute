@@ -53,6 +53,7 @@ namespace DeadRoute.Player
         private PlayerHealth _health;
         private PlayerRevive _revive;
         private PlayerInventory _inventory;
+        private PlayerRestraint _restraint;
 
         // Dono
         private float _ownerNextFire;
@@ -94,6 +95,7 @@ namespace DeadRoute.Player
             TryGetComponent(out _health);
             TryGetComponent(out _revive);
             TryGetComponent(out _inventory);
+            TryGetComponent(out _restraint);
         }
 
         public override void OnNetworkSpawn()
@@ -140,6 +142,7 @@ namespace DeadRoute.Player
             if (_revive != null && _revive.IsReviving) return;
             if (_inventory != null && _inventory.IsUsing) return;
             if (_revive != null && _revive.HoldTarget is CoopInteractable { BlocksFire: true }) return;
+            if (_restraint != null && _restraint.IsGrabbed) return;
 
             var weapon = Equipped;
             if (weapon == null) return;
@@ -197,6 +200,7 @@ namespace DeadRoute.Player
             if (_revive != null && _revive.IsReviving) return;
             if (_inventory != null && _inventory.IsUsing) return;
             if (_health != null && CoopInteractable.IsBlockingFire(_health)) return;
+            if (_restraint != null && _restraint.IsGrabbed) return;
 
             var weapon = Equipped;
             if (weapon == null) return;

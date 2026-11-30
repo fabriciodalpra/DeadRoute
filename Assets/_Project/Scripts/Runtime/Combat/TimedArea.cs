@@ -44,11 +44,12 @@ namespace DeadRoute.Combat
         }
 
         /// <summary>Host, logo apos o spawn.</summary>
-        public void Configure(float radius, float damagePerSecond, float seconds, ulong attackerClientId, float lureRadius)
+        public void Configure(float radius, float damagePerSecond, float seconds, ulong attackerClientId, float lureRadius,
+            DamageSource source = DamageSource.Player)
         {
             if (!IsServer) return;
             _radius.Value = radius;
-            _volume.Configure(damagePerSecond, new Vector3(radius * 2f, 2f, radius * 2f), DamageSource.Player, attackerClientId);
+            _volume.Configure(damagePerSecond, new Vector3(radius * 2f, 2f, radius * 2f), source, attackerClientId);
             _endsAt = Time.time + seconds;
             _lureRadius = lureRadius;
             _nextLure = 0f;

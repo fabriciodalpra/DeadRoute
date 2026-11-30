@@ -85,6 +85,7 @@ namespace DeadRoute.Level
                 player.ResetHealth();
                 if (player.TryGetComponent<PlayerWeapons>(out var weapons)) weapons.ServerResetLoadout();
                 if (player.TryGetComponent<PlayerInventory>(out var inventory)) inventory.ServerClear();
+                if (player.TryGetComponent<PlayerRestraint>(out var restraint)) restraint.ServerReleaseAll();
                 var spawn = SpawnPoints.Get(i);
                 if (spawn != null && player.TryGetComponent<PlayerController>(out var controller))
                 {

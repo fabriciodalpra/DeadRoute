@@ -11,6 +11,8 @@ namespace DeadRoute.Core
     public class GameRules : MonoBehaviour
     {
         [SerializeField] private DataRegistry registry;
+        [Tooltip("Prefab de item largado no chao (drops de especiais e do diretor).")]
+        [SerializeField] private GameObject dropPrefab;
 
         public static GameRules Instance { get; private set; }
 
@@ -46,6 +48,7 @@ namespace DeadRoute.Core
             }
 
             Difficulty = registry.DefaultDifficulty;
+            Interaction.LootDrop.DropPrefab = dropPrefab;
         }
 
         private void OnDestroy()

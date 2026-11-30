@@ -41,6 +41,7 @@ namespace DeadRoute.Player
         private PlayerHealth _health;
         private PlayerRevive _revive;
         private PlayerInventory _inventory;
+        private PlayerRestraint _restraint;
         private float _verticalVelocity;
         private Plane _groundPlane;
         private Vector3 _aimDirection;
@@ -52,6 +53,7 @@ namespace DeadRoute.Player
             TryGetComponent(out _health);
             TryGetComponent(out _revive);
             TryGetComponent(out _inventory);
+            TryGetComponent(out _restraint);
             _input.enabled = false;
         }
 
@@ -109,6 +111,18 @@ namespace DeadRoute.Player
         private void Update()
         {
             if (!IsSpawned || !IsOwner) return;
+
+            // Preso pelo Agarrador: é arrastado ate ele e ignora a entrada.
+            if (_restraint != null && _restraint.IsGrabbed)
+            {
+                if (_cc.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
+                _verticalVelocity += gravity * Time.deltaTime;
+                _cc.Move((_restraint.PullVelocity + Vector3.up * _verticalVelocity) * Time.deltaTime);
+                var toGrabber = _restraint.PullTarget - transform.position;
+                toGrabber.y = 0f;
+                if (toGrabber.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(toGrabber);
+                return;
+            }
 
             // Caido ou morto nao anda (caido ainda mira, para atirar com a pistola); quem revive fica parado.
             var canMove = (_health == null || _health.IsAlive) && (_revive == null || !_revive.IsReviving)

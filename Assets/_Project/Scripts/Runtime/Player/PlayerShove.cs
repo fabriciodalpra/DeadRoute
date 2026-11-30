@@ -51,6 +51,7 @@ namespace DeadRoute.Player
         private bool CanShove()
         {
             if (_health != null && !_health.IsAlive) return false;
+            if (TryGetComponent<PlayerRestraint>(out var restraint) && restraint.IsGrabbed) return false;
             return _revive == null || !_revive.IsReviving;
         }
 

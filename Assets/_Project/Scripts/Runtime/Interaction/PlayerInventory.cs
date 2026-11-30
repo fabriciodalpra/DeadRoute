@@ -187,6 +187,7 @@ namespace DeadRoute.Interaction
         private bool CanAct()
         {
             if (!_health.IsAlive || IsUsing) return false;
+            if (TryGetComponent<PlayerRestraint>(out var restraint) && restraint.IsGrabbed) return false;
             return _revive == null || !_revive.IsReviving;
         }
 

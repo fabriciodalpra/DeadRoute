@@ -30,6 +30,22 @@ namespace DeadRoute.Data
         [Tooltip("Segundos entre ataques.")]
         [Min(0.1f)] [SerializeField] private float attackInterval = 1.2f;
 
+        [Header("Habilidade especial (0 = nao usa)")]
+        [Tooltip("Alcance para comecar a habilidade (investida, cuspe, puxao, grito) ou raio de atracao (Inchado).")]
+        [Min(0)] [SerializeField] private float abilityRange;
+        [Tooltip("Segundos entre usos.")]
+        [Min(0)] [SerializeField] private float abilityCooldown;
+        [Tooltip("Segundos de aviso antes de agir (telegraph).")]
+        [Min(0)] [SerializeField] private float abilityWindup;
+        [Tooltip("Dano (investida, explosao) ou dano por segundo (acido, puxao).")]
+        [Min(0)] [SerializeField] private float abilityPower;
+        [Tooltip("Raio do efeito (acido, explosao, impacto da investida).")]
+        [Min(0)] [SerializeField] private float abilityRadius;
+        [Tooltip("Duracao (investida, poca de acido, atracao).")]
+        [Min(0)] [SerializeField] private float abilityDuration;
+        [Tooltip("Quantidade (zumbis chamados pelo grito).")]
+        [Min(0)] [SerializeField] private int abilityCount;
+
         [Header("Drop")]
         [Range(0, 1)] [SerializeField] private float dropChance = 0.03f;
 
@@ -46,8 +62,21 @@ namespace DeadRoute.Data
         public float AttackRange => attackRange;
         public float AttackInterval => attackInterval;
         public float DropChance => dropChance;
+        public float AbilityRange => abilityRange;
+        public float AbilityCooldown => abilityCooldown;
+        public float AbilityWindup => abilityWindup;
+        public float AbilityPower => abilityPower;
+        public float AbilityRadius => abilityRadius;
+        public float AbilityDuration => abilityDuration;
+        public int AbilityCount => abilityCount;
 
 #if UNITY_EDITOR
+        public void EditorSetupAbility(float range, float cooldown, float windup, float power, float radius, float duration, int count)
+        {
+            abilityRange = range; abilityCooldown = cooldown; abilityWindup = windup; abilityPower = power;
+            abilityRadius = radius; abilityDuration = duration; abilityCount = count;
+        }
+
         public void EditorSetup(byte newId, string name, EnemyKind newKind, bool special,
             float hp, float speed, float chase, float detect,
             float dmg, float atkRange, float atkInterval, float drop)

@@ -75,7 +75,8 @@ namespace DeadRoute.Interaction
 
         private void OwnerUpdate()
         {
-            var holding = _input != null && _input.InteractHeld && _health.IsAlive;
+            var holding = _input != null && _input.InteractHeld && _health.IsAlive
+                          && !(TryGetComponent<PlayerRestraint>(out var restraint) && restraint.IsGrabbed);
 
             // Sem aliado caido por perto, Interagir usa o interativo mais perto (armario, obstaculo co-op).
             HoldTarget = null;

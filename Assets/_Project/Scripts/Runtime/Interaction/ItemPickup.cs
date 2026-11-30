@@ -14,12 +14,18 @@ namespace DeadRoute.Interaction
     {
         private const float CheckInterval = 0.2f;
 
+        [Tooltip("Item fixo (pickups de cena). Drops dinamicos recebem o item pelo id replicado.")]
         [SerializeField] private ItemData item;
+        [Tooltip("Drop dinamico some depois de tantos segundos (0 = nunca).")]
+        [Min(0)] [SerializeField] private float lifetime;
         [Min(0.3f)] [SerializeField] private float radius = 1.2f;
         [SerializeField] private GameObject visual;
 
         // Bit n = cliente n ja pegou (ids de cliente pequenos; ate 64 bastam para 4 jogadores e reconexoes).
         private readonly NetworkVariable<ulong> _takenMask = new();
+        private readonly NetworkVariable<byte> _itemId = new();
+        private float _despawnAt;
+        private MaterialPropertyBlock _block;
 
         private static readonly System.Collections.Generic.List<ItemPickup> AllPickups = new();
         public static System.Collections.Generic.IReadOnlyList<ItemPickup> All => AllPickups;
@@ -31,22 +37,62 @@ namespace DeadRoute.Interaction
         }
         private float _nextCheck;
 
-        public ItemData Item => item;
+        public ItemData Item
+        {
+            get
+            {
+                if (_itemId.Value == 0) return item;
+                var registry = Core.GameRules.Instance != null ? Core.GameRules.Instance.Registry : null;
+                return registry != null && registry.TryGetItem(_itemId.Value, out var dynamic) ? dynamic : item;
+            }
+        }
+
+        /// <summary>Host, logo apos o spawn de um drop: define o item.</summary>
+        public void ServerSetItem(ItemData data)
+        {
+            if (!IsServer || data == null) return;
+            _itemId.Value = data.Id;
+            _takenMask.Value = 0;
+            _despawnAt = lifetime > 0f ? Time.time + lifetime : 0f;
+        }
 
         public override void OnNetworkSpawn()
         {
             AllPickups.Add(this);
             _takenMask.OnValueChanged += OnTakenChanged;
+            _itemId.OnValueChanged += OnItemChanged;
+            if (IsServer && _itemId.Value == 0 && item != null) _itemId.Value = item.Id;
             RefreshVisual();
+            Tint();
         }
 
         public override void OnNetworkDespawn()
         {
             AllPickups.Remove(this);
             _takenMask.OnValueChanged -= OnTakenChanged;
+            _itemId.OnValueChanged -= OnItemChanged;
         }
 
         private void OnTakenChanged(ulong previous, ulong current) => RefreshVisual();
+        private void OnItemChanged(byte previous, byte current) => Tint();
+
+        // Cor por tipo (contorno colorido por tipo no GDD; aqui a caixa inteira no greybox).
+        private void Tint()
+        {
+            if (visual == null || item != null) return; // pickups de cena ja tem material proprio
+            var data = Item;
+            if (data == null) return;
+            var color = data.Kind switch
+            {
+                ItemKind.Pills => new Color(0.45f, 0.85f, 0.35f),
+                ItemKind.Bandage => new Color(0.95f, 0.95f, 0.95f),
+                ItemKind.Throwable => new Color(0.95f, 0.45f, 0.15f),
+                _ => new Color(0.75f, 0.65f, 0.15f),
+            };
+            _block ??= new MaterialPropertyBlock();
+            _block.SetColor("_BaseColor", color);
+            foreach (var r in visual.GetComponentsInChildren<Renderer>()) r.SetPropertyBlock(_block);
+        }
 
         private void RefreshVisual()
         {
@@ -58,7 +104,13 @@ namespace DeadRoute.Interaction
 
         private void Update()
         {
-            if (!IsServer || item == null || Time.time < _nextCheck) return;
+            if (!IsServer) return;
+            if (_despawnAt > 0f && Time.time >= _despawnAt)
+            {
+                NetworkObject.Despawn();
+                return;
+            }
+            if (Item == null || Time.time < _nextCheck) return;
             _nextCheck = Time.time + CheckInterval;
 
             var radiusSqr = radius * radius;
@@ -75,6 +127,7 @@ namespace DeadRoute.Interaction
         private void TryCollect(PlayerHealth player)
         {
             var clientId = player.OwnerClientId;
+            var item = Item;
 
             if (item.Kind == ItemKind.Ammo)
             {

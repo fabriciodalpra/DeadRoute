@@ -35,6 +35,7 @@ namespace DeadRoute.EditorTools
             var rules = GetOrCreate<PlayerData>(PlayerRulesPath, _ => { });
             BuildWeapons();
             BuildEnemies();
+            BuildEnemyAbilities();
             BuildItems();
             BuildDifficulties();
 
@@ -91,13 +92,32 @@ namespace DeadRoute.EditorTools
             Enemy("Brute", e => e.EditorSetup(3, "Brutamontes", EnemyKind.Brute, true,
                 hp: 600, speed: 2f, chase: 4f, detect: 20, dmg: 30, atkRange: 2.2f, atkInterval: 2.5f, drop: 1f));
             Enemy("Spitter", e => e.EditorSetup(4, "Cuspidor", EnemyKind.Spitter, true,
-                hp: 150, speed: 1.8f, chase: 2.5f, detect: 20, dmg: 8, atkRange: 14f, atkInterval: 6f, drop: 1f));
+                hp: 150, speed: 1.8f, chase: 2.5f, detect: 20, dmg: 8, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
             Enemy("Grabber", e => e.EditorSetup(5, "Agarrador", EnemyKind.Grabber, true,
-                hp: 200, speed: 2f, chase: 4.5f, detect: 18, dmg: 10, atkRange: 8f, atkInterval: 8f, drop: 1f));
+                hp: 200, speed: 2f, chase: 4.5f, detect: 18, dmg: 10, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
             Enemy("Screamer", e => e.EditorSetup(6, "Gritador", EnemyKind.Screamer, true,
-                hp: 120, speed: 1.6f, chase: 3f, detect: 22, dmg: 0, atkRange: 18f, atkInterval: 12f, drop: 1f));
+                hp: 120, speed: 1.6f, chase: 3f, detect: 22, dmg: 0, atkRange: 1.5f, atkInterval: 2f, drop: 1f));
             Enemy("Bloater", e => e.EditorSetup(7, "Inchado", EnemyKind.Bloater, true,
-                hp: 80, speed: 1.1f, chase: 1.8f, detect: 10, dmg: 25, atkRange: 3f, atkInterval: 1f, drop: 1f));
+                hp: 80, speed: 1.1f, chase: 1.8f, detect: 10, dmg: 6, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
+        }
+
+        // Habilidades dos especiais (M2). Preenche só quando ainda nao foram ajustadas (alcance e recarga em zero),
+        // entao assets antigos ganham os valores e ajustes feitos depois sao preservados.
+        private static void BuildEnemyAbilities()
+        {
+            Ability("Brute", range: 12f, cooldown: 6f, windup: 0.9f, power: 30f, radius: 1.6f, duration: 0.9f, count: 0);
+            Ability("Spitter", range: 14f, cooldown: 6f, windup: 0.6f, power: 8f, radius: 2.5f, duration: 6f, count: 0);
+            Ability("Grabber", range: 9f, cooldown: 7f, windup: 0.6f, power: 10f, radius: 0f, duration: 0f, count: 0);
+            Ability("Screamer", range: 18f, cooldown: 25f, windup: 1.8f, power: 0f, radius: 0f, duration: 0f, count: 12);
+            Ability("Bloater", range: 15f, cooldown: 0f, windup: 0f, power: 25f, radius: 3.5f, duration: 5f, count: 0);
+        }
+
+        private static void Ability(string name, float range, float cooldown, float windup, float power, float radius, float duration, int count)
+        {
+            var enemy = AssetDatabase.LoadAssetAtPath<EnemyData>($"{EnemiesFolder}/Enemy_{name}.asset");
+            if (enemy == null || enemy.AbilityRange > 0f || enemy.AbilityCooldown > 0f) return;
+            enemy.EditorSetupAbility(range, cooldown, windup, power, radius, duration, count);
+            EditorUtility.SetDirty(enemy);
         }
 
         // ---------- Itens (GDD seções 3, 4 e 6) ----------

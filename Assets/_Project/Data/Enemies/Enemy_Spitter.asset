@@ -20,7 +20,15 @@ MonoBehaviour:
   moveSpeed: 1.8
   chaseSpeed: 2.5
   detectionRange: 20
+  backWeakPointAngle: 120
   attackDamage: 8
-  attackRange: 14
-  attackInterval: 6
+  attackRange: 1.5
+  attackInterval: 1.5
+  abilityRange: 14
+  abilityCooldown: 6
+  abilityWindup: 0.6
+  abilityPower: 8
+  abilityRadius: 2.5
+  abilityDuration: 6
+  abilityCount: 0
   dropChance: 1

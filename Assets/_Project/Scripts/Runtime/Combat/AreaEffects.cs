@@ -12,7 +12,7 @@ namespace DeadRoute.Combat
 
         /// <summary>Explosao: dano igual em todos no raio e empurra para fora. Jogadores levam pelo fogo amigo.</summary>
         public static void Explode(Vector3 center, float radius, float damage, ulong attackerClientId,
-            float knockback, float staggerSeconds, LayerMask mask)
+            float knockback, float staggerSeconds, LayerMask mask, DamageSource source = DamageSource.Player)
         {
             var count = Physics.OverlapSphereNonAlloc(center, radius, Hits, mask, QueryTriggerInteraction.Ignore);
             var done = 0;
@@ -25,7 +25,7 @@ namespace DeadRoute.Combat
                 var targetPos = ((Component)target).transform.position;
                 var away = targetPos - center;
                 away.y = 0f;
-                target.ApplyDamage(new DamageInfo(damage, DamageSource.Player, attackerClientId, targetPos,
+                target.ApplyDamage(new DamageInfo(damage, source, attackerClientId, targetPos,
                     away.sqrMagnitude > 0.001f ? away.normalized : Vector3.forward, false, knockback, staggerSeconds));
             }
             for (var i = 0; i < done; i++) Done[i] = null;
