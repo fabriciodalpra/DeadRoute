@@ -34,11 +34,11 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 - [x] `Data/`: `WeaponData`, `EnemyData`, `ItemData`, `DifficultyData`, `PlayerData`, `DataRegistry` + menu **Dead Route > 4**
 - [x] Vida do jogador em `NetworkVariable`; dano validado no host (`PlayerHealth`, `HealthModel`, `DamageRules`, 18 testes EditMode)
 - [~] Armas: hitscan com traçante, recarga, munição, troca de arma; uma de cada categoria em greybox (`PlayerWeapons` testado no host com pistola e submetralhadora; falta testar com clientes e as demais armas)
-- [~] Corpo a corpo com empurrão; arremessáveis (molotov, granada, bomba de barulho) (empurrão, empurrão da espingarda e os 3 arremessáveis prontos; falta a arma corpo a corpo)
+- [x] Corpo a corpo com empurrão; arremessáveis (molotov, granada, bomba de barulho) — testado no host: empurrão, espingarda empurra, 3 arremessáveis, taco com combo e durabilidade
 - [~] Zumbi comum (Andarilho, Corredor) com NavMesh, ataque e morte; pool (Andarilho testado no host; Corredor só tem dados; falta testar com clientes)
 - [ ] `ZombieSyncManager`: sincronização compacta de muitos zumbis a 10–15 Hz
 - [~] Hordas simples por gatilho de área (`HordeTrigger` testado no host: 16 zumbis dos becos, já perseguindo; falta testar com clientes)
-- [~] Inventário com 6 slots; drops por jogador (pílula, atadura e arremessável em `PlayerInventory`; armas em `PlayerWeapons`; `ItemPickup` por jogador; falta slot corpo a corpo e drop de especiais)
+- [~] Inventário com 6 slots; drops por jogador (pílula, atadura e arremessável em `PlayerInventory`; armas em `PlayerWeapons`; `ItemPickup` por jogador; slot corpo a corpo no `PlayerWeapons`; falta drop de especiais, que entram no M2)
 - [x] Pílula e atadura (inclusive em aliado, passar pílula) — testado no host
 - [~] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate (regras, estado e reviver segurando Interagir prontos; falta o armário de resgate)
 - [ ] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate

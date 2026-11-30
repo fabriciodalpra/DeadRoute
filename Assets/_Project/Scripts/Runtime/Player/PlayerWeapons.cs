@@ -18,6 +18,8 @@ namespace DeadRoute.Player
     {
         public const byte PrimarySlot = 0;
         public const byte SecondarySlot = 1;
+        public const byte MeleeSlot = 2;
+        private const int MaxMeleeHits = 24;
 
         private const float MuzzleHeight = 1.2f;
         // Só visual: o raio sai do centro do corpo, senao um zumbi colado (dentro do raio da arma) nao seria atingido.
@@ -38,6 +40,13 @@ namespace DeadRoute.Player
         private readonly NetworkVariable<ushort> _secondaryMagazine = new();
         private readonly NetworkVariable<ushort> _secondaryReserve = new();
         private readonly NetworkVariable<bool> _reloading = new();
+        private readonly NetworkVariable<byte> _meleeId = new();
+        private readonly NetworkVariable<ushort> _meleeDurability = new();
+
+        private readonly Collider[] _meleeHits = new Collider[MaxMeleeHits];
+        private readonly Combat.IDamageable[] _meleeDone = new Combat.IDamageable[MaxMeleeHits];
+        private int _serverCombo;
+        private float _serverComboResetAt;
 
         private PlayerController _controller;
         private PlayerInputReader _input;
@@ -55,9 +64,28 @@ namespace DeadRoute.Player
 
         public byte EquippedSlot => _equippedSlot.Value;
         public bool Reloading => _reloading.Value;
-        public WeaponData Equipped => Lookup(EquippedSlot == PrimarySlot ? _primaryId.Value : _secondaryId.Value);
-        public int Magazine => EquippedSlot == PrimarySlot ? _primaryMagazine.Value : _secondaryMagazine.Value;
-        public int Reserve => EquippedSlot == PrimarySlot ? _primaryReserve.Value : _secondaryReserve.Value;
+        public WeaponData Equipped => Lookup(SlotWeaponId(EquippedSlot));
+        /// <summary>Balas no pente; no corpo a corpo, golpes restantes ate quebrar.</summary>
+        public int Magazine => EquippedSlot switch
+        {
+            PrimarySlot => _primaryMagazine.Value,
+            SecondarySlot => _secondaryMagazine.Value,
+            _ => _meleeDurability.Value,
+        };
+        public int Reserve => EquippedSlot switch
+        {
+            PrimarySlot => _primaryReserve.Value,
+            SecondarySlot => _secondaryReserve.Value,
+            _ => 0,
+        };
+
+        private byte SlotWeaponId(byte slot) => slot switch
+        {
+            PrimarySlot => _primaryId.Value,
+            SecondarySlot => _secondaryId.Value,
+            MeleeSlot => _meleeId.Value,
+            _ => 0,
+        };
 
         private void Awake()
         {
@@ -77,6 +105,7 @@ namespace DeadRoute.Player
 
             GiveWeapon(SecondarySlot, rules.StartingSecondaryWeaponId);
             GiveWeapon(PrimarySlot, rules.StartingPrimaryWeaponId);
+            GiveWeapon(MeleeSlot, rules.StartingMeleeWeaponId);
             _equippedSlot.Value = _primaryId.Value != 0 ? PrimarySlot : SecondarySlot;
             _serverFireBudget = FireBudgetCap;
         }
@@ -113,6 +142,15 @@ namespace DeadRoute.Player
 
             var aim = _controller.AimDirection;
             var origin = ShotOrigin();
+
+            if (weapon.IsMelee)
+            {
+                DrawSwing(weapon, origin, aim);
+                MeleeRpc(aim);
+                _ownerNextFire = Time.time + weapon.FireInterval;
+                return;
+            }
+
             var seed = (ushort)Random.Range(0, ushort.MaxValue);
 
             DrawShot(weapon, origin, aim, seed);
@@ -172,12 +210,112 @@ namespace DeadRoute.Player
             if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
             if (_health != null && _health.State != LifeState.Alive) return; // caido fica na pistola
 
-            var target = _equippedSlot.Value == PrimarySlot ? SecondarySlot : PrimarySlot;
-            var targetId = target == PrimarySlot ? _primaryId.Value : _secondaryId.Value;
-            if (targetId == 0) return;
+            // Primaria -> secundaria -> corpo a corpo, pulando slots vazios.
+            for (var step = 1; step <= 3; step++)
+            {
+                var target = (byte)((_equippedSlot.Value + step) % 3);
+                if (SlotWeaponId(target) == 0) continue;
+                _reloading.Value = false;
+                _equippedSlot.Value = target;
+                return;
+            }
+        }
 
-            _reloading.Value = false;
-            _equippedSlot.Value = target;
+        [Rpc(SendTo.Server)]
+        private void MeleeRpc(Vector3 aim, RpcParams rpcParams = default)
+        {
+            if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
+            if (_health != null && !_health.IsAlive) return;
+            if (_revive != null && _revive.IsReviving) return;
+            if (_inventory != null && _inventory.IsUsing) return;
+
+            var weapon = Equipped;
+            if (weapon == null || !weapon.IsMelee || _serverFireBudget < 1f) return;
+            _serverFireBudget -= 1f;
+
+            aim.y = 0f;
+            if (aim.sqrMagnitude < 0.0001f) aim = transform.forward;
+            aim.Normalize();
+
+            // Combo de 3 golpes (GDD): o ultimo empurra e atordoa.
+            if (Time.time > _serverComboResetAt) _serverCombo = 0;
+            _serverCombo = (_serverCombo % Mathf.Max(1, weapon.ComboHits)) + 1;
+            _serverComboResetAt = Time.time + weapon.FireInterval * 2.5f;
+            var finisher = _serverCombo == weapon.ComboHits;
+
+            var hits = ServerMeleeHits(weapon, aim, finisher);
+            if (hits > 0 && weapon.Durability > 0)
+            {
+                _meleeDurability.Value = (ushort)Mathf.Max(0, _meleeDurability.Value - 1);
+                if (_meleeDurability.Value == 0)
+                {
+                    Debug.Log($"[Dead Route] {weapon.DisplayName} do jogador {OwnerClientId} quebrou.");
+                    _meleeId.Value = 0;
+                    _equippedSlot.Value = _primaryId.Value != 0 ? PrimarySlot : SecondarySlot;
+                }
+            }
+            MeleeFxRpc(aim);
+        }
+
+        private int ServerMeleeHits(WeaponData weapon, Vector3 aim, bool finisher)
+        {
+            var center = transform.position + Vector3.up;
+            var count = Physics.OverlapSphereNonAlloc(center, weapon.Range, _meleeHits, hitMask, QueryTriggerInteraction.Ignore);
+            var minDot = Mathf.Cos(weapon.SpreadDegrees * 0.5f * Mathf.Deg2Rad);
+            var done = 0;
+            var maxTargets = Mathf.Max(1, weapon.Penetration);
+
+            for (var i = 0; i < count && done < maxTargets; i++)
+            {
+                var col = _meleeHits[i];
+                if (col.transform.IsChildOf(transform)) continue;
+                var target = col.GetComponentInParent<Combat.IDamageable>();
+                if (target == null || !target.CanReceiveDamage || AlreadyHit(target, done)) continue;
+
+                var targetPos = ((Component)target).transform.position;
+                var to = targetPos - transform.position;
+                to.y = 0f;
+                if (to.sqrMagnitude > 0.01f && Vector3.Dot(aim, to.normalized) < minDot) continue;
+
+                _meleeDone[done++] = target;
+                var dir = to.sqrMagnitude > 0.01f ? to.normalized : aim;
+                var weak = col.TryGetComponent<WeakPoint>(out _)
+                           || (target is IBackWeakPoint back && WeakPointRules.IsBackHit(dir, back.Forward, back.BackWeakPointAngle));
+                var damage = weak ? weapon.Damage * weapon.WeakPointMultiplier : weapon.Damage;
+                target.ApplyDamage(new DamageInfo(damage, DamageSource.Player, OwnerClientId, targetPos, dir, weak,
+                    finisher ? weapon.Knockback : 0f, finisher ? WeaponStaggerSeconds() * 2f : 0f));
+            }
+
+            for (var i = 0; i < done; i++) _meleeDone[i] = null;
+            return done;
+        }
+
+        private bool AlreadyHit(Combat.IDamageable target, int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                if (ReferenceEquals(_meleeDone[i], target)) return true;
+            }
+            return false;
+        }
+
+        [Rpc(SendTo.NotOwner)]
+        private void MeleeFxRpc(Vector3 aim)
+        {
+            var weapon = Equipped;
+            if (weapon != null && weapon.IsMelee) DrawSwing(weapon, ShotOrigin(), aim);
+        }
+
+        // Greybox: o golpe aparece como um leque de traçantes curtos. No M3 vira animacao.
+        private static void DrawSwing(WeaponData weapon, Vector3 origin, Vector3 aim)
+        {
+            var tracers = TracerPool.Instance;
+            if (tracers == null) return;
+            for (var i = -2; i <= 2; i++)
+            {
+                var dir = Quaternion.Euler(0f, weapon.SpreadDegrees * 0.5f * i / 2f, 0f) * aim;
+                tracers.Show(origin + dir * 0.4f, origin + dir * weapon.Range);
+            }
         }
 
         // ---------- Efeitos para os outros clientes ----------
@@ -225,6 +363,13 @@ namespace DeadRoute.Player
             var id = weapon != null ? weaponId : (byte)0;
             var magazine = weapon != null ? (ushort)weapon.MagazineSize : (ushort)0;
             var reserve = weapon != null && !weapon.InfiniteAmmo ? (ushort)weapon.MaxReserveAmmo : (ushort)0;
+
+            if (slot == MeleeSlot)
+            {
+                _meleeId.Value = id;
+                _meleeDurability.Value = weapon != null ? (ushort)Mathf.Max(1, weapon.Durability) : (ushort)0;
+                return;
+            }
 
             if (slot == PrimarySlot)
             {

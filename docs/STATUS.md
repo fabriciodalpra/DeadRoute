@@ -55,6 +55,10 @@
   4 s e cura 60 em 8 s, zera as quedas; não atira usando item) e `Interaction/ItemPickup` (coleta automática com
   slot livre, cada jogador pega o seu, some só para quem pegou; pilha de munição não acaba). Mesa na safe room
   inicial (pílula, atadura, molotov, munição) + pílula e atadura na rua.
+- Corpo a corpo: 3º slot do `PlayerWeapons` (Q troca primária → secundária → taco). Golpe em cone
+  (`SpreadDegrees` = abertura, `Range` = alcance, `Penetration` = alvos), costas contam como ponto fraco, 3º golpe
+  do combo empurra e atordoa, durabilidade cai a cada golpe que acerta e a arma quebra. Taco inicial via
+  `PlayerData.StartingMeleeWeaponId`.
 - Arremessáveis: `Player/PlayerThrowing` (T / LB / "Joga"; host tira do slot, para na parede, espera o voo e
   aplica): molotov = `Area_Fire` (dano/s por 8 s), granada = explosão (`Combat/AreaEffects`, dano + empurrão + atrai),
   bomba de barulho = `Area_Noise` (atrai zumbis por 6 s). `Combat/TimedArea` de pool; `Presentation/ThrowFx` (arco e

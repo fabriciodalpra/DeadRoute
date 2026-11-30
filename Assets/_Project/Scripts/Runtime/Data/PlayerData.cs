@@ -32,6 +32,8 @@ namespace DeadRoute.Data
         [SerializeField] private byte startingSecondaryWeaponId = 1;
         [Tooltip("Id da arma primaria inicial (0 = nenhuma).")]
         [SerializeField] private byte startingPrimaryWeaponId = 3;
+        [Tooltip("Id da arma corpo a corpo inicial (0 = nenhuma).")]
+        [SerializeField] private byte startingMeleeWeaponId = 7;
 
         [Header("Empurrao (qualquer arma)")]
         [Min(0.5f)] [SerializeField] private float shoveRange = 2f;
@@ -67,5 +69,6 @@ namespace DeadRoute.Data
         public float WeaponStaggerSeconds => weaponStaggerSeconds;
         public byte StartingSecondaryWeaponId => startingSecondaryWeaponId;
         public byte StartingPrimaryWeaponId => startingPrimaryWeaponId;
+        public byte StartingMeleeWeaponId => startingMeleeWeaponId;
     }
 }

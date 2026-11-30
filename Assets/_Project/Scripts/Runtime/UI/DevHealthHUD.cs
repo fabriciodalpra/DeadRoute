@@ -100,6 +100,7 @@ namespace DeadRoute.UI
             if (_weapons == null) return "";
             var weapon = _weapons.Equipped;
             if (weapon == null) return "Sem arma";
+            if (weapon.IsMelee) return $"{weapon.DisplayName}  golpes restantes {_weapons.Magazine}";
             var reserve = weapon.InfiniteAmmo ? "inf" : _weapons.Reserve.ToString();
             var reload = _weapons.Reloading ? " <color=#ffd060>recarregando</color>" : "";
             return $"{weapon.DisplayName}  {_weapons.Magazine}/{reserve}{reload}";
