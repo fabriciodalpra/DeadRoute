@@ -94,6 +94,7 @@ namespace DeadRoute.EditorTools
             BuildLobbyScene();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            SetupAtmosphere();
             var level = BuildLevel();
             var spawns = BuildSafeRoomSpawns();
             SetupCamera();
@@ -1317,6 +1318,7 @@ namespace DeadRoute.EditorTools
         private static void BuildLobbyScene()
         {
             var lobby = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            SetupAtmosphere();
             var ground = Block("Ground", null, new Vector3(0f, -0.25f, 0f), new Vector3(30f, 0.5f, 30f), _ground, true);
             GameObjectUtility.SetStaticEditorFlags(ground, 0);
             var cam = Camera.main;

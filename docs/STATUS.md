@@ -60,6 +60,12 @@
 - Personagens animados (Quaternius, CC0): jogadores (4 aparências, arma equipada na mão), zumbis e especiais
   tingidos, boss, carros da Fase 1. Testado em Play: correr com a SMG (MoveGun), 60 zumbis correndo, animação de
   ataque ao encostar. Falta conferir de perto golpe corpo a corpo, caído e reviver.
+- Clima visual (`GreyboxSceneBuilder.Atmosphere`): sol de fim de tarde com sombra suave, ambiente em 3 cores,
+  neblina linear 35–95 m, fundo sólido (sem skybox), Volume global `Art/PostFX/DR_Volume` (saturação −18,
+  contraste +12, vinheta, tonemapping neutro). `CameraRig/CameraQuality` desliga o pós no perfil Baixo.
+- Mesh LOD automático (Unity 6) nos personagens; limite por perfil em `GameSettings` (Baixo 10, Médio 6, Alto 3).
+  40 zumbis na tela: 411 mil → 163 mil triângulos (limite 10), ~95 draw calls.
+- Animações conferidas em Play: golpe (Swing com taco), caído (Downed) e voltar a andar ao reviver.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

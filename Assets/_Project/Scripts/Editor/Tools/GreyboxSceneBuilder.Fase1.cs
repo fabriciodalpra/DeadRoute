@@ -24,6 +24,7 @@ namespace DeadRoute.EditorTools
         private static void BuildFase1Scene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            SetupAtmosphere();
             var level = new GameObject("Level").transform;
 
             Block("Ground", level, new Vector3(0f, -0.25f, 150f), new Vector3(60f, 0.5f, 320f), _ground, true);

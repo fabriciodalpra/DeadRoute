@@ -21,6 +21,8 @@ namespace DeadRoute.Core
 
         [Tooltip("Assets do URP por perfil, na ordem Baixo, Medio, Alto.")]
         [SerializeField] private RenderPipelineAsset[] tiers = new RenderPipelineAsset[3];
+        [Tooltip("Limite do Mesh LOD por perfil (maior = troca para malha simples mais cedo). Baixo, Medio, Alto.")]
+        [SerializeField] private float[] meshLodThresholds = { 10f, 6f, 3f };
 
         public static GameSettings Instance { get; private set; }
 
@@ -79,6 +81,7 @@ namespace DeadRoute.Core
             ActiveTier = QualityChoice == Auto ? DetectTier() : QualityChoice;
             var asset = ActiveTier >= 0 && ActiveTier < tiers.Length ? tiers[ActiveTier] : null;
             if (asset != null) QualitySettings.renderPipeline = asset;
+            if (ActiveTier >= 0 && ActiveTier < meshLodThresholds.Length) QualitySettings.meshLodThreshold = meshLodThresholds[ActiveTier];
 
             // Celular: 30 fps travados (meta); 60 opcional só no perfil Alto. Desktop/editor sem limite.
             if (Application.isMobilePlatform) Application.targetFrameRate = ActiveTier == 2 ? 60 : 30;

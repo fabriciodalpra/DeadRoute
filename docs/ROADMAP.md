@@ -66,7 +66,7 @@ Portão: **Fase 1 com cara de jogo pronto, aprovada em playtest.**
 - [ ] Medir o grid dos módulos e ajustar greybox
 - [~] `Visual` de jogadores, zumbis, especiais, boss e carros com modelos Quaternius (CC0) animados (`CharacterAnimator`, controllers gerados); armas na mão pela arma equipada — testado no editor
 - [ ] Animações (Mixamo): locomoção 8 direções, camadas de arma, caído, reviver, escalada; Animation Rigging
-- [~] Cenário da Fase 1 com arte gratuita da Kenney (CC0) por cima do greybox (`GreyboxSceneBuilder.Dressing`); Synty opcional depois; iluminação e pós mobile pendentes
+- [~] Cenário da Fase 1 com arte gratuita da Kenney (CC0) por cima do greybox (`GreyboxSceneBuilder.Dressing`); iluminação (sol, ambiente em 3 cores, neblina) e pós mobile (cor, vinheta; desligado no Baixo) — testado no editor
 - [~] Som: canais em código (no lugar do mixer), armas, zumbis, ambiente e música adaptativa procedurais (`Audio/GameAudio`) — testado no editor; sons reais (pacote/gravações) pendentes
 - [~] UI final: menu principal, sala, opções e pausa em UI Toolkit testados no editor (`MenuController`); HUD e resultados ainda em uGUI provisório
 - [x] Perfis de qualidade Baixo/Médio/Alto (`Core/GameSettings` + `Settings/DR_URP_Baixo/Medio/Alto`; automático pelo aparelho)

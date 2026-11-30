@@ -7,7 +7,9 @@
         "Unity.Services.Core",
         "Unity.Services.Authentication",
         "Unity.Services.Multiplayer",
-        "Unity.Services.Friends"
+        "Unity.Services.Friends",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -19,7 +21,8 @@
         "DR_NGO",
         "DR_INPUT",
         "DR_MPS",
-        "DR_FRIENDS"
+        "DR_FRIENDS",
+        "DR_URP"
     ],
     "versionDefines": [
         {
@@ -41,6 +44,11 @@
             "name": "com.unity.services.friends",
             "expression": "1.0.0",
             "define": "DR_FRIENDS"
+        },
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "17.0.0",
+            "define": "DR_URP"
         }
     ],
     "noEngineReferences": false

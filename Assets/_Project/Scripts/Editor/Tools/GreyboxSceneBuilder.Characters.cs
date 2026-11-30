@@ -28,7 +28,10 @@ namespace DeadRoute.EditorTools
             if (AssetImporter.GetAtPath(path) is not ModelImporter importer) return;
             var clips = importer.clipAnimations;
             if (clips == null || clips.Length == 0) clips = importer.defaultClipAnimations;
-            var changed = importer.importCameras || importer.importLights || importer.animationType != ModelImporterAnimationType.Generic;
+            var changed = importer.importCameras || importer.importLights || importer.animationType != ModelImporterAnimationType.Generic
+                          || !importer.generateMeshLods;
+            // Niveis de detalhe automaticos (Unity 6 Mesh LOD): na camera de cima o zumbi é pequeno e usa menos triangulos.
+            importer.generateMeshLods = true;
             importer.importCameras = false;
             importer.importLights = false;
             importer.animationType = ModelImporterAnimationType.Generic;
