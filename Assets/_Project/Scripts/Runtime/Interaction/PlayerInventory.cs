@@ -119,6 +119,16 @@ namespace DeadRoute.Interaction
             return true;
         }
 
+        /// <summary>Host: esvazia os slots (nova tentativa).</summary>
+        public void ServerClear()
+        {
+            if (!IsServer) return;
+            CancelUse();
+            _pills.Value = 0;
+            _bandage.Value = 0;
+            _throwable.Value = 0;
+        }
+
         /// <summary>Host: tira o arremessavel do slot para jogar. Null se vazio ou ocupado.</summary>
         public ItemData TakeThrowable()
         {

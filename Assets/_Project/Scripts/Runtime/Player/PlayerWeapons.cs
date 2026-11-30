@@ -110,6 +110,21 @@ namespace DeadRoute.Player
             _serverFireBudget = FireBudgetCap;
         }
 
+        /// <summary>Host: volta ao equipamento inicial (nova tentativa).</summary>
+        public void ServerResetLoadout()
+        {
+            if (!IsServer) return;
+            var rules = GameRules.Instance != null ? GameRules.Instance.PlayerRules : null;
+            if (rules == null) return;
+            _reloading.Value = false;
+            GiveWeapon(SecondarySlot, rules.StartingSecondaryWeaponId);
+            GiveWeapon(PrimarySlot, rules.StartingPrimaryWeaponId);
+            GiveWeapon(MeleeSlot, rules.StartingMeleeWeaponId);
+            _equippedSlot.Value = _primaryId.Value != 0 ? PrimarySlot : SecondarySlot;
+            _serverFireBudget = FireBudgetCap;
+            _serverCombo = 0;
+        }
+
         private void Update()
         {
             if (!IsSpawned) return;

@@ -99,6 +99,16 @@ namespace DeadRoute.Interaction
             return true;
         }
 
+        /// <summary>Host: fecha e esvazia (nova tentativa).</summary>
+        public void ServerResetForAttempt()
+        {
+            if (!IsServer) return;
+            _occupant.Value = Empty;
+            _open.Value = false;
+            _openProgress.Value = 0f;
+            _openerClientId = Empty;
+        }
+
         /// <summary>Host: um aliado (nao o proprio preso) esta segurando Interagir na porta neste frame.</summary>
         public void ServerHoldOpen(PlayerHealth opener)
         {

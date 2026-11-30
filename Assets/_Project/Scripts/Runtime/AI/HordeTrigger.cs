@@ -33,6 +33,9 @@ namespace DeadRoute.AI
         /// <summary>Em todos os aparelhos: uma horda comecou (para HUD e som de aviso).</summary>
         public static event Action HordeIncoming;
 
+        private static readonly System.Collections.Generic.List<HordeTrigger> AllTriggers = new();
+        public static System.Collections.Generic.IReadOnlyList<HordeTrigger> All => AllTriggers;
+
         private bool _triggered;
         private int _pending;
         private float _nextCheck;
@@ -41,6 +44,20 @@ namespace DeadRoute.AI
 
         public override void OnNetworkSpawn()
         {
+            AllTriggers.Add(this);
+            _triggered = false;
+            _pending = 0;
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            AllTriggers.Remove(this);
+        }
+
+        /// <summary>Host: arma de novo para uma nova tentativa.</summary>
+        public void ServerResetForAttempt()
+        {
+            if (!IsServer) return;
             _triggered = false;
             _pending = 0;
         }

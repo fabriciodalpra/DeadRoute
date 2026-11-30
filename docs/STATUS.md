@@ -55,6 +55,9 @@
   4 s e cura 60 em 8 s, zera as quedas; não atira usando item) e `Interaction/ItemPickup` (coleta automática com
   slot livre, cada jogador pega o seu, some só para quem pegou; pilha de munição não acaba). Mesa na safe room
   inicial (pílula, atadura, molotov, munição) + pílula e atadura na rua.
+- Recomeço: `Level/AttemptManager` (NetworkObject de cena): ninguém de pé (caídos, mortos ou trancados) →
+  "TENTATIVA FALHOU" e em 5 s zumbis e áreas voltam ao pool, hordas/armários/itens voltam ao início, jogadores
+  renascem na safe room com vida cheia, equipamento inicial e slots vazios. Testado no host.
 - HUD: `UI/HudView` (uGUI montado em código, canvas `HUD` com `UI/SafeAreaFitter`): vida própria com barra
   permanente/temporária e estado (caído, preso, última chance), aliados com barra e estado, arma e munição,
   slots de itens, barra de progresso (reviver, usar item, abrir armário) e aviso de horda. Textos só mudam quando o
@@ -139,7 +142,6 @@
   Unity deve normalizar.
 - Os 2 primeiros "rebuilds" do Mac de 29/11 não aconteceram (o laço de espera leu a linha antiga do log): a 2ª
   rodada de bots de 29/11 usou o build anterior. Conferir sempre a data de `Builds/Mac/.../DeadRoute.Runtime.dll`.
-- Todos caídos/mortos ao mesmo tempo ainda não recomeça a tentativa (GDD seção 5, item 5).
 - Depois de revivido o jogador fica na pistola até trocar (Q); revisar se deve voltar sozinho para a primária.
 - Balanceamento: 4 Andarilhos derrubam e matam um jogador parado em ~10 s no Normal; revisar no playtest.
 - Tiros "semi-automáticos" disparam segurando, limitados pela cadência (melhor para toque); rever no playtest.

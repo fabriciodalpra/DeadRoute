@@ -561,6 +561,9 @@ namespace DeadRoute.EditorTools
         private static void BuildRescueClosets()
         {
             new GameObject("RescueManager").AddComponent<RescueManager>();
+            var attempt = new GameObject("AttemptManager");
+            attempt.AddComponent<NetworkObject>();
+            attempt.AddComponent<AttemptManager>();
             Closet("RescueCloset_1", new Vector3(-3.6f, 0f, 6f), 90f);
             Closet("RescueCloset_2", new Vector3(3.6f, 0f, 18f), -90f);
         }

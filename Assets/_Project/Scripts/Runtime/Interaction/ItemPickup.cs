@@ -20,18 +20,29 @@ namespace DeadRoute.Interaction
 
         // Bit n = cliente n ja pegou (ids de cliente pequenos; ate 64 bastam para 4 jogadores e reconexoes).
         private readonly NetworkVariable<ulong> _takenMask = new();
+
+        private static readonly System.Collections.Generic.List<ItemPickup> AllPickups = new();
+        public static System.Collections.Generic.IReadOnlyList<ItemPickup> All => AllPickups;
+
+        /// <summary>Host: todos podem pegar de novo (nova tentativa).</summary>
+        public void ServerResetForAttempt()
+        {
+            if (IsServer) _takenMask.Value = 0;
+        }
         private float _nextCheck;
 
         public ItemData Item => item;
 
         public override void OnNetworkSpawn()
         {
+            AllPickups.Add(this);
             _takenMask.OnValueChanged += OnTakenChanged;
             RefreshVisual();
         }
 
         public override void OnNetworkDespawn()
         {
+            AllPickups.Remove(this);
             _takenMask.OnValueChanged -= OnTakenChanged;
         }
 

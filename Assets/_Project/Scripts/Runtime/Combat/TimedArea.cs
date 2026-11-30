@@ -16,6 +16,9 @@ namespace DeadRoute.Combat
 
         private readonly NetworkVariable<float> _radius = new(1f);
 
+        private static readonly System.Collections.Generic.List<TimedArea> AllAreas = new();
+        public static System.Collections.Generic.IReadOnlyList<TimedArea> All => AllAreas;
+
         private DamageVolume _volume;
         private float _endsAt;
         private float _lureRadius;
@@ -29,12 +32,14 @@ namespace DeadRoute.Combat
 
         public override void OnNetworkSpawn()
         {
+            AllAreas.Add(this);
             _radius.OnValueChanged += OnRadiusChanged;
             ApplyRadius(_radius.Value);
         }
 
         public override void OnNetworkDespawn()
         {
+            AllAreas.Remove(this);
             _radius.OnValueChanged -= OnRadiusChanged;
         }
 

@@ -174,6 +174,7 @@ namespace DeadRoute.Player
         public void ResetHealth()
         {
             if (!IsServer || _model == null) return;
+            _healRemaining = 0f;
             _model.Reset();
             Publish(force: true);
         }

@@ -40,7 +40,7 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 - [~] Hordas simples por gatilho de área (`HordeTrigger` testado no host: 16 zumbis dos becos, já perseguindo; falta testar com clientes)
 - [~] Inventário com 6 slots; drops por jogador (pílula, atadura e arremessável em `PlayerInventory`; armas em `PlayerWeapons`; `ItemPickup` por jogador; slot corpo a corpo no `PlayerWeapons`; falta drop de especiais, que entram no M2)
 - [x] Pílula e atadura (inclusive em aliado, passar pílula) — testado no host
-- [x] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate — testado no host (falta recomeço quando todos morrem)
+- [x] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate — testado no host, inclusive recomeço da tentativa quando ninguém fica de pé
 - [x] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate (`HudView` uGUI com área segura; botões Recarregar, Troca, Usar, Empurra, Joga, Pílula, Atadura, Dar)
 - [~] Teste de desempenho: 50 zumbis a 30 fps no celular intermediário (feito no Mac com host em build + 3 clientes-bot e 60 zumbis: ~62 draw calls, 0 alocação no código do jogo; falta medir no celular)
 
