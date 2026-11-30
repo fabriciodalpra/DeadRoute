@@ -56,7 +56,7 @@ Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir
 - [x] Escalonamento por número de jogadores e por dificuldade (vida de inimigos e boss por nº de jogadores; dano, horda, especiais e fogo amigo por dificuldade)
 - [x] Safe rooms: porta que fecha com todos os vivos dentro, transição de fase — testado no host (Boot → Lobby → fase → resultados → próxima fase)
 - [ ] Layout completo da Fase 1 (Bairro Perdido) em ProBuilder, com crescendo do alarme do posto
-- [ ] Cutaway de telhados/paredes
+- [x] Cutaway de telhados/paredes (`CutawayController` na câmera + `CutawayTarget` nos prédios e paredes)
 
 ## M3 — Fatia vertical (4 semanas)
 

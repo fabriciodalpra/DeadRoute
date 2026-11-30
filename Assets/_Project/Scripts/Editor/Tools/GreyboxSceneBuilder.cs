@@ -619,8 +619,8 @@ namespace DeadRoute.EditorTools
             for (var i = 0; i < 5; i++)
             {
                 var z = -24f + i * 12f;
-                Block($"Building_L{i}", level, new Vector3(-9.5f, 3f, z), new Vector3(10f, 6f, 9f), _building, true);
-                Block($"Building_R{i}", level, new Vector3(9.5f, 3f, z), new Vector3(10f, 6f, 9f), _building, true);
+                Block($"Building_L{i}", level, new Vector3(-9.5f, 3f, z), new Vector3(10f, 6f, 9f), _building, true).AddComponent<CutawayTarget>();
+                Block($"Building_R{i}", level, new Vector3(9.5f, 3f, z), new Vector3(10f, 6f, 9f), _building, true).AddComponent<CutawayTarget>();
             }
 
             // Carros abandonados (obstaculos de cobertura)
@@ -629,7 +629,7 @@ namespace DeadRoute.EditorTools
             Block("Car_3", level, new Vector3(-1.2f, 0.75f, 14f), new Vector3(2f, 1.5f, 4.5f), _car, true, -12f);
 
             // Muro alto co-op (faz parte do NavMesh assado: zumbis nao passam).
-            Block("BoostWall_Wall", level, new Vector3(0f, 1.6f, 24f), new Vector3(9.2f, 3.2f, 0.5f), _wall, true);
+            Block("BoostWall_Wall", level, new Vector3(0f, 1.6f, 24f), new Vector3(9.2f, 3.2f, 0.5f), _wall, true).AddComponent<CutawayTarget>();
 
             // Paredes de contorno
             Block("Bound_W", level, new Vector3(-15f, 2f, 0f), new Vector3(0.5f, 4f, 90f), _wall, true);
@@ -651,12 +651,12 @@ namespace DeadRoute.EditorTools
             Block("Wall_W", room, center + new Vector3(-4f, 1.5f, 0f), new Vector3(0.3f, 3f, 8f), _wall, true);
             Block("Wall_E", room, center + new Vector3(4f, 1.5f, 0f), new Vector3(0.3f, 3f, 8f), _wall, true);
             var backZ = openTowardsPositiveZ ? -4f : 4f;
-            Block("Wall_Back", room, center + new Vector3(0f, 1.5f, backZ), new Vector3(8f, 3f, 0.3f), _wall, true);
+            Block("Wall_Back", room, center + new Vector3(0f, 1.5f, backZ), new Vector3(8f, 3f, 0.3f), _wall, true).AddComponent<CutawayTarget>();
 
             // Porta: duas metades com um vao de 2,4 m (largo para top-down)
             var doorZ = openTowardsPositiveZ ? 4f : -4f;
-            Block("Wall_Door_L", room, center + new Vector3(-2.6f, 1.5f, doorZ), new Vector3(2.8f, 3f, 0.3f), _wall, true);
-            Block("Wall_Door_R", room, center + new Vector3(2.6f, 1.5f, doorZ), new Vector3(2.8f, 3f, 0.3f), _wall, true);
+            Block("Wall_Door_L", room, center + new Vector3(-2.6f, 1.5f, doorZ), new Vector3(2.8f, 3f, 0.3f), _wall, true).AddComponent<CutawayTarget>();
+            Block("Wall_Door_R", room, center + new Vector3(2.6f, 1.5f, doorZ), new Vector3(2.8f, 3f, 0.3f), _wall, true).AddComponent<CutawayTarget>();
         }
 
         private static GameObject Block(string name, Transform parent, Vector3 position, Vector3 size, Material mat,
@@ -713,6 +713,7 @@ namespace DeadRoute.EditorTools
             cam.farClipPlane = 80f;
             cam.transform.SetPositionAndRotation(new Vector3(0f, 16f, -50f), Quaternion.Euler(55f, 0f, 0f));
             if (cam.GetComponent<TopDownCamera>() == null) cam.gameObject.AddComponent<TopDownCamera>();
+            if (cam.GetComponent<CutawayController>() == null) cam.gameObject.AddComponent<CutawayController>();
 
             var light = Object.FindFirstObjectByType<Light>();
             if (light != null)

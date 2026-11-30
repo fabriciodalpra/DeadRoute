@@ -28,6 +28,9 @@
   `IOpenSignal`/`OpenableBarrier` (porta sobe, colisor e NavMeshObstacle somem), `LeverPair` (2 alavancas em 2 s),
   `PushVehicle` (posição = progresso replicado), `BoostWall` (impulso 2 juntos → corda do outro lado → subir).
   `Level/IAttemptReset` reseta tudo no recomeço. HUD mostra "Precisa de mais N jogadores" / progresso.
+- Cutaway: `CameraRig/CutawayController` (câmera; a cada 0,1 s esferas da câmera até cabeça e pés do jogador
+  local) esconde `CameraRig/CutawayTarget` no caminho (malha some, sombra fica; volta após 6 frames fora).
+  Prédios, paredes de safe room e muro marcados. Testado: jogador no beco atrás do prédio fica visível.
 - **Fluxo de cenas** (TECH.md): `Scenes/Boot.unity` (índice 0: NetworkManager, Session com lobby/HUD de teste,
   `GameRules` — tudo DontDestroyOnLoad; `Core/BootLoader` vai para o Lobby) → `Scenes/Lobby.unity` (espera sem
   rede) → host abre a sala e o `SessionManager` carrega a fase pelo NGO (clientes acompanham) → sair volta ao
