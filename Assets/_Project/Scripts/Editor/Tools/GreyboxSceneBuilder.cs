@@ -718,6 +718,7 @@ namespace DeadRoute.EditorTools
             scaler.matchWidthOrHeight = 1f;
 
             canvasGo.AddComponent<MobileControls>();
+            SetupHud();
 
             Stick(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
             Stick(canvasGo.transform, "RightStick", new Vector2(1f, 0f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
@@ -729,6 +730,27 @@ namespace DeadRoute.EditorTools
             Button(canvasGo.transform, "UseBandage", new Vector2(0f, 0f), new Vector2(290f, 520f), "<Gamepad>/dpad/down", "Atadura");
             Button(canvasGo.transform, "Give", new Vector2(0f, 0f), new Vector2(460f, 520f), "<Gamepad>/dpad/right", "Dar");
             Button(canvasGo.transform, "Throw", new Vector2(1f, 0f), new Vector2(-640f, 330f), "<Gamepad>/leftShoulder", "Joga");
+        }
+
+        // HUD numa canvas propria (sempre visivel; os joysticks so aparecem no celular).
+        private static void SetupHud()
+        {
+            var canvasGo = new GameObject("HUD", typeof(Canvas), typeof(CanvasScaler));
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 5;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 1f;
+
+            var safe = new GameObject("SafeArea", typeof(RectTransform), typeof(SafeAreaFitter));
+            var safeRect = (RectTransform)safe.transform;
+            safeRect.SetParent(canvasGo.transform, false);
+            safeRect.anchorMin = Vector2.zero;
+            safeRect.anchorMax = Vector2.one;
+            safeRect.offsetMin = safeRect.offsetMax = Vector2.zero;
+            safe.AddComponent<HudView>();
         }
 
         private static void Stick(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath)

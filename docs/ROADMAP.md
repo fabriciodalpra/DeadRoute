@@ -41,7 +41,7 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 - [~] Inventário com 6 slots; drops por jogador (pílula, atadura e arremessável em `PlayerInventory`; armas em `PlayerWeapons`; `ItemPickup` por jogador; slot corpo a corpo no `PlayerWeapons`; falta drop de especiais, que entram no M2)
 - [x] Pílula e atadura (inclusive em aliado, passar pílula) — testado no host
 - [x] Caído → sangramento 30 s → reviver 4 s → 3ª queda = morte → armário de resgate — testado no host (falta recomeço quando todos morrem)
-- [ ] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate
+- [x] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate (`HudView` uGUI com área segura; botões Recarregar, Troca, Usar, Empurra, Joga, Pílula, Atadura, Dar)
 - [ ] Teste de desempenho: 50 zumbis a 30 fps no celular intermediário
 
 ## M2 — Co-op e IA (4 semanas)

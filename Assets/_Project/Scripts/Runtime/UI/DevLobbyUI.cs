@@ -25,20 +25,22 @@ namespace DeadRoute.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             var width = Screen.width / scale;
 
-            GUILayout.BeginArea(new Rect(12, 12, Mathf.Min(360, width - 24), 420), GUI.skin.box);
-            GUILayout.Label("<b>Dead Route - lobby de teste</b>", RichLabel());
-            GUILayout.Label(sessions.Status);
-
             if (!nm.IsListening)
             {
+                GUILayout.BeginArea(new Rect(12, 12, Mathf.Min(360, width - 24), 420), GUI.skin.box);
+                GUILayout.Label("<b>Dead Route - lobby de teste</b>", RichLabel());
+                GUILayout.Label(sessions.Status);
                 DrawDisconnected(sessions);
+                GUILayout.EndArea();
             }
             else
             {
+                // Conectado: faixa compacta no topo central, para nao cobrir o HUD.
+                var w = Mathf.Min(560, width - 24);
+                GUILayout.BeginArea(new Rect((width - w) * 0.5f, 6, w, 44), GUI.skin.box);
                 DrawConnected(sessions, nm);
+                GUILayout.EndArea();
             }
-
-            GUILayout.EndArea();
         }
 
         private void DrawDisconnected(SessionManager sessions)
@@ -80,23 +82,21 @@ namespace DeadRoute.UI
 
         private static void DrawConnected(SessionManager sessions, NetworkManager nm)
         {
+            GUILayout.BeginHorizontal();
             if (!string.IsNullOrEmpty(sessions.SessionCode))
             {
-                GUILayout.Label($"<size=22><b>Codigo: {sessions.SessionCode}</b></size>", RichLabel());
+                GUILayout.Label($"<b>Codigo: {sessions.SessionCode}</b>", RichLabel());
             }
 
             var role = nm.IsHost ? "Host" : nm.IsServer ? "Servidor" : "Cliente";
-            GUILayout.Label($"Papel: {role}");
+            var players = nm.IsServer ? $"  {nm.ConnectedClientsIds.Count}/{SessionManager.MaxPlayers}" : "";
+            GUILayout.Label(role + players);
 
-            if (nm.IsServer)
-            {
-                GUILayout.Label($"Jogadores: {nm.ConnectedClientsIds.Count}/{SessionManager.MaxPlayers}");
-            }
-
-            if (GUILayout.Button("Sair", GUILayout.Height(40)))
+            if (GUILayout.Button("Sair", GUILayout.Width(80), GUILayout.Height(30)))
             {
                 _ = sessions.LeaveAsync();
             }
+            GUILayout.EndHorizontal();
         }
 
         private static GUIStyle RichLabel()

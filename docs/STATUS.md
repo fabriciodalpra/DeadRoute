@@ -55,6 +55,10 @@
   4 s e cura 60 em 8 s, zera as quedas; não atira usando item) e `Interaction/ItemPickup` (coleta automática com
   slot livre, cada jogador pega o seu, some só para quem pegou; pilha de munição não acaba). Mesa na safe room
   inicial (pílula, atadura, molotov, munição) + pílula e atadura na rua.
+- HUD: `UI/HudView` (uGUI montado em código, canvas `HUD` com `UI/SafeAreaFitter`): vida própria com barra
+  permanente/temporária e estado (caído, preso, última chance), aliados com barra e estado, arma e munição,
+  slots de itens, barra de progresso (reviver, usar item, abrir armário) e aviso de horda. Textos só mudam quando o
+  valor muda. `DevHealthHUD` ficou só com os botões de teste; o lobby de teste vira faixa no topo depois de conectar.
 - Armário de resgate: `Interaction/RescueCloset` (NetworkObject de cena, uso único; porta some ao abrir;
   NavMeshObstacle) + `Interaction/RescueManager` (morto aparece em 8 s no armário livre mais perto do grupo e a 12 m+
   dos vivos, com 50 de vida e sem quedas; `PlayerController.TeleportRpc` pede ao dono para teleportar). Aliado abre
