@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a7948bec8e014fe1ac8c299262a9e7e, type: 3}
+  m_Name: Audio
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Data.AudioData
+  weaponsVolume: 0.75
+  zombiesVolume: 0.9
+  ambientVolume: 0.3
+  uiVolume: 0.5
+  voiceVolume: 0.9
+  musicVolume: 0.45
+  voices: 24
+  minDistance: 4
+  maxDistance: 40
+  listenerHeight: 1.6
+  pitchVariation: 0.06
+  zombieRepeatSeconds: 0.05
+  duckAmount: 0.45
+  duckSeconds: 1.5
+  groanInterval: 0.7
+  groanChance: 0.5
+  groanRange: 16
+  intensityRadius: 18
+  tensionZombies: 3
+  actionZombies: 9
+  hordeBoostSeconds: 25
+  layerFadeSpeed: 0.4

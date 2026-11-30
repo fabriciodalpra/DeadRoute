@@ -100,6 +100,7 @@ namespace DeadRoute.Player
 
         public override void OnNetworkSpawn()
         {
+            _reloading.OnValueChanged += OnReloadingChanged;
             if (!IsServer) return;
 
             var rules = GameRules.Instance != null ? GameRules.Instance.PlayerRules : null;
@@ -110,6 +111,37 @@ namespace DeadRoute.Player
             GiveWeapon(MeleeSlot, rules.StartingMeleeWeaponId);
             _equippedSlot.Value = _primaryId.Value != 0 ? PrimarySlot : SecondarySlot;
             _serverFireBudget = FireBudgetCap;
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            _reloading.OnValueChanged -= OnReloadingChanged;
+        }
+
+        // Som de recarga em todos os aparelhos (o estado vem do host).
+        private void OnReloadingChanged(bool previous, bool current)
+        {
+            if (current && !previous) Audio.GameAudio.Play(Audio.ProceduralSfx.Kind.Reload, transform.position, 0.8f);
+        }
+
+        private static void PlayFireSound(WeaponData weapon, Vector3 position)
+        {
+            if (weapon.FireClip != null)
+            {
+                Audio.GameAudio.Play(weapon.FireClip, Audio.AudioBus.Weapons, position);
+                return;
+            }
+            var kind = weapon.Category switch
+            {
+                WeaponCategory.HeavyPistol => Audio.ProceduralSfx.Kind.HeavyPistol,
+                WeaponCategory.Smg => Audio.ProceduralSfx.Kind.Smg,
+                WeaponCategory.Shotgun => Audio.ProceduralSfx.Kind.Shotgun,
+                WeaponCategory.AssaultRifle => Audio.ProceduralSfx.Kind.Rifle,
+                WeaponCategory.PrecisionRifle => Audio.ProceduralSfx.Kind.Sniper,
+                WeaponCategory.Melee => Audio.ProceduralSfx.Kind.Melee,
+                _ => Audio.ProceduralSfx.Kind.Pistol,
+            };
+            Audio.GameAudio.Play(kind, position);
         }
 
         /// <summary>Host: volta ao equipamento inicial (nova tentativa).</summary>
@@ -330,6 +362,7 @@ namespace DeadRoute.Player
         // Greybox: o golpe aparece como um leque de traçantes curtos. No M3 vira animacao.
         private static void DrawSwing(WeaponData weapon, Vector3 origin, Vector3 aim)
         {
+            PlayFireSound(weapon, origin);
             var tracers = TracerPool.Instance;
             if (tracers == null) return;
             for (var i = -2; i <= 2; i++)
@@ -473,6 +506,7 @@ namespace DeadRoute.Player
 
         private void DrawShot(WeaponData weapon, Vector3 origin, Vector3 aim, ushort seed)
         {
+            PlayFireSound(weapon, origin);
             var tracers = TracerPool.Instance;
             for (var i = 0; i < weapon.Pellets; i++)
             {

@@ -108,7 +108,9 @@ namespace DeadRoute.UI
         private void Click(string name, System.Action action)
         {
             var button = _root.Q<Button>(name);
-            if (button != null) button.clicked += action;
+            if (button == null) return;
+            button.clicked += () => DeadRoute.Audio.GameAudio.PlayUi();
+            button.clicked += action;
         }
 
         private void Show(VisualElement screen)

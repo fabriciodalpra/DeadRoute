@@ -113,6 +113,7 @@ namespace DeadRoute.AI
 
         private void OnDeadChanged(bool previous, bool current)
         {
+            if (current && !previous) Audio.GameAudio.Play(Audio.ProceduralSfx.Kind.ZombieDeath, transform.position);
             ApplyDeadVisuals(current);
             DeadChanged?.Invoke(current);
         }

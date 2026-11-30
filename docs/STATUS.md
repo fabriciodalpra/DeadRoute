@@ -39,6 +39,13 @@
   Testado no editor: menu → sala local → dificuldade/pronto → Começar → fase → pausa → sair → menu; opções.
 - Mira assistida (opção, padrão ligada): com o analógico, puxa a mira para o zumbi mais alinhado num cone de 12°
   até 16 m (`PlayerData`). Mouse sem assistência.
+- Som (`Audio/GameAudio`, Boot, persistente; números em `Data/Audio.asset`): canais Armas/Zumbis/Ambiente/UI/Voz
+  multiplicados pela opção de efeitos, ducking de música e ambiente em explosões e avisos de horda, 24 vozes 3D
+  reaproveitadas, ouvinte na altura do personagem (os das câmeras são desligados). Sons provisórios gerados em
+  código (`ProceduralSfx`: 6 armas, recarga, golpe, empurrão, morte e gemido de zumbi, explosão, dor, queda,
+  reviver, clique, vento) e música em 4 camadas (`ProceduralMusic`, 96 BPM em Lá menor) que segue os zumbis
+  perto do jogador local, o aviso de horda e o chefe vivo. Testado no editor: camadas sobem com 12 zumbis perto,
+  tiros/recarga/empurrão/morte/explosão/dor/queda tocam, ducking 0,30 → 0,17, horda puxa a ação.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

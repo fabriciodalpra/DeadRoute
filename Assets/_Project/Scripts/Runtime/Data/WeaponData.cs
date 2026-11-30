@@ -41,6 +41,10 @@ namespace DeadRoute.Data
         [Min(0)] [SerializeField] private int maxReserveAmmo = 60;
         [Min(0)] [SerializeField] private float reloadTime = 1.5f;
 
+        [Header("Som")]
+        [Tooltip("Som do disparo/golpe. Vazio = som provisorio gerado pela categoria.")]
+        [SerializeField] private AudioClip fireClip;
+
         [Header("Corpo a corpo")]
         [Tooltip("Golpes no combo (corpo a corpo).")]
         [Min(1)] [SerializeField] private int comboHits = 1;
@@ -68,6 +72,7 @@ namespace DeadRoute.Data
         public int ComboHits => comboHits;
         public int Durability => durability;
         public bool IsMelee => category == WeaponCategory.Melee;
+        public AudioClip FireClip => fireClip;
 
 #if UNITY_EDITOR
         /// <summary>Usado só pelo gerador de dados iniciais (Editor).</summary>

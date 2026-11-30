@@ -70,6 +70,7 @@ namespace DeadRoute.Level
         private void OnRemaining(float previous, float current)
         {
             var running = current > 0f;
+            if (running) _alarm.volume = 0.5f * Audio.GameAudio.Volume(Audio.AudioBus.Zombies);
             if (running && !_alarm.isPlaying) _alarm.Play();
             else if (!running && _alarm.isPlaying) _alarm.Stop();
         }

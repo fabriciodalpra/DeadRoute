@@ -1288,6 +1288,19 @@ namespace DeadRoute.EditorTools
             SetupNetwork(playerPrefab);
             SetupGameRules();
 
+            var audioPath = Root + "/Data/Audio.asset";
+            var audioData = AssetDatabase.LoadAssetAtPath<DeadRoute.Data.AudioData>(audioPath);
+            if (audioData == null)
+            {
+                audioData = ScriptableObject.CreateInstance<DeadRoute.Data.AudioData>();
+                AssetDatabase.CreateAsset(audioData, audioPath);
+                AssetDatabase.SaveAssets();
+            }
+            var gameAudio = new GameObject("GameAudio").AddComponent<DeadRoute.Audio.GameAudio>();
+            var audioSo = new SerializedObject(gameAudio);
+            audioSo.FindProperty("data").objectReferenceValue = audioData;
+            audioSo.ApplyModifiedPropertiesWithoutUndo();
+
             var settings = new GameObject("GameSettings").AddComponent<DeadRoute.Core.GameSettings>();
             var settingsSo = new SerializedObject(settings);
             var tierProp = settingsSo.FindProperty("tiers");

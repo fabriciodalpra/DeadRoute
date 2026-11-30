@@ -67,7 +67,7 @@ Portão: **Fase 1 com cara de jogo pronto, aprovada em playtest.**
 - [ ] Trocar `Visual` de jogadores, zumbis e armas pelos modelos Synty
 - [ ] Animações (Mixamo): locomoção 8 direções, camadas de arma, caído, reviver, escalada; Animation Rigging
 - [ ] Cenário da Fase 1 com módulos Synty; iluminação e pós mobile
-- [ ] Som: mixer, armas, zumbis, ambiente, música adaptativa
+- [~] Som: canais em código (no lugar do mixer), armas, zumbis, ambiente e música adaptativa procedurais (`Audio/GameAudio`) — testado no editor; sons reais (pacote/gravações) pendentes
 - [~] UI final: menu principal, sala, opções e pausa em UI Toolkit testados no editor (`MenuController`); HUD e resultados ainda em uGUI provisório
 - [x] Perfis de qualidade Baixo/Médio/Alto (`Core/GameSettings` + `Settings/DR_URP_Baixo/Medio/Alto`; automático pelo aparelho)
 

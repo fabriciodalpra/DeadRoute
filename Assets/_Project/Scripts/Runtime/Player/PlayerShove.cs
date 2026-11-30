@@ -96,6 +96,7 @@ namespace DeadRoute.Player
         [Rpc(SendTo.ClientsAndHost)]
         private void ShovedRpc(Vector3 aim)
         {
+            Audio.GameAudio.Play(Audio.ProceduralSfx.Kind.Shove, transform.position);
             Shoved?.Invoke(aim);
         }
 

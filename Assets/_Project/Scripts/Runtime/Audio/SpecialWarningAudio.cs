@@ -43,7 +43,7 @@ namespace DeadRoute.Audio
             if (telegraph && !_wasTelegraphing)
             {
                 _source.pitch = 1.15f;
-                _source.volume = 1f;
+                _source.volume = GameAudio.Volume(AudioBus.Zombies);
                 _source.Play();
             }
             _wasTelegraphing = telegraph;
@@ -51,7 +51,7 @@ namespace DeadRoute.Audio
             if (Time.time < _nextPlay) return;
             _nextPlay = Time.time + Random.Range(intervalSeconds.x, intervalSeconds.y);
             _source.pitch = Random.Range(0.92f, 1.05f);
-            _source.volume = 0.7f;
+            _source.volume = 0.7f * GameAudio.Volume(AudioBus.Zombies);
             _source.Play();
         }
     }

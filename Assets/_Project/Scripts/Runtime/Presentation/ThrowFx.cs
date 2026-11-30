@@ -84,6 +84,8 @@ namespace DeadRoute.Presentation
 
         public void ShowExplosion(Vector3 point, float radius)
         {
+            Audio.GameAudio.Play(Audio.ProceduralSfx.Kind.Explosion, point);
+            Audio.GameAudio.Duck();
             ref var e = ref _flashes[_nextFlash];
             _nextFlash = (_nextFlash + 1) % PoolSize;
             e.Start = Time.time;
