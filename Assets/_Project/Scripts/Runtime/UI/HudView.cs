@@ -34,6 +34,10 @@ namespace DeadRoute.UI
         private Bar _progress;
         private Text _progressText;
         private Text _banner;
+        private GameObject _resultsRoot;
+        private Text _resultsText;
+        private float _resultsUntil;
+        private Text _countdownText;
         private GameObject _bossRoot;
         private Bar _bossBar;
         private Text _bossName;
@@ -111,6 +115,17 @@ namespace DeadRoute.UI
             _bossBar = MakeBar(bossRect, "Bar", new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(640f, 22f));
             _bossRoot.SetActive(false);
 
+            // Resultados da fase (centro) e contagem da safe room final.
+            _resultsRoot = MakeImage(root, "Results", new Vector2(0.5f, 0.5f), new Vector2(0f, 260f), new Vector2(1100f, 520f), new Color(0f, 0f, 0f, 0.75f)).gameObject;
+            ((RectTransform)_resultsRoot.transform).pivot = new Vector2(0.5f, 1f);
+            _resultsText = MakeText((RectTransform)_resultsRoot.transform, "Text", new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1000f, 460f), 34, TextAnchor.UpperCenter);
+            _resultsText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _resultsText.verticalOverflow = VerticalWrapMode.Overflow;
+            _resultsText.supportRichText = true;
+            _resultsRoot.SetActive(false);
+            _countdownText = MakeText(root, "Countdown", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(900f, 60f), 40, TextAnchor.MiddleCenter);
+            _countdownText.gameObject.SetActive(false);
+
             _banner = MakeText(root, "Banner", new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(900, 90), 72, TextAnchor.MiddleCenter);
             _banner.color = new Color(1f, 0.25f, 0.25f);
             _banner.text = "HORDA!";
@@ -119,6 +134,7 @@ namespace DeadRoute.UI
 
         private void OnEnable()
         {
+            Level.LevelFlow.ResultsShown += OnResults;
             HordeTrigger.HordeIncoming += OnHorde;
             Level.AttemptManager.AttemptFailed += OnAttemptFailed;
             Level.AttemptManager.AttemptRestarted += OnAttemptRestarted;
@@ -126,9 +142,28 @@ namespace DeadRoute.UI
 
         private void OnDisable()
         {
+            Level.LevelFlow.ResultsShown -= OnResults;
             HordeTrigger.HordeIncoming -= OnHorde;
             Level.AttemptManager.AttemptFailed -= OnAttemptFailed;
             Level.AttemptManager.AttemptRestarted -= OnAttemptRestarted;
+        }
+
+        // Montado uma vez por fim de fase (nao e caminho quente).
+        private void OnResults(string level, float seconds, Level.LevelFlow.PlayerResult[] results)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<b>").Append(level.ToUpperInvariant()).Append(" COMPLETA</b>\n");
+            sb.Append("Tempo ").Append(Mathf.FloorToInt(seconds / 60f)).Append(':').Append(Mathf.FloorToInt(seconds % 60f).ToString("00")).Append("\n\n");
+            sb.Append("<size=26>Jogador     Abates     Dano     Revividos     Fogo amigo</size>\n");
+            foreach (var r in results)
+            {
+                sb.Append("<size=26>").Append("Jogador ").Append(r.ClientId + 1).Append("        ")
+                  .Append(r.Kills).Append("            ").Append(r.Damage).Append("          ")
+                  .Append(r.Revives).Append("                ").Append(r.FriendlyFire).Append("</size>\n");
+            }
+            sb.Append("\n<size=24>Proxima fase em instantes...</size>");
+            _resultsText.text = sb.ToString();
+            _resultsUntil = Time.time + 10f;
         }
 
         private void OnHorde() => ShowBanner("HORDA!", new Color(1f, 0.25f, 0.25f), 3f);
@@ -153,6 +188,20 @@ namespace DeadRoute.UI
             UpdateSlots();
             UpdateProgress();
             UpdateBoss();
+            UpdateEndRoom();
+        }
+
+        private int _shownCountdown = -2;
+
+        private void UpdateEndRoom()
+        {
+            _resultsRoot.SetActive(Time.time < _resultsUntil);
+            var room = Level.EndSafeRoom.Instance;
+            var seconds = room != null && room.Countdown >= 0f ? Mathf.CeilToInt(room.Countdown) : -1;
+            _countdownText.gameObject.SetActive(seconds >= 0);
+            if (seconds == _shownCountdown) return;
+            _shownCountdown = seconds;
+            if (seconds >= 0) _countdownText.text = "Fechando a porta em " + seconds;
         }
 
         private void UpdateBoss()

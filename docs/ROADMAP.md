@@ -54,7 +54,7 @@ Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir
 - [x] Diretor de IA: intensidade por jogador, ciclo tensão/pico/calmaria, spawn fora da câmera, loot dinâmico — testado no host (eventos de pânico e música entram com a fase/M3)
 - [x] Boss 1: Carrasco (frente blindada, costas fracas) — testado no host
 - [x] Escalonamento por número de jogadores e por dificuldade (vida de inimigos e boss por nº de jogadores; dano, horda, especiais e fogo amigo por dificuldade)
-- [ ] Safe rooms: porta que fecha com todos os vivos dentro, transição de fase
+- [x] Safe rooms: porta que fecha com todos os vivos dentro, transição de fase — testado no host (Boot → Lobby → fase → resultados → próxima fase)
 - [ ] Layout completo da Fase 1 (Bairro Perdido) em ProBuilder, com crescendo do alarme do posto
 - [ ] Cutaway de telhados/paredes
 

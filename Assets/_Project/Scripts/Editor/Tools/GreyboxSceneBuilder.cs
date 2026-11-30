@@ -46,6 +46,8 @@ namespace DeadRoute.EditorTools
         private const string BossName = "Executioner";
         private static string EnemyPrefabPath(string name) => $"{Root}/Prefabs/Zombie_{name}.prefab";
         private const string MaterialFolder = Root + "/Greybox/Materials";
+        private const string BootScenePath = Root + "/Scenes/Boot.unity";
+        private const string LobbyScenePath = Root + "/Scenes/Lobby.unity";
 
         private const string RegistryPath = "Assets/_Project/Data/DataRegistry.asset";
 
@@ -87,14 +89,17 @@ namespace DeadRoute.EditorTools
             networked.Add(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(BossName)));
             BuildNetworkPrefabsList(networked.ToArray());
 
+            // Boot (rede, sessao, regras: vivem a partida inteira) e Lobby (espera sem rede).
+            BuildBootScene(playerPrefab);
+            BuildLobbyScene();
+
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             var level = BuildLevel();
             var spawns = BuildSafeRoomSpawns();
             SetupCamera();
-            SetupNetwork(playerPrefab);
             BakeNavMesh(level);
             SetupZombies();
-            SetupGameRules();
+            SetupLevelFlow();
             BuildTestHazard();
             BuildTrainingDummies();
             BuildItemPickups();
@@ -106,7 +111,9 @@ namespace DeadRoute.EditorTools
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             RefreshInSceneNetworkObjects(scene);
-            AddSceneToBuild(ScenePath);
+            SetBuildScenes(BootScenePath, LobbyScenePath, ScenePath);
+            // Play no editor sempre comeca pelo Boot (a rede mora la), mesmo com a fase aberta.
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(BootScenePath);
             Selection.activeObject = spawns;
             Debug.Log("[Dead Route] Cena gerada em " + ScenePath + ". Aperte Play e use 'Host local'.");
         }
@@ -1239,6 +1246,49 @@ namespace DeadRoute.EditorTools
             if (!any) return;
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        private static void BuildBootScene(GameObject playerPrefab)
+        {
+            var boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SetupNetwork(playerPrefab);
+            SetupGameRules();
+            new GameObject("BootLoader").AddComponent<DeadRoute.Core.BootLoader>();
+            EditorSceneManager.SaveScene(boot, BootScenePath);
+        }
+
+        private static void BuildLobbyScene()
+        {
+            var lobby = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            var ground = Block("Ground", null, new Vector3(0f, -0.25f, 0f), new Vector3(30f, 0.5f, 30f), _ground, true);
+            GameObjectUtility.SetStaticEditorFlags(ground, 0);
+            var cam = Camera.main;
+            if (cam != null) cam.transform.SetPositionAndRotation(new Vector3(0f, 12f, -12f), Quaternion.Euler(45f, 0f, 0f));
+            EditorSceneManager.SaveScene(lobby, LobbyScenePath);
+        }
+
+        // Fluxo da fase: inicio/resultados/proxima fase e safe room final com porta que fecha.
+        private static void SetupLevelFlow()
+        {
+            var flowGo = new GameObject("LevelFlow");
+            flowGo.AddComponent<NetworkObject>();
+            var flow = flowGo.AddComponent<LevelFlow>();
+            var flowSo = new SerializedObject(flow);
+            flowSo.FindProperty("levelName").stringValue = "Fase de teste";
+            flowSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var endGo = new GameObject("EndSafeRoom");
+            endGo.transform.position = new Vector3(0f, 1.5f, 38f);
+            endGo.AddComponent<NetworkObject>();
+            var end = endGo.AddComponent<EndSafeRoom>();
+            Barrier(endGo.transform, "EndSafeRoom_Door", new Vector3(0f, 0f, 34f), new Vector3(2.4f, 3f, 0.3f), end);
+        }
+
+        private static void SetBuildScenes(params string[] paths)
+        {
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+            foreach (var path in paths) list.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = list.ToArray();
         }
 
         private static void AddSceneToBuild(string path)

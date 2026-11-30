@@ -26,6 +26,14 @@ namespace DeadRoute.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>Cenas marcadas no Build Settings, na ordem (Boot, Lobby, fases).</summary>
+        private static string[] EnabledScenes()
+        {
+            var list = new System.Collections.Generic.List<string>();
+            foreach (var scene in EditorBuildSettings.scenes) if (scene.enabled) list.Add(scene.path);
+            return list.ToArray();
+        }
+
         /// <summary>Cria os ScriptableObjects iniciais (GDD) que ainda nao existem e refaz o DataRegistry.</summary>
         public static void BuildData()
         {
@@ -40,7 +48,7 @@ namespace DeadRoute.EditorTools
         {
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/_Project/Scenes/Greybox_Test.unity" },
+                scenes = EnabledScenes(),
                 locationPathName = "Builds/Mac/DeadRoute.app",
                 target = BuildTarget.StandaloneOSX,
                 options = BuildOptions.Development,
@@ -62,7 +70,7 @@ namespace DeadRoute.EditorTools
         {
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/_Project/Scenes/Greybox_Test.unity" },
+                scenes = EnabledScenes(),
                 locationPathName = "Builds/Android/DeadRoute-dev.apk",
                 target = BuildTarget.Android,
                 options = BuildOptions.Development,

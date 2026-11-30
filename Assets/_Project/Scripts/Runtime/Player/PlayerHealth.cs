@@ -122,6 +122,7 @@ namespace DeadRoute.Player
             var difficulty = GameRules.Instance != null ? GameRules.Instance.Difficulty : null;
             var amount = DamageRules.ScaleDamageToPlayer(damage.Amount, damage.Source, difficulty);
             if (amount <= 0f) return;
+            if (damage.FromPlayer && damage.AttackerClientId != OwnerClientId) Level.MatchStats.AddFriendlyFire(damage.AttackerClientId, amount);
 
             var changed = _model.TakeDamage(amount);
             Publish(force: true);

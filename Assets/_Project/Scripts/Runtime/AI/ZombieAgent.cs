@@ -35,6 +35,7 @@ namespace DeadRoute.AI
         private NavMeshAgent _agent;
         private float _health;
         private float _maxHealth = 1f;
+        private ulong _lastAttacker = Combat.DamageInfo.NoAttacker;
         private PlayerHealth _target;
         private float _nextThink;
         private float _nextAttack;
@@ -87,6 +88,7 @@ namespace DeadRoute.AI
 
             _health = ScaledMaxHealth();
             _maxHealth = _health;
+            _lastAttacker = Combat.DamageInfo.NoAttacker;
             SpeedMultiplier = 1f;
             _target = null;
             _alerted = false;
@@ -237,7 +239,13 @@ namespace DeadRoute.AI
         {
             if (!IsServer || !CanReceiveDamage) return;
 
-            _health -= ability != null ? ability.ServerModifyDamage(damage) : damage.Amount;
+            var applied = ability != null ? ability.ServerModifyDamage(damage) : damage.Amount;
+            _health -= applied;
+            if (damage.FromPlayer)
+            {
+                _lastAttacker = damage.AttackerClientId;
+                Level.MatchStats.AddDamage(damage.AttackerClientId, applied);
+            }
             if (ability != null) ability.ServerOnDamaged(damage);
             if (damage.Knockback > 0f && damage.StaggerSeconds > 0f) Stagger(damage.Direction, damage.Knockback, damage.StaggerSeconds);
 
@@ -285,6 +293,7 @@ namespace DeadRoute.AI
             if (_dead.Value) return;
             // Marca morto ANTES da habilidade de morte: a explosao do Inchado nao pode atingir ele mesmo (recursao).
             _dead.Value = true;
+            if (_lastAttacker != Combat.DamageInfo.NoAttacker) Level.MatchStats.AddKill(_lastAttacker);
             if (ability != null) ability.ServerOnDeath();
             // Especiais sempre dropam algo (GDD seção 6). Drop raro de zumbi comum entra com o diretor (loot dinamico).
             if (data.IsSpecial) Interaction.LootDrop.Drop(transform.position);

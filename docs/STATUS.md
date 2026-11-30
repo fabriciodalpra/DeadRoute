@@ -28,6 +28,18 @@
   `IOpenSignal`/`OpenableBarrier` (porta sobe, colisor e NavMeshObstacle somem), `LeverPair` (2 alavancas em 2 s),
   `PushVehicle` (posição = progresso replicado), `BoostWall` (impulso 2 juntos → corda do outro lado → subir).
   `Level/IAttemptReset` reseta tudo no recomeço. HUD mostra "Precisa de mais N jogadores" / progresso.
+- **Fluxo de cenas** (TECH.md): `Scenes/Boot.unity` (índice 0: NetworkManager, Session com lobby/HUD de teste,
+  `GameRules` — tudo DontDestroyOnLoad; `Core/BootLoader` vai para o Lobby) → `Scenes/Lobby.unity` (espera sem
+  rede) → host abre a sala e o `SessionManager` carrega a fase pelo NGO (clientes acompanham) → sair volta ao
+  Lobby. **Play no editor sempre começa no Boot** (`EditorSceneManager.playModeStartScene`), mesmo com a fase aberta.
+  Builds usam as cenas do Build Settings (Boot, Lobby, Greybox_Test).
+- Fim de fase: `Level/EndSafeRoom` (todos os vivos dentro por 3 s → porta fecha; caídos/mortos/presos ficam para
+  trás; contagem no HUD) → `Level/LevelFlow.ServerComplete` (para o diretor, some com os zumbis, resultados por
+  jogador: abates, dano, revividos, fogo amigo — `Level/MatchStats`) → em 10 s carrega a próxima fase (vazio =
+  repete). Na nova fase o grupo nasce na safe room; vida e itens carregam (jogadores atravessam a troca de cena);
+  mortos voltam com 50 de vida.
+- Testado no host: lobby → fase → safe room final → resultados → fase recarregada com a vida mantida, 1
+  NetworkManager e 1 GameRules, pool funcionando.
 - Boss: `AI/ExecutionerAbility` + prefab `Zombie_Executioner` (3000 de vida × `BossHealthMultiplier`; frente
   recebe 15% do dano, lados 60%, costas/placa laranja 100% × multiplicador da arma; gira devagar (100°/s);
   pancada em cone de 120° na frente, 35 de dano, aviso de 1,1 s; fúria < 30%: velocidade × 1,4 e ataques mais

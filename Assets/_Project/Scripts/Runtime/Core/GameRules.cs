@@ -41,6 +41,8 @@ namespace DeadRoute.Core
             }
 
             Instance = this;
+            // Vive na cena Boot e atravessa as fases (registro e dificuldade sao da partida inteira).
+            if (transform.parent == null) DontDestroyOnLoad(gameObject);
             if (registry == null)
             {
                 Debug.LogError("[Dead Route] GameRules sem DataRegistry. Rode Dead Route > 4 e Dead Route > 3.");

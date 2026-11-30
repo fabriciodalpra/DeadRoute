@@ -53,6 +53,8 @@ namespace DeadRoute.CameraRig
 
         private void LateUpdate()
         {
+            // Cena de fase carregada depois do spawn do jogador: procura o jogador local.
+            if (target == null && Player.PlayerController.Local != null) SetTarget(Player.PlayerController.Local.transform, snap: true);
             if (target == null) return;
 
             var t = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);

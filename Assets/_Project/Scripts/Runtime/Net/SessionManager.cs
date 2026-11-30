@@ -20,6 +20,11 @@ namespace DeadRoute.Net
         public const int MaxPlayers = 4;
         public const ushort DefaultPort = 7777;
 
+        [Tooltip("Primeira fase carregada pelo host quando a sala abre (os clientes acompanham).")]
+        [SerializeField] private string firstLevelScene = "Greybox_Test";
+        [Tooltip("Cena de espera sem rede (lobby provisorio) para onde volta ao sair.")]
+        [SerializeField] private string lobbyScene = "Lobby";
+
         public static SessionManager Instance { get; private set; }
 
         public ISession CurrentSession { get; private set; }
@@ -56,6 +61,7 @@ namespace DeadRoute.Net
             if (nm == null) return;
 
             nm.OnClientDisconnectCallback += OnClientDisconnect;
+            nm.OnServerStarted += OnServerStarted;
 
             // Garante que o prefab do jogador esta registrado em todos os aparelhos.
             var playerPrefab = nm.NetworkConfig.PlayerPrefab;
@@ -212,6 +218,24 @@ namespace DeadRoute.Net
                     NetworkManager.Singleton.Shutdown();
                 }
                 SetStatus("Desconectado");
+                ReturnToLobby();
+            }
+        }
+
+        private void OnServerStarted()
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null || !nm.IsServer || nm.SceneManager == null) return;
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == firstLevelScene) return;
+            nm.SceneManager.LoadScene(firstLevelScene, UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+
+        private void ReturnToLobby()
+        {
+            if (string.IsNullOrEmpty(lobbyScene)) return;
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != lobbyScene)
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene(lobbyScene);
             }
         }
 
@@ -225,6 +249,7 @@ namespace DeadRoute.Net
             {
                 CurrentSession = null;
                 SetStatus("Conexao com o host perdida");
+                ReturnToLobby();
             }
         }
 

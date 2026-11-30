@@ -183,6 +183,7 @@ namespace DeadRoute.Interaction
 
             if (_progress.Value < 1f) return;
             target.Revive();
+            Level.MatchStats.AddRevive(OwnerClientId);
             Debug.Log($"[Dead Route] Jogador {OwnerClientId} reviveu o jogador {target.OwnerClientId}.");
             Cancel();
         }
