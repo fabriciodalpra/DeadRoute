@@ -79,6 +79,7 @@ namespace DeadRoute.EditorTools
             BuildTrainingDummies();
             BuildItemPickups();
             BuildRescueClosets();
+            BuildCoopObstacles();
             SetupTracers();
             SetupThrowFx();
             SetupMobileControls();
@@ -423,8 +424,8 @@ namespace DeadRoute.EditorTools
             Block("Car_2", level, new Vector3(2.2f, 0.75f, 2f), new Vector3(2f, 1.5f, 4.5f), _car, true, 20f);
             Block("Car_3", level, new Vector3(-1.2f, 0.75f, 14f), new Vector3(2f, 1.5f, 4.5f), _car, true, -12f);
 
-            // Muro baixo (futuro obstaculo co-op do M2)
-            Block("CoopWall_Placeholder", level, new Vector3(0f, 1.25f, 24f), new Vector3(8f, 2.5f, 0.5f), _wall, true);
+            // Muro alto co-op (faz parte do NavMesh assado: zumbis nao passam).
+            Block("BoostWall_Wall", level, new Vector3(0f, 1.6f, 24f), new Vector3(9.2f, 3.2f, 0.5f), _wall, true);
 
             // Paredes de contorno
             Block("Bound_W", level, new Vector3(-15f, 2f, 0f), new Vector3(0.5f, 4f, 90f), _wall, true);
@@ -565,7 +566,7 @@ namespace DeadRoute.EditorTools
             attempt.AddComponent<NetworkObject>();
             attempt.AddComponent<AttemptManager>();
             Closet("RescueCloset_1", new Vector3(-3.6f, 0f, 6f), 90f);
-            Closet("RescueCloset_2", new Vector3(3.6f, 0f, 18f), -90f);
+            Closet("RescueCloset_2", new Vector3(3.6f, 0f, 31f), -90f);
         }
 
         private static void Closet(string name, Vector3 position, float yaw)
@@ -609,6 +610,170 @@ namespace DeadRoute.EditorTools
             go.transform.localScale = size;
             go.GetComponent<Renderer>().sharedMaterial = material;
             return go;
+        }
+
+        // ---------- Obstaculos co-op (M2): parque de testes na rua ----------
+
+        private static void BuildCoopObstacles()
+        {
+            var parent = new GameObject("CoopObstacles").transform;
+
+            // Portao pesado: 2 jogadores seguram 3 s.
+            var gateSignal = CoopPoint(parent, "HeavyGate", new Vector3(0f, 0f, -11.6f), "Levantando o portao", 2, 3f, 2.5f,
+                speedPerExtra: 0.5f, decay: 0.6f, repeatable: false, startActive: true);
+            Barrier(parent, "HeavyGate_Barrier", new Vector3(0f, 0f, -10f), new Vector3(9.2f, 3f, 0.4f), gateSignal);
+
+            // Alavancas duplas nos becos (20 m uma da outra), abrem a grade em z = 10.
+            var pairGo = new GameObject("LeverPair");
+            pairGo.transform.SetParent(parent, false);
+            pairGo.AddComponent<NetworkObject>();
+            var pair = pairGo.AddComponent<LeverPair>();
+            var leverA = Lever(parent, "Lever_A", new Vector3(-10f, 0f, 6f), out var handleA);
+            var leverB = Lever(parent, "Lever_B", new Vector3(10f, 0f, 6f), out var handleB);
+            var pairSo = new SerializedObject(pair);
+            pairSo.FindProperty("leverA").objectReferenceValue = leverA;
+            pairSo.FindProperty("leverB").objectReferenceValue = leverB;
+            pairSo.FindProperty("handleA").objectReferenceValue = handleA;
+            pairSo.FindProperty("handleB").objectReferenceValue = handleB;
+            pairSo.ApplyModifiedPropertiesWithoutUndo();
+            Barrier(parent, "LeverGate_Barrier", new Vector3(0f, 0f, 10f), new Vector3(9.2f, 3f, 0.4f), pair);
+
+            // Conteiner na rua em z = 18: empurrado para o beco da direita (2+ jogadores, mais gente = mais rapido).
+            BuildPushContainer(parent);
+
+            // Muro alto em z = 24: impulso (2 juntos) -> corda do outro lado -> os outros sobem.
+            BuildBoostWall(parent);
+        }
+
+        private static CoopInteractable CoopPoint(Transform parent, string name, Vector3 position, string prompt, int required,
+            float seconds, float range, float speedPerExtra, float decay, bool repeatable, bool startActive)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+            go.AddComponent<NetworkObject>();
+            var coop = go.AddComponent<CoopInteractable>();
+            var so = new SerializedObject(coop);
+            so.FindProperty("prompt").stringValue = prompt;
+            so.FindProperty("requiredPlayers").intValue = required;
+            so.FindProperty("holdSeconds").floatValue = seconds;
+            so.FindProperty("range").floatValue = range;
+            so.FindProperty("speedPerExtraPlayer").floatValue = speedPerExtra;
+            so.FindProperty("decayPerSecond").floatValue = decay;
+            so.FindProperty("repeatable").boolValue = repeatable;
+            so.FindProperty("startActive").boolValue = startActive;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Marca no chao para o jogador achar o ponto.
+            var mark = Block(name + "_Mark", go.transform, position + new Vector3(0f, 0.02f, 0f), new Vector3(1.2f, 0.04f, 1.2f), _noise, false);
+            GameObjectUtility.SetStaticEditorFlags(mark, 0);
+            return coop;
+        }
+
+        private static void Barrier(Transform parent, string name, Vector3 position, Vector3 size, MonoBehaviour signal)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.position = position;
+            var door = Block("Door", root.transform, position + new Vector3(0f, size.y * 0.5f, 0f), size, _car, true);
+            GameObjectUtility.SetStaticEditorFlags(door, 0);
+            var obstacle = root.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.center = new Vector3(0f, size.y * 0.5f, 0f);
+            obstacle.size = size;
+            obstacle.carving = true;
+
+            var barrier = root.AddComponent<OpenableBarrier>();
+            var so = new SerializedObject(barrier);
+            so.FindProperty("signalSource").objectReferenceValue = signal;
+            so.FindProperty("door").objectReferenceValue = door.transform;
+            so.FindProperty("navObstacle").objectReferenceValue = obstacle;
+            var cols = so.FindProperty("blockingColliders");
+            cols.arraySize = 1;
+            cols.GetArrayElementAtIndex(0).objectReferenceValue = door.GetComponent<Collider>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static CoopInteractable Lever(Transform parent, string name, Vector3 position, out Transform handle)
+        {
+            var coop = CoopPoint(parent, name, position, "Puxando a alavanca", 1, 0.6f, 1.8f,
+                speedPerExtra: 0f, decay: 2f, repeatable: true, startActive: true);
+            var post = Block(name + "_Post", coop.transform, position + new Vector3(0f, 0.6f, 0.6f), new Vector3(0.3f, 1.2f, 0.3f), _wall, true);
+            GameObjectUtility.SetStaticEditorFlags(post, 0);
+            var pivot = new GameObject(name + "_Handle").transform;
+            pivot.SetParent(coop.transform, false);
+            pivot.position = position + new Vector3(0f, 1.1f, 0.6f);
+            var stick = Block("Stick", pivot, pivot.position + new Vector3(0f, 0.35f, 0f), new Vector3(0.1f, 0.7f, 0.1f), _safeEnd, false);
+            GameObjectUtility.SetStaticEditorFlags(stick, 0);
+            handle = pivot;
+            return coop;
+        }
+
+        private static void BuildPushContainer(Transform parent)
+        {
+            var root = new GameObject("PushContainer");
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(0f, 0f, 18f);
+            root.AddComponent<NetworkObject>();
+
+            var body = Block("Body", root.transform, new Vector3(0f, 1.3f, 18f), new Vector3(9f, 2.6f, 2.4f), _car, true);
+            GameObjectUtility.SetStaticEditorFlags(body, 0);
+            var obstacle = root.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.center = new Vector3(0f, 1.3f, 0f);
+            obstacle.size = new Vector3(9f, 2.6f, 2.4f);
+            obstacle.carving = true;
+
+            var coop = root.AddComponent<CoopInteractable>();
+            var point = new GameObject("PushPoint").transform;
+            point.SetParent(root.transform, false);
+            point.localPosition = new Vector3(-5.2f, 0f, 0f); // empurra da ponta esquerda (beco da esquerda)
+            var so = new SerializedObject(coop);
+            so.FindProperty("prompt").stringValue = "Empurrando o conteiner";
+            so.FindProperty("requiredPlayers").intValue = 2;
+            so.FindProperty("holdSeconds").floatValue = 8f;
+            so.FindProperty("range").floatValue = 2.2f;
+            so.FindProperty("speedPerExtraPlayer").floatValue = 0.5f;
+            so.FindProperty("decayPerSecond").floatValue = 0f;
+            so.FindProperty("interactPoint").objectReferenceValue = point;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var push = root.AddComponent<PushVehicle>();
+            var pushSo = new SerializedObject(push);
+            pushSo.FindProperty("source").objectReferenceValue = coop;
+            pushSo.FindProperty("pushOffset").vector3Value = new Vector3(9.5f, 0f, 0f);
+            pushSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildBoostWall(Transform parent)
+        {
+            var root = new GameObject("BoostWall");
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(0f, 0f, 24f);
+            root.AddComponent<NetworkObject>();
+            var wall = root.AddComponent<BoostWall>();
+
+            var boost = CoopPoint(parent, "BoostWall_Boost", new Vector3(-2f, 0f, 22.6f), "Dando impulso", 2, 1.5f, 1.8f,
+                speedPerExtra: 0f, decay: 1f, repeatable: true, startActive: true);
+            var ropeTop = CoopPoint(parent, "BoostWall_RopeTop", new Vector3(2f, 0f, 25.4f), "Jogando a corda", 1, 1.5f, 1.6f,
+                speedPerExtra: 0f, decay: 1f, repeatable: false, startActive: true);
+            var ropeBottom = CoopPoint(parent, "BoostWall_RopeBottom", new Vector3(2f, 0f, 22.6f), "Subindo pela corda", 1, 1f, 1.6f,
+                speedPerExtra: 0f, decay: 1f, repeatable: true, startActive: false);
+
+            var landing = new GameObject("FarLanding").transform;
+            landing.SetParent(root.transform, false);
+            landing.position = new Vector3(0f, 0.1f, 26.2f);
+
+            var rope = Block("Rope", root.transform, new Vector3(2f, 1.6f, 23.7f), new Vector3(0.12f, 3.2f, 0.12f), _safeEnd, false);
+            GameObjectUtility.SetStaticEditorFlags(rope, 0);
+
+            var so = new SerializedObject(wall);
+            so.FindProperty("boost").objectReferenceValue = boost;
+            so.FindProperty("ropeTop").objectReferenceValue = ropeTop;
+            so.FindProperty("ropeBottom").objectReferenceValue = ropeBottom;
+            so.FindProperty("farLanding").objectReferenceValue = landing;
+            so.FindProperty("ropeVisual").objectReferenceValue = rope;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // Mesa da safe room inicial + alguns itens na rua. Cada jogador pega o seu.

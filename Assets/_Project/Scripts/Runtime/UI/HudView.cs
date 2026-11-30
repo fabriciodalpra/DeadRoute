@@ -46,6 +46,7 @@ namespace DeadRoute.UI
         private int _shownHealth = -1, _shownTemp = -1, _shownMag = -1, _shownReserve = -1;
         private Data.WeaponData _shownWeapon;
         private int _shownStateKey = -1, _shownProgressKey = -1;
+        private string _coopPrompt = string.Empty;
         private readonly int[] _shownAlly = { -1, -1, -1 };
 
         private struct Bar
@@ -256,6 +257,14 @@ namespace DeadRoute.UI
             var value = 0f;
 
             if (_revive != null && _revive.IsReviving) { key = 1; value = _revive.Progress; }
+            else if (_revive != null && _revive.HoldTarget is CoopInteractable coop)
+            {
+                // 2000+ = falta gente (codifica quantos); 3000 = pronto, mostrando o progresso.
+                var missing = Mathf.Max(0, coop.RequiredPlayers - coop.HolderCount);
+                key = missing > 0 ? 2000 + missing : 3000;
+                value = coop.Progress;
+                _coopPrompt = coop.Prompt;
+            }
             else if (_inventory != null && _inventory.IsUsing && _inventory.UsingItem != null)
             {
                 key = _inventory.UsingOnAlly ? 2 : 1000 + _inventory.UsingItem.Id;
@@ -275,7 +284,7 @@ namespace DeadRoute.UI
             _progressRoot.SetActive(key != 0);
             if (key == 0) return;
             SetBar(_progress, value, 0f, new Color(0.5f, 0.8f, 1f));
-            if (key == _shownProgressKey) return;
+            if (key == _shownProgressKey && (key != 3000 || _progressText.text == _coopPrompt)) return;
             _shownProgressKey = key;
             _progressText.text = key switch
             {
@@ -283,6 +292,8 @@ namespace DeadRoute.UI
                 2 => "Atadura no aliado",
                 3 => "Sendo revivido",
                 4 => "Abrindo armario",
+                3000 => _coopPrompt,
+                > 2000 and < 3000 => key - 2000 == 1 ? "Precisa de mais 1 jogador" : $"Precisa de mais {key - 2000} jogadores",
                 _ => "Usando " + _inventory.UsingItem.DisplayName,
             };
         }

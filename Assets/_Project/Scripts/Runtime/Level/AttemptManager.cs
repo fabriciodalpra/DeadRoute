@@ -75,6 +75,7 @@ namespace DeadRoute.Level
             for (var i = 0; i < HordeTrigger.All.Count; i++) HordeTrigger.All[i].ServerResetForAttempt();
             for (var i = 0; i < RescueCloset.All.Count; i++) RescueCloset.All[i].ServerResetForAttempt();
             for (var i = 0; i < ItemPickup.All.Count; i++) ItemPickup.All[i].ServerResetForAttempt();
+            for (var i = 0; i < AttemptResets.All.Count; i++) AttemptResets.All[i].ServerResetForAttempt();
 
             var players = PlayerHealth.All;
             for (var i = 0; i < players.Count; i++)

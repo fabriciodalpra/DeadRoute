@@ -27,7 +27,7 @@ Portão: **4 celulares na mesma sala online, andando sem lag perceptível.**
 - [ ] Build Android e teste em 2+ celulares na mesma sala por 4G/Wi-Fi
 - [x] `git init` + primeiro commit; remoto `github.com/fabriciodalpra/DeadRoute` e Git LFS ativo
 
-## M1 — Combate (4 semanas) ← ATUAL
+## M1 — Combate (4 semanas) — código pronto; falta playtest humano e celular
 
 Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 
@@ -44,12 +44,12 @@ Portão: **15 minutos divertidos no greybox com 2 ou mais jogadores.**
 - [x] HUD provisório (vida, aliados, munição, slots) e botões de toque de combate (`HudView` uGUI com área segura; botões Recarregar, Troca, Usar, Empurra, Joga, Pílula, Atadura, Dar)
 - [~] Teste de desempenho: 50 zumbis a 30 fps no celular intermediário (feito no Mac com host em build + 3 clientes-bot e 60 zumbis: ~62 draw calls, 0 alocação no código do jogo; falta medir no celular)
 
-## M2 — Co-op e IA (4 semanas)
+## M2 — Co-op e IA (4 semanas) ← ATUAL
 
 Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir compra do pacote.
 
-- [ ] `CoopInteractable` genérico (mín. jogadores, tempo, cancelamento) validado no host
-- [ ] Muro com impulso + corda; portão pesado; alavancas duplas; empurrar veículo
+- [x] `CoopInteractable` genérico (mín. jogadores, tempo, cancelamento) validado no host
+- [x] Muro com impulso + corda; portão pesado; alavancas duplas; empurrar veículo — testados no host com 2 jogadores
 - [ ] Especiais: Brutamontes, Cuspidor, Agarrador, Gritador, Inchado (com sons de aviso)
 - [ ] Diretor de IA: intensidade por jogador, ciclo tensão/pico/calmaria, spawn fora da câmera, loot dinâmico
 - [ ] Boss 1: Carrasco (frente blindada, costas fracas)

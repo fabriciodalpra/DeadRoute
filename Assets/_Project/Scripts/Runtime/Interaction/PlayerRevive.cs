@@ -31,6 +31,8 @@ namespace DeadRoute.Interaction
         public bool IsReviving => _targetId.Value != NoTarget;
         public float Progress => _progress.Value;
         public ulong TargetNetworkObjectId => _targetId.Value;
+        /// <summary>Só no dono: interativo que esta sendo segurado neste frame (HUD, bloqueio de tiro local).</summary>
+        public IHoldInteractable HoldTarget { get; private set; }
 
         /// <summary>Revivedor atual de <paramref name="target"/>, ou null.</summary>
         public static PlayerRevive FindReviverOf(PlayerHealth target)
@@ -75,13 +77,15 @@ namespace DeadRoute.Interaction
         {
             var holding = _input != null && _input.InteractHeld && _health.IsAlive;
 
-            // Sem aliado caido por perto, Interagir abre armario de resgate.
-            if (holding && !_ownerHolding && !IsReviving)
+            // Sem aliado caido por perto, Interagir usa o interativo mais perto (armario, obstaculo co-op).
+            HoldTarget = null;
+            if (holding && !_ownerHolding && !IsReviving && FindDownedAllyInRange() == null)
             {
-                var closet = RescueCloset.FindLockedNear(transform.position);
-                if (closet != null && FindDownedAllyInRange() == null)
+                var target = HoldInteractables.FindNearest(_health);
+                if (target != null)
                 {
-                    HoldClosetRpc(closet.NetworkObjectId);
+                    HoldTarget = target;
+                    HoldInteractableRpc(target.NetworkObjectId);
                     return;
                 }
             }
@@ -150,13 +154,15 @@ namespace DeadRoute.Interaction
         }
 
         [Rpc(SendTo.Server)]
-        private void HoldClosetRpc(ulong closetNetworkObjectId, RpcParams rpcParams = default)
+        private void HoldInteractableRpc(ulong networkObjectId, RpcParams rpcParams = default)
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId || !_health.IsAlive) return;
-            if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(closetNetworkObjectId, out var obj)) return;
-            if (!obj.TryGetComponent<RescueCloset>(out var closet)) return;
-            if ((closet.DoorPosition - transform.position).sqrMagnitude > 3f * 3f) return;
-            closet.ServerHoldOpen(_health);
+            if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(networkObjectId, out var obj)) return;
+            var target = obj.GetComponentInChildren<IHoldInteractable>();
+            if (target == null) return;
+            var limit = target.InteractRange + 1f;
+            if ((target.InteractPosition - transform.position).sqrMagnitude > limit * limit) return;
+            target.ServerHold(_health);
         }
 
         private void ServerUpdate()

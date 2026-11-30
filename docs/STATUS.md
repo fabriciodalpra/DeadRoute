@@ -3,7 +3,7 @@
 > Atualize este arquivo ao fim de cada sessão de trabalho (o que mudou, o que falta, problemas conhecidos).
 
 **Última atualização:** 2026-11-29
-**Marco:** M1 — Combate (M0 completo exceto teste em celulares)
+**Marco:** M2 — Co-op e IA (M0/M1 com código pronto; faltam playtest humano e celular)
 **Estado:** projeto aberto no Unity 6000.3.11f1, compila sem erros; menus 2 e 3 rodados; Play com **Host local** funcionando (jogador nasce na safe room, câmera segue, lobby 1/4).
 
 ## Testado em 2026-11-29
@@ -20,7 +20,21 @@
 - Módulo Android Build Support instalado; plataforma trocada para Android (menu 2). APK de desenvolvimento gerado com sucesso
   (`Builds/Android/DeadRoute-dev.apk`, ~57 MB). Falta instalar e testar em celular.
 
-## M1 em andamento
+## M2 em andamento
+
+- Obstáculos co-op: `Interaction/CoopInteractable` (mín. jogadores, tempo, mais gente = mais rápido, decai sem
+  gente, repetível, linha de visão, ativo/inativo; host valida; quem segura não atira) + `IHoldInteractable`
+  (Interagir genérico via `PlayerRevive`: aliado caído > interativo mais perto; armário também usa) +
+  `IOpenSignal`/`OpenableBarrier` (porta sobe, colisor e NavMeshObstacle somem), `LeverPair` (2 alavancas em 2 s),
+  `PushVehicle` (posição = progresso replicado), `BoostWall` (impulso 2 juntos → corda do outro lado → subir).
+  `Level/IAttemptReset` reseta tudo no recomeço. HUD mostra "Precisa de mais N jogadores" / progresso.
+- Parque de testes na cena: portão (z -10), alavancas nos becos x ±10 + grade (z 10), contêiner (z 18, empurra
+  para o beco da direita a partir da ponta esquerda), muro alto (z 24). Armário 2 foi para z 31.
+- Testado no host com 2 jogadores (segundo jogador de teste): portão só abre com 2; alavanca sozinha não abre e
+  as duas juntas abrem; contêiner anda proporcional e guarda progresso; muro: impulso passa 1, corda não dá para
+  segurar através da parede, corda jogada libera a subida.
+
+## M1 (código pronto)
 
 - Dados: `Scripts/Runtime/Data/` + assets em `Assets/_Project/Data/` (menu **Dead Route > 4**, não sobrescreve ajustes).
 - Vida: `Player/HealthModel` (regras puras), `Player/PlayerHealth` (rede, host decide), `Combat/DamageRules`,

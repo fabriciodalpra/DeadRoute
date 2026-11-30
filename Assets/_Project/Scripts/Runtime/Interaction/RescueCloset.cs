@@ -10,7 +10,7 @@ namespace DeadRoute.Interaction
     /// Armario de resgate (GDD seção 5): o morto reaparece trancado aqui e um aliado abre a porta segurando Interagir.
     /// Uso unico. O host decide quem entra (<see cref="RescueManager"/>) e quando abre.
     /// </summary>
-    public class RescueCloset : NetworkBehaviour
+    public class RescueCloset : NetworkBehaviour, IHoldInteractable
     {
         private const ulong Empty = ulong.MaxValue;
         private const float OpenRange = 1.8f;
@@ -40,6 +40,7 @@ namespace DeadRoute.Interaction
         public override void OnNetworkSpawn()
         {
             AllClosets.Add(this);
+            HoldInteractables.Register(this);
             _open.OnValueChanged += OnOpenChanged;
             ApplyDoor(_open.Value);
         }
@@ -47,6 +48,7 @@ namespace DeadRoute.Interaction
         public override void OnNetworkDespawn()
         {
             AllClosets.Remove(this);
+            HoldInteractables.Unregister(this);
             _open.OnValueChanged -= OnOpenChanged;
         }
 
@@ -98,6 +100,12 @@ namespace DeadRoute.Interaction
             Debug.Log($"[Dead Route] Jogador {player.OwnerClientId} preso no armario {name}.");
             return true;
         }
+
+        public Vector3 InteractPosition => DoorPosition;
+        public float InteractRange => OpenRange;
+        public bool CanBeHeldBy(PlayerHealth player) =>
+            HasTrappedPlayer && player != null && player.IsAlive && player.NetworkObjectId != _occupant.Value;
+        public void ServerHold(PlayerHealth player) => ServerHoldOpen(player);
 
         /// <summary>Host: fecha e esvazia (nova tentativa).</summary>
         public void ServerResetForAttempt()

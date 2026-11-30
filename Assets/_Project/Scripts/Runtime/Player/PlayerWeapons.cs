@@ -139,6 +139,7 @@ namespace DeadRoute.Player
             if (_health != null && _health.State == LifeState.Dead) return;
             if (_revive != null && _revive.IsReviving) return;
             if (_inventory != null && _inventory.IsUsing) return;
+            if (_revive != null && _revive.HoldTarget is CoopInteractable { BlocksFire: true }) return;
 
             var weapon = Equipped;
             if (weapon == null) return;
@@ -195,6 +196,7 @@ namespace DeadRoute.Player
             if (_reloading.Value) return;
             if (_revive != null && _revive.IsReviving) return;
             if (_inventory != null && _inventory.IsUsing) return;
+            if (_health != null && CoopInteractable.IsBlockingFire(_health)) return;
 
             var weapon = Equipped;
             if (weapon == null) return;
