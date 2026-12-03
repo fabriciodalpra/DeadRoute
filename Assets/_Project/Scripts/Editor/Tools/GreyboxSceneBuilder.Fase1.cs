@@ -20,6 +20,10 @@ namespace DeadRoute.EditorTools
     {
         private const string Fase1ScenePath = Root + "/Scenes/Fase1_BairroPerdido.unity";
         private const string Fase1NavMeshPath = Root + "/Scenes/Fase1_BairroPerdido_NavMesh.asset";
+        // Rio canalizado que cruza o comeco do Trecho B (canal de 15 m, ponte da rua no centro).
+        private const float RiverZ0 = 97f;
+        private const float RiverZ1 = 112f;
+        private const float BridgeHalfWidth = 5.4f;
 
         private static void BuildFase1Scene()
         {
@@ -27,7 +31,10 @@ namespace DeadRoute.EditorTools
             SetupAtmosphere();
             var level = new GameObject("Level").transform;
 
-            Block("Ground", level, new Vector3(0f, -0.25f, 150f), new Vector3(60f, 0.5f, 320f), _ground, true);
+            // Chao em duas partes: o rio corta o mapa; a ponte (deck) liga as margens.
+            Block("Ground", level, new Vector3(0f, -0.25f, (RiverZ0 - 10f) * 0.5f), new Vector3(60f, 0.5f, RiverZ0 + 10f), _ground, true);
+            Block("Ground_North", level, new Vector3(0f, -0.25f, (RiverZ1 + 310f) * 0.5f), new Vector3(60f, 0.5f, 310f - RiverZ1), _ground, true);
+            BuildFase1River(level);
 
             BuildFase1StartAndTrechoA(level);
             BuildFase1TrechoB(level);
@@ -51,7 +58,7 @@ namespace DeadRoute.EditorTools
             BuildDirector(walker, new[]
             {
                 new Vector3(-11f, 0f, 21f), new Vector3(11f, 0f, 49f), new Vector3(-19f, 0f, 35f), new Vector3(19f, 0f, 63f),
-                new Vector3(-19f, 0f, 80f), new Vector3(-15f, 0f, 110f), new Vector3(15f, 0f, 124f), new Vector3(-15f, 0f, 150f),
+                new Vector3(-19f, 0f, 80f), new Vector3(-15f, 0f, 117f), new Vector3(15f, 0f, 124f), new Vector3(-15f, 0f, 150f),
                 new Vector3(9f, 0f, 134f), new Vector3(-20f, 0f, 170f), new Vector3(20f, 0f, 196f), new Vector3(-15f, 0f, 214f),
                 new Vector3(-15f, 0f, 244f),
             });
@@ -63,13 +70,14 @@ namespace DeadRoute.EditorTools
             });
             HordeTriggerAt("Horde_TrechoB", walker, new Vector3(0f, 1.5f, 130f), new Vector3(36f, 3f, 4f), 14, new[]
             {
-                new Vector3(-16f, 0f, 100f), new Vector3(16f, 0f, 100f), new Vector3(-16f, 0f, 157f), new Vector3(16f, 0f, 157f),
+                new Vector3(-16f, 0f, 116f), new Vector3(16f, 0f, 116f), new Vector3(-16f, 0f, 157f), new Vector3(16f, 0f, 157f),
             });
 
             var coop = new GameObject("CoopObstacles").transform;
             BuildBoostWall(coop, 92f);
             BuildFase1Crescendo(walker);
             BuildFase1BossArena();
+            DressFase1Gates();
 
             Closet("RescueCloset_A", new Vector3(-4.6f, 0f, 35f), 90f);
             Closet("RescueCloset_B", new Vector3(-16.9f, 0f, 140f), 90f);
@@ -127,14 +135,36 @@ namespace DeadRoute.EditorTools
             Block("BoostWall_Wall", level, new Vector3(0f, 1.6f, 92f), new Vector3(10.2f, 3.2f, 0.5f), _wall, true).AddComponent<CutawayTarget>();
         }
 
-        // Estacionamento largo com carros de cobertura e dois quiosques.
+        // Rio: buraco no chao entre RiverZ0 e RiverZ1, ponte da rua (deck com colisor) e muretas nas margens para
+        // ninguem cair. A agua e os taludes sao só visuais (no Synty, o canal pluvial com agua).
+        private static void BuildFase1River(Transform level)
+        {
+            var mid = (RiverZ0 + RiverZ1) * 0.5f;
+            var width = RiverZ1 - RiverZ0;
+            Block("River_BridgeDeck", level, new Vector3(0f, -0.25f, mid), new Vector3(BridgeHalfWidth * 2f, 0.5f, width), _ground, true);
+            foreach (var (z, side) in new[] { (RiverZ0 - 0.2f, "S"), (RiverZ1 + 0.2f, "N") })
+            {
+                Block($"River_Rail_{side}_W", level, new Vector3((-30f - BridgeHalfWidth) * 0.5f, 0.6f, z), new Vector3(30f - BridgeHalfWidth, 1.2f, 0.3f), _wall, true);
+                Block($"River_Rail_{side}_E", level, new Vector3((30f + BridgeHalfWidth) * 0.5f, 0.6f, z), new Vector3(30f - BridgeHalfWidth, 1.2f, 0.3f), _wall, true);
+            }
+            Block("River_Rail_Bridge_W", level, new Vector3(-BridgeHalfWidth, 0.6f, mid), new Vector3(0.3f, 1.2f, width), _wall, true);
+            Block("River_Rail_Bridge_E", level, new Vector3(BridgeHalfWidth, 0.6f, mid), new Vector3(0.3f, 1.2f, width), _wall, true);
+            // Greybox: agua e paredes do canal (sem colisor).
+            Block("River_Water", level, new Vector3(0f, -1.4f, mid), new Vector3(60f, 0.1f, width), _water, false);
+            Block("River_Bank_S", level, new Vector3(0f, -1.25f, RiverZ0), new Vector3(60f, 2.5f, 0.3f), _wall, false);
+            Block("River_Bank_N", level, new Vector3(0f, -1.25f, RiverZ1), new Vector3(60f, 2.5f, 0.3f), _wall, false);
+        }
+
+        // Estacionamento largo com carros de cobertura e dois quiosques, depois do rio.
         private static void BuildFase1TrechoB(Transform level)
         {
-            Wall(level, "B_Outer_W", -18f, 92f, -18f, 160f);
-            Wall(level, "B_Outer_E", 18f, 92f, 18f, 160f);
+            Wall(level, "B_Outer_W", -18f, 92f, -18f, RiverZ0);
+            Wall(level, "B_Outer_E", 18f, 92f, 18f, RiverZ0);
+            Wall(level, "B_Outer_W2", -18f, RiverZ1, -18f, 160f);
+            Wall(level, "B_Outer_E2", 18f, RiverZ1, 18f, 160f);
 
             float[] carX = { -12f, -6f, 6f, 12f };
-            float[] carZ = { 104f, 118f, 140f, 154f };
+            float[] carZ = { 118f, 132f, 146f, 156f };
             var n = 0;
             foreach (var z in carZ)
             {
@@ -144,8 +174,8 @@ namespace DeadRoute.EditorTools
                     Block($"Car_B{n}", level, new Vector3(x, 0.75f, z), new Vector3(2.2f, 1.5f, 4.5f), _car, true, (n % 2) * 8f);
                 }
             }
-            Block("Kiosk_B1", level, new Vector3(-12f, 1.75f, 128f), new Vector3(6f, 3.5f, 6f), _building, true).AddComponent<CutawayTarget>();
-            Block("Kiosk_B2", level, new Vector3(12f, 1.75f, 146f), new Vector3(6f, 3.5f, 6f), _building, true).AddComponent<CutawayTarget>();
+            Block("Kiosk_B1", level, new Vector3(-12f, 1.75f, 125f), new Vector3(6f, 3.5f, 6f), _building, true).AddComponent<CutawayTarget>();
+            Block("Kiosk_B2", level, new Vector3(12f, 1.75f, 139f), new Vector3(6f, 3.5f, 6f), _building, true).AddComponent<CutawayTarget>();
 
             Wall(level, "B_To_Station_W", -24f, 160f, -18f, 160f);
             Wall(level, "B_To_Station_E", 18f, 160f, 24f, 160f);

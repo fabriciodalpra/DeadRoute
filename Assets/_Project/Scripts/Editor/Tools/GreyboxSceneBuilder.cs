@@ -52,7 +52,7 @@ namespace DeadRoute.EditorTools
 
         private const string RegistryPath = "Assets/_Project/Data/DataRegistry.asset";
 
-        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy, _zombie, _noise, _explosion, _acid, _drop, _tongue, _bile, _rock;
+        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy, _zombie, _noise, _explosion, _acid, _drop, _tongue, _bile, _rock, _water;
         private static readonly System.Collections.Generic.Dictionary<string, Material> SpecialMats = new();
 
         [MenuItem("Dead Route/3. Gerar cena de teste (greybox)", priority = 3)]
@@ -151,6 +151,7 @@ namespace DeadRoute.EditorTools
             SpecialMats["Pouncer"] = Mat("Zombie_Pouncer", new Color(0.25f, 0.30f, 0.45f));
             _bile = Mat("Bile", new Color(0.55f, 0.8f, 0.15f));
             _rock = Mat("Rock", new Color(0.35f, 0.33f, 0.3f));
+            _water = Mat("Water", new Color(0.22f, 0.36f, 0.40f));
             _tracer = Mat("Tracer", new Color(1f, 0.85f, 0.35f), "Universal Render Pipeline/Particles/Unlit");
             // Traçante: transparente aditivo (brilha e a cauda some pelo degradê do LineRenderer).
             _tracer.SetFloat("_Surface", 1f);

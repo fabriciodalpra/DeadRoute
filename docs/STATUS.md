@@ -17,6 +17,12 @@
   o jogador, chama 10 zumbis e mostra a tela verde. Fuga da Chorona depois de rasgar não foi vista (solo: cair encerra
   a tentativa) — testar com 2 jogadores.
 
+- **Cenário da Fase 1** (D23): rio canalizado com água e ponte, ruas com calçada, postes, hidrantes, quintais com
+  objetos, cercas e alambrados no lugar dos muros cinza, estacionamento com vagas, posto com cobertura das bombas,
+  centro com semáforos e barricadas, arena como posto de quarentena (barracas, caminhão do exército, holofotes) e safe
+  rooms como abrigos. NavMesh conferida (rio só pela ponte) e mureta testada em Play. **Falta medir fps no celular**
+  com a cena nova (~1 M triângulos no total, 1,8 mil renderers estáticos).
+
 ## Testado em 2026-11-29
 
 - Pacotes instalados (versões em `Packages/packages-lock.json`). Removido `com.unity.modules.vibration` (não existe no 6.3).

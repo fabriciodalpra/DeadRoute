@@ -89,6 +89,7 @@ namespace DeadRoute.EditorTools
             // Fora dos muros: casas, arvores e predios ao fundo (sem colisao, fora da area jogavel).
             for (var z = 4f; z < 160f; z += 15f)
             {
+                if (z > RiverZ0 - 8f && z < RiverZ1 + 8f) continue; // rio passa aqui
                 var outer = z < 92f ? 22f : 18f;
                 Scenery(scenery, houses[seed++ % houses.Length], new Vector3(-outer - 9f, 0f, z), 13f, FaceStreetFromLeft);
                 Scenery(scenery, houses[seed++ % houses.Length], new Vector3(outer + 9f, 0f, z), 13f, FaceStreetFromRight);
@@ -103,6 +104,8 @@ namespace DeadRoute.EditorTools
                 Scenery(scenery, backdrop[seed++ % backdrop.Length], new Vector3(-38f, 0f, z), 0f, 90f, 12f);
                 Scenery(scenery, backdrop[seed++ % backdrop.Length], new Vector3(38f, 0f, z), 0f, -90f, 12f);
             }
+
+            DressFase1Detail(level);
         }
 
         /// <summary>Peca no lugar exato pelo centro dos limites, escala 1 (asfalto, calcada).</summary>

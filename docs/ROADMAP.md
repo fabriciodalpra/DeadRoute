@@ -71,6 +71,7 @@ Portão: **Fase 1 com cara de jogo pronto, aprovada em playtest.**
 - [ ] Animações (Mixamo): locomoção 8 direções, camadas de arma, caído, reviver, escalada; Animation Rigging
 - [~] Cenário da Fase 1 com Synty (casas, lojas, lanchonete do posto, carcaças, asfalto, fundo); muros ainda cinza. Antes: arte gratuita da Kenney (CC0) por cima do greybox (`GreyboxSceneBuilder.Dressing`); iluminação (sol, ambiente em 3 cores, neblina) e pós mobile (cor, vinheta; desligado no Baixo) — testado no editor
 - [~] Som: canais em código (no lugar do mixer), armas, zumbis, ambiente e música adaptativa procedurais (`Audio/GameAudio`) — testado no editor; sons reais (pacote/gravações) pendentes
+- [~] Cenário da Fase 1 com o Synty: rio com ponte, ruas, cercas, posto, quarentena, abrigos (render conferido no editor; falta fps no celular)
 - [~] UI final: menu principal, sala, opções e pausa em UI Toolkit testados no editor (`MenuController`); HUD no visual da referência (uGUI, sprites em `UI/HUD`, render conferido; falta celular); resultados ainda provisórios
 - [x] Perfis de qualidade Baixo/Médio/Alto (`Core/GameSettings` + `Settings/DR_URP_Baixo/Medio/Alto`; automático pelo aparelho)
 
