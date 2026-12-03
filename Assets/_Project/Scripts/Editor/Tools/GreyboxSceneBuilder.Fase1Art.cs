@@ -179,7 +179,7 @@ namespace DeadRoute.EditorTools
             var tufts = Arts("Environment", "SM_Env_Grass_01", "SM_Env_Grass_02", "SM_Env_Grass_Tuft_01", "SM_Env_Grass_Tuft_02", "SM_Env_Grass_Tuft_03",
                 "SM_Env_Flowers_01", "SM_Env_Flowers_02");
             var g = Group(art, "GroundPatches");
-            for (var i = 0; i < 260; i++)
+            for (var i = 0; i < 140; i++)
             {
                 var z = Rand(-8f, 300f);
                 if (z > RiverZ0 - 1f && z < RiverZ1 + 1f) continue;
@@ -187,7 +187,7 @@ namespace DeadRoute.EditorTools
                 if (IsPaved(x, z)) continue; // manchas só na terra e na grama
                 Place(g, Pick(patches), new Vector3(x, 0.01f, z), Rand(0f, 360f), Vector3.one * Rand(0.6f, 1.1f));
             }
-            for (var i = 0; i < 160; i++)
+            for (var i = 0; i < 70; i++)
             {
                 var z = Rand(-8f, 300f);
                 if (z > RiverZ0 - 1f && z < RiverZ1 + 1f) continue;

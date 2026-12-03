@@ -333,6 +333,7 @@ namespace DeadRoute.EditorTools
             }
             else mat.CopyPropertiesFromMaterial(source);
             mat.SetColor("_BaseColor", tint);
+            if (mat.renderQueue == 2450) MakeOpaque(mat); // sem recorte alfa: pesa na GPU do celular
             mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
             return mat;

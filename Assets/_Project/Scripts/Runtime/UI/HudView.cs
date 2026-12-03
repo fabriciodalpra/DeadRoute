@@ -482,6 +482,7 @@ namespace DeadRoute.UI
             text.color = Color.white;
             text.raycastTarget = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow; // nunca some a linha por altura (celular)
             return text;
         }
 

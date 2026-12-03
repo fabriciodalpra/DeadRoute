@@ -104,6 +104,7 @@ namespace DeadRoute.EditorTools
             SetupThrowFx();
             SetupMobileControls();
 
+            UseOpaqueSynty();
             EditorSceneManager.SaveScene(scene, Fase1ScenePath);
             RefreshInSceneNetworkObjects(scene, Fase1ScenePath);
         }
