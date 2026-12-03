@@ -33,66 +33,89 @@ namespace DeadRoute.EditorTools
             return -1;
         }
 
+        internal const string EnemySilhouetteLayerName = "SilhouetteEnemy";
+
         internal static void EnsureSilhouetteFeature()
         {
-            var layer = EnsureSilhouetteLayer();
-            if (layer < 0) return;
+            var playerLayer = EnsureLayer(SilhouetteLayerName);
+            var enemyLayer = EnsureLayer(EnemySilhouetteLayerName);
+            if (playerLayer < 0 || enemyLayer < 0) return;
             var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(ProjectSetup.RendererPath);
             if (rendererData == null) return;
 
-            var material = AssetDatabase.LoadAssetAtPath<Material>(SilhouetteMaterialPath);
+            RemoveSilhouetteFeatures(rendererData);
+            var both = (1 << playerLayer) | (1 << enemyLayer);
+            // 1) Mascara (sem cor) das duas camadas; 2) silhuetas por camada, com a cor de cada uma.
+            AddSilhouette(rendererData, "PlayerSilhouetteMask", both, MaskMaterial());
+            AddSilhouette(rendererData, "PlayerSilhouette", 1 << playerLayer, SilhouetteMaterial(SilhouetteMaterialPath, new Color(0.35f, 0.85f, 1f, 1f)));
+            AddSilhouette(rendererData, "PlayerSilhouetteEnemy", 1 << enemyLayer,
+                SilhouetteMaterial("Assets/_Project/Art/Materials/SilhouetteEnemy.mat", new Color(0.95f, 0.15f, 0.12f, 1f)));
+            SyncFeatureMap(rendererData);
+            EditorUtility.SetDirty(rendererData);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static Material MaskMaterial()
+        {
+            const string path = "Assets/_Project/Art/Materials/SilhouetteMask.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("DeadRoute/SilhouetteMask"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = Shader.Find("DeadRoute/SilhouetteMask");
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static Material SilhouetteMaterial(string path, Color color)
+        {
+            var shader = Shader.Find("DeadRoute/Silhouette");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
                 ProjectSetup.EnsureFolder("Assets/_Project/Art/Materials");
-                material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-                AssetDatabase.CreateAsset(material, SilhouetteMaterialPath);
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
             }
-            material.SetColor("_BaseColor", new Color(0.35f, 0.85f, 1f, 1f));
+            material.shader = shader;
+            material.SetColor("_BaseColor", color);
             EditorUtility.SetDirty(material);
+            return material;
+        }
 
-            // Recria os efeitos do zero (lista e mapa de ids do renderer precisam ficar consistentes).
-            RemoveSilhouetteFeatures(rendererData);
-
-            // 1) Marca no stencil os pixels onde o jogador está visivel (desenho normal, profundidade normal).
-            var mask = Feature(rendererData, "PlayerSilhouetteMask");
-            var m = mask.settings;
-            m.Event = RenderPassEvent.AfterRenderingOpaques;
-            m.filterSettings.RenderQueueType = RenderQueueType.Opaque;
-            m.filterSettings.LayerMask = 1 << layer;
-            m.overrideMaterial = null;
-            m.overrideDepthState = true;
-            m.depthCompareFunction = CompareFunction.LessEqual;
-            m.enableWrite = false;
-            m.stencilSettings.overrideStencilState = true;
-            m.stencilSettings.stencilReference = 1;
-            m.stencilSettings.stencilCompareFunction = CompareFunction.Always;
-            m.stencilSettings.passOperation = StencilOp.Replace;
-            m.stencilSettings.failOperation = StencilOp.Keep;
-            m.stencilSettings.zFailOperation = StencilOp.Keep;
-
-            // 2) Silhueta só onde está atras de algo E nao foi marcado como visivel (evita aparecer no proprio corpo).
-            var feature = Feature(rendererData, "PlayerSilhouette");
+        /// <summary>Uma passada por camada: o shader faz ZTest Greater com Offset (sem mascara).</summary>
+        private static void AddSilhouette(UniversalRendererData rendererData, string name, int layerMask, Material material)
+        {
+            var feature = Feature(rendererData, name);
             var s = feature.settings;
             s.Event = RenderPassEvent.AfterRenderingOpaques;
             s.filterSettings.RenderQueueType = RenderQueueType.Opaque;
-            s.filterSettings.LayerMask = 1 << layer;
+            s.filterSettings.LayerMask = layerMask;
             s.overrideMaterial = material;
             s.overrideMaterialPassIndex = 0;
-            s.overrideDepthState = true;
-            s.depthCompareFunction = CompareFunction.Greater;
-            s.enableWrite = false;
-            s.stencilSettings.overrideStencilState = true;
-            s.stencilSettings.stencilReference = 1;
-            s.stencilSettings.stencilCompareFunction = CompareFunction.NotEqual;
-            s.stencilSettings.passOperation = StencilOp.Keep;
-            s.stencilSettings.failOperation = StencilOp.Keep;
-            s.stencilSettings.zFailOperation = StencilOp.Keep;
-
-            SyncFeatureMap(rendererData);
-            EditorUtility.SetDirty(mask);
+            s.overrideDepthState = false; // o shader define ZTest Greater/ZWrite Off/Offset
+            s.stencilSettings.overrideStencilState = false;
             EditorUtility.SetDirty(feature);
-            EditorUtility.SetDirty(rendererData);
-            AssetDatabase.SaveAssets();
+        }
+
+        internal static int EnsureLayer(string name)
+        {
+            var existing = LayerMask.NameToLayer(name);
+            if (existing >= 0) return existing;
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            var layers = tagManager.FindProperty("layers");
+            for (var i = 8; i < layers.arraySize; i++)
+            {
+                var layer = layers.GetArrayElementAtIndex(i);
+                if (!string.IsNullOrEmpty(layer.stringValue)) continue;
+                layer.stringValue = name;
+                tagManager.ApplyModifiedPropertiesWithoutUndo();
+                return i;
+            }
+            Debug.LogWarning("[Dead Route] Sem camada livre para " + name);
+            return -1;
         }
 
         private static void RemoveSilhouetteFeatures(UniversalRendererData rendererData)

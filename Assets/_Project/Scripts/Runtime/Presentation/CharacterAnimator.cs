@@ -27,6 +27,9 @@ namespace DeadRoute.Presentation
         private static readonly int HitHash = Animator.StringToHash("Hit");
         private static readonly int TurnHash = Animator.StringToHash("Turn");
 
+        [Tooltip("Zumbi: camada da silhueta usada só enquanto ha cenario entre a camera e ele (-1 = nunca).")]
+        [SerializeField] private int occludedLayer = -1;
+
         [Tooltip("Giro maximo do tronco em relacao as pernas (graus).")]
         [SerializeField] private float maxSpineTwist = 110f;
 
@@ -58,6 +61,12 @@ namespace DeadRoute.Presentation
         private Transform[] _spine;
         private float _lastYaw;
         private float _turnRate;
+        private Renderer[] _bodyRenderers;
+        private int _aliveLayer = -1;
+        private bool _shownDead;
+        private bool _occluded;
+        private float _nextOcclusionCheck;
+        private static readonly RaycastHit[] OcclusionHits = new RaycastHit[8];
 
         private void Awake()
         {
@@ -136,6 +145,9 @@ namespace DeadRoute.Presentation
             _weaponRenderers = _weapons != null ? _animator.GetComponentsInChildren<Renderer>(true) : null;
             _socket = FindDeep(_animator.transform, "WeaponSocket");
             _humanoid = _animator.isHuman;
+            _bodyRenderers = _animator.GetComponentsInChildren<Renderer>(true);
+            _aliveLayer = _bodyRenderers.Length > 0 ? _bodyRenderers[0].gameObject.layer : -1;
+            _shownDead = false;
             if (_humanoid && _player != null)
             {
                 var list = new System.Collections.Generic.List<Transform>();
@@ -184,6 +196,7 @@ namespace DeadRoute.Presentation
             if (_zombie != null)
             {
                 _animator.SetBool(DeadHash, _zombie.IsDead);
+                UpdateOcclusion();
                 if (Time.time >= _nextAttackCheck)
                 {
                     _nextAttackCheck = Time.time + 0.2f;
@@ -194,6 +207,7 @@ namespace DeadRoute.Presentation
 
             if (_health != null)
             {
+                UpdateOcclusion();
                 _animator.SetBool(DeadHash, _health.State == LifeState.Dead);
                 _animator.SetBool(DownedHash, _health.State == LifeState.Downed);
                 // Reacao a dano (pela vida que chega da rede).
@@ -224,6 +238,43 @@ namespace DeadRoute.Presentation
             {
                 _spine[i].rotation = Quaternion.AngleAxis(part, Vector3.up) * _spine[i].rotation;
             }
+        }
+
+        // Silhueta só para zumbi vivo com cenario entre a camera e ele (checado a cada 0,25 s, defasado por zumbi).
+        private void UpdateOcclusion()
+        {
+            if (occludedLayer < 0 || _bodyRenderers == null) return;
+            var dead = _zombie != null ? _zombie.IsDead : _health != null && _health.State == LifeState.Dead;
+            var occluded = _occluded;
+            if (dead) occluded = false;
+            else if (Time.time >= _nextOcclusionCheck)
+            {
+                _nextOcclusionCheck = Time.time + 0.25f + Random.value * 0.05f;
+                occluded = IsBehindScenery();
+            }
+            if (occluded == _occluded && _shownDead == dead) return;
+            _occluded = occluded;
+            _shownDead = dead;
+            var layer = occluded ? occludedLayer : _aliveLayer;
+            for (var i = 0; i < _bodyRenderers.Length; i++) _bodyRenderers[i].gameObject.layer = layer;
+        }
+
+        private bool IsBehindScenery()
+        {
+            var cam = Camera.main;
+            if (cam == null) return false;
+            var target = transform.position + Vector3.up * 1.1f;
+            var from = cam.transform.position;
+            var delta = target - from;
+            var count = Physics.RaycastNonAlloc(from, delta.normalized, OcclusionHits, delta.magnitude - 0.4f, ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                var col = OcclusionHits[i].collider;
+                // Outros personagens nao contam como cenario.
+                if (col.GetComponentInParent<ZombieAgent>() != null || col.GetComponentInParent<PlayerHealth>() != null) continue;
+                return true;
+            }
+            return false;
         }
 
         private bool NearLivingPlayer()

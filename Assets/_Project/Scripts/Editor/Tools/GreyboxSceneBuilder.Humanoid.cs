@@ -323,9 +323,7 @@ namespace DeadRoute.EditorTools
             if (weapons)
             {
                 AddWeaponSocket(instance, animator);
-                // Jogador: silhueta quando fica atras de predios.
-                var silhouette = EnsureSilhouetteLayer();
-                if (silhouette >= 0) SetLayerRecursive(instance, silhouette);
+                // Jogador: silhueta só quando ha cenario entre a camera e ele (CharacterAnimator troca a camada).
             }
             instance.SetActive(active);
             return animator;
@@ -397,6 +395,10 @@ namespace DeadRoute.EditorTools
                 if (a != null) variants.Add(a);
             }
             SetVariants(root, variants.ToArray());
+            var anim = root.GetComponent<DeadRoute.Presentation.CharacterAnimator>();
+            var aso = new SerializedObject(anim);
+            aso.FindProperty("occludedLayer").intValue = EnsureLayer(SilhouetteLayerName);
+            aso.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static string SyntyEnemy(string name) => name switch
@@ -419,7 +421,15 @@ namespace DeadRoute.EditorTools
             var tint = EnemyTint(name);
             Color? tintOrNull = tint == Color.white ? null : tint;
             var animator = AddSyntyCharacter(visual, SyntyEnemy(name), _humanoidZombie, tintOrNull, "Synty_Zombie_" + name, false, true, false);
-            if (animator != null) SetVariants(root, new[] { animator });
+            if (animator == null) return;
+            // Silhueta vermelha atras de predios: o CharacterAnimator troca para esta camada só quando ha cenario
+            // entre a camera e o zumbi (zumbis a vista nao custam desenho extra).
+            var enemyLayer = EnsureLayer(EnemySilhouetteLayerName);
+            SetVariants(root, new[] { animator });
+            var anim = root.GetComponent<DeadRoute.Presentation.CharacterAnimator>();
+            var aso = new SerializedObject(anim);
+            aso.FindProperty("occludedLayer").intValue = enemyLayer;
+            aso.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }
