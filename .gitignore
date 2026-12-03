@@ -43,3 +43,10 @@ mono_crash.*.json
 /[Aa]ssets/_Recovery/
 /[Aa]ssets/_Recovery.meta
 /[Aa]ssets/Synty.meta
+
+# Iluminacao gerada automaticamente pelo editor ao abrir as cenas
+Assets/_Project/Scenes/*/
+Assets/_Project/Scenes/Fase1_BairroPerdido.meta
+Assets/_Project/Scenes/Greybox_Test.meta
+Assets/_Project/Scenes/Boot.meta
+Assets/_Project/Scenes/Lobby.meta
