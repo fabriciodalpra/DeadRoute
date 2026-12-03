@@ -10,3 +10,7 @@
 Só os modelos FBX, a textura `colormap.png` e a licença de cada pacote foram copiados. CC0 não exige crédito,
 mas os créditos do jogo vão citar "Kenney (www.kenney.nl)" e "Quaternius (quaternius.com)". Da Quaternius foram
 copiados só os FBX (personagens, zumbis, veículos, armas, cenário), o atlas `Zombie_Atlas.png` e a licença.
+
+| Universal Animation Library Pro (v3.0) | Quaternius | CC0 1.0 | https://quaternius.itch.io/universal-animation-library | `Quaternius/UAL` (FBX fora do git) e `_Project/Art/Animations/UAL` |
+
+Arte paga (não vai para o repositório público): POLYGON Apocalypse Pack (Synty Studios), em `Assets/Synty/`.

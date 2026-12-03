@@ -32,3 +32,14 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]creenshots.meta
 /.utmp/
 mono_crash.*.json
+
+# Biblioteca de animacoes UAL (68 MB): fora do git; os clipes usados sao extraidos para Assets/_Project/Art/Animations
+/[Aa]ssets/ThirdParty/Quaternius/UAL/*.fbx
+/[Aa]ssets/ThirdParty/Quaternius/UAL/*.fbx.meta
+# Malhas derivadas do Synty (geradas pelo construtor de cenas)
+/[Aa]ssets/_Project/Art/Generated/Synty/
+/[Aa]ssets/_Project/Art/Generated/Synty.meta
+# Cena de recuperacao do editor depois de travar
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
+/[Aa]ssets/Synty.meta

@@ -4,6 +4,23 @@ Pacote alvo: **POLYGON Apocalypse Pack (Synty)** —
 https://assetstore.unity.com/packages/3d/environments/urban/polygon-apocalypse-pack-art-by-synty-154193
 Compra planejada no início do M3. Até lá, tudo é greybox.
 
+## Synty POLYGON Apocalypse (D20) — em uso
+
+- Pasta `Assets/Synty/` (comprado; **fora do git**, `.gitignore`). Quem clonar o repositório precisa importar o pacote
+  pela Unity e rodar **Dead Route > 3** para gerar cenas e prefabs. Sem o Synty, o gerador usa Kenney + Quaternius.
+- Animações: Quaternius **Universal Animation Library Pro** (CC0). O `UAL1.fbx` (68 MB) vai em
+  `Assets/ThirdParty/Quaternius/UAL/` (fora do git); os 21 clipes usados ficam em `Assets/_Project/Art/Animations/UAL`
+  (no git) e bastam para gerar os controllers.
+- `GreyboxSceneBuilder.Synty.cs`: casas (House_01–03), lojas pequenas nos quiosques, lanchonete (Diner) como loja do
+  posto, bombas, prédios da cidade no trecho C, carcaças de carro, asfalto nas ruas, casas/árvores/prédios fora dos muros.
+  Instâncias desempacotadas e **sem colisores** (a colisão é do greybox); o pacote não é alterado.
+- `GreyboxSceneBuilder.Humanoid.cs`: jogadores = Soldier Male, Mechanic Female, Biker Male, Scout Female (um por id);
+  zumbis = os 4 zumbis do Synty, especiais tingidos (`Art/Materials/Synty_Zombie_*`). Controller do jogador com
+  pernas em 8 direções (`MoveX/MoveZ` locais) e camada do tronco (mira, tiro, recarga, golpe, dano); zumbi com
+  andar/correr/atacar/morrer. Armas Synty por categoria num `WeaponSocket` na mão direita.
+- `GreyboxSceneBuilder.CombineSkin.cs`: junta cabelo/barba/acessórios ao corpo e remove as 29 malhas desligadas que
+  o prefab Synty carrega. Medido: 42 zumbis na tela = ~105 draw calls, ~214 mil triângulos (perfil Alto).
+
 ## Arte gratuita provisória (D17)
 
 - `Assets/ThirdParty/Kenney/` (CC0): City Kit Suburban, City Kit Commercial, Modular Buildings — só FBX + `colormap.png`.

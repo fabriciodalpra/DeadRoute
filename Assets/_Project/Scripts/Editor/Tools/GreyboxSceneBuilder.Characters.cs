@@ -262,6 +262,12 @@ namespace DeadRoute.EditorTools
         /// <summary>Jogador: 4 aparencias (uma por id), capsula do greybox escondida.</summary>
         private static void ApplyPlayerModels(GameObject root)
         {
+            if (HasSyntyCharacters())
+            {
+                if (_humanoidPlayer == null) PrepareHumanoid();
+                ApplySyntyPlayerModels(root);
+                return;
+            }
             if (!HasQuaternius()) return;
             var visual = root.transform.Find("Visual");
             foreach (Transform child in visual)
@@ -280,6 +286,12 @@ namespace DeadRoute.EditorTools
         /// <summary>Zumbi/especial: troca a malha cinza pelo modelo (escala do Visual dá a silhueta).</summary>
         private static void ApplyEnemyModel(GameObject root, string model, Color tint, string materialName)
         {
+            if (HasSyntyCharacters())
+            {
+                if (_humanoidZombie == null) PrepareHumanoid();
+                ApplySyntyEnemyModel(root, materialName.Replace("Zombie_", ""));
+                return;
+            }
             if (!HasQuaternius()) return;
             var visual = root.transform.Find("Visual");
             var body = visual.Find("Body");

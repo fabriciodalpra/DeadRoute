@@ -1,0 +1,375 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace DeadRoute.EditorTools
+{
+    /// <summary>
+    /// Personagens Synty (Humanoid) animados com a Universal Animation Library da Quaternius (CC0).
+    /// O FBX da UAL (68 MB) fica fora do git: os clipes usados sao copiados para Assets/_Project/Art/Animations/UAL
+    /// (vao para o git), entao outra maquina com o Synty consegue gerar os prefabs sem o FBX.
+    /// Jogador: correr em 8 direcoes (pernas) + mirar/atirar/recarregar/golpe (tronco, mascara). Zumbi: andar,
+    /// correr, atacar, morrer. Armas Synty presas num encaixe na mao direita, uma por categoria.
+    /// </summary>
+    internal static partial class GreyboxSceneBuilder
+    {
+        private const string UalFbx = "Assets/ThirdParty/Quaternius/UAL/UAL1.fbx";
+        private const string UalFolder = "Assets/_Project/Art/Animations/UAL";
+        private const string UpperMaskPath = "Assets/_Project/Art/Animations/UpperBody.mask";
+        private const string SyntyCharacters = "Assets/Synty/PolygonApocalypse/Prefabs/Characters";
+        private const string SyntyGuns = "Assets/Synty/PolygonApocalypse/Prefabs/Weapons";
+
+        private static readonly string[] SyntyPlayerCharacters =
+            { "SM_Chr_Soldier_Male_01", "SM_Chr_Mechanic_Female_01", "SM_Chr_Biker_Male_01", "SM_Chr_Scout_Female_01" };
+
+        private static readonly (string clip, string name, bool loop)[] UalClips =
+        {
+            ("Idle_Loop", "Idle", true), ("Idle_Tired_Loop", "Idle_Tired", true), ("Walk_Loop", "Walk", true),
+            ("Jog_Fwd_Loop", "Jog_Fwd", true), ("Jog_Bwd_Loop", "Jog_Bwd", true), ("Jog_Left_Loop", "Jog_Left", true),
+            ("Jog_Right_Loop", "Jog_Right", true), ("Jog_Fwd_L_Loop", "Jog_Fwd_L", true), ("Jog_Fwd_R_Loop", "Jog_Fwd_R", true),
+            ("Jog_Bwd_L_Loop", "Jog_Bwd_L", true), ("Jog_Bwd_R_Loop", "Jog_Bwd_R", true), ("Sprint_Loop", "Sprint", true),
+            ("Pistol_Aim_Neutral", "Aim", true), ("Pistol_Shoot", "Shoot", false), ("Pistol_Reload", "Reload", false),
+            ("Sword_Attack", "Swing", false), ("Punch_Cross", "ZombieAttack", true), ("Hit_Chest", "Hit", false),
+            ("Death01", "Death", false), ("Death02", "Death_B", false), ("Crawl_Idle_Loop", "Downed", true),
+        };
+
+        private static readonly (string category, string prefab)[] SyntyWeaponModels =
+        {
+            ("Pistol", "Guns/SM_Wep_Pistol_01"), ("HeavyPistol", "Guns/SM_Wep_Revolver_01"), ("Smg", "Guns/SM_Wep_SubMGun_01"),
+            ("Shotgun", "Guns/SM_Wep_Shotgun_01"), ("AssaultRifle", "Guns/SM_Wep_AssaultRifle_01"),
+            ("PrecisionRifle", "Guns/SM_Wep_SniperRifle_01"), ("Melee", "Melee/SM_Wep_Bat_Wood_01"),
+        };
+
+        private static bool HasSyntyCharacters() => AssetDatabase.IsValidFolder(SyntyCharacters) && UalReady();
+
+        private static bool UalReady() =>
+            AssetDatabase.LoadAssetAtPath<AnimationClip>($"{UalFolder}/UAL_Idle.anim") != null
+            || AssetDatabase.LoadAssetAtPath<GameObject>(UalFbx) != null;
+
+        /// <summary>Copia os clipes usados do FBX da UAL para .anim (com loop e pose travada).</summary>
+        private static void ExtractUalClips()
+        {
+            var sources = new Dictionary<string, AnimationClip>();
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(UalFbx))
+            {
+                if (o is AnimationClip c && !c.name.StartsWith("__preview")) sources[ClipAction(c.name)] = c;
+            }
+            if (sources.Count == 0) return; // sem o FBX: usa os .anim ja extraidos
+            ProjectSetup.EnsureFolder(UalFolder);
+            foreach (var (clip, name, loop) in UalClips)
+            {
+                var path = $"{UalFolder}/UAL_{name}.anim";
+                if (AssetDatabase.LoadAssetAtPath<AnimationClip>(path) != null) continue;
+                if (!sources.TryGetValue(clip, out var src)) { Debug.LogWarning("[Dead Route] UAL sem o clipe " + clip); continue; }
+                var copy = new AnimationClip();
+                EditorUtility.CopySerialized(src, copy);
+                copy.name = "UAL_" + name;
+                var settings = AnimationUtility.GetAnimationClipSettings(copy);
+                settings.loopTime = loop;
+                settings.loopBlendOrientation = true;
+                settings.loopBlendPositionY = true;
+                settings.loopBlendPositionXZ = true;
+                settings.keepOriginalOrientation = true;
+                settings.keepOriginalPositionY = true;
+                settings.keepOriginalPositionXZ = true;
+                AnimationUtility.SetAnimationClipSettings(copy, settings);
+                AssetDatabase.CreateAsset(copy, path);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static AnimationClip Ual(string name) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{UalFolder}/UAL_{name}.anim");
+
+        private static AvatarMask UpperBodyMask()
+        {
+            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(UpperMaskPath);
+            if (mask != null) return mask;
+            mask = new AvatarMask();
+            for (var i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
+            {
+                var part = (AvatarMaskBodyPart)i;
+                var upper = part is AvatarMaskBodyPart.Body or AvatarMaskBodyPart.Head or AvatarMaskBodyPart.LeftArm
+                    or AvatarMaskBodyPart.RightArm or AvatarMaskBodyPart.LeftFingers or AvatarMaskBodyPart.RightFingers
+                    or AvatarMaskBodyPart.LeftHandIK or AvatarMaskBodyPart.RightHandIK;
+                mask.SetHumanoidBodyPartActive(part, upper);
+            }
+            AssetDatabase.CreateAsset(mask, UpperMaskPath);
+            return mask;
+        }
+
+        private static void AddParams(AnimatorController c)
+        {
+            foreach (var (n, t) in new[] { ("Speed", AnimatorControllerParameterType.Float), ("MoveX", AnimatorControllerParameterType.Float),
+                         ("MoveZ", AnimatorControllerParameterType.Float), ("Dead", AnimatorControllerParameterType.Bool),
+                         ("Downed", AnimatorControllerParameterType.Bool), ("Armed", AnimatorControllerParameterType.Bool),
+                         ("Attacking", AnimatorControllerParameterType.Bool), ("Reloading", AnimatorControllerParameterType.Bool),
+                         ("Swing", AnimatorControllerParameterType.Trigger), ("Fire", AnimatorControllerParameterType.Trigger),
+                         ("Hit", AnimatorControllerParameterType.Trigger) })
+            {
+                c.AddParameter(n, t);
+            }
+        }
+
+        private static AnimatorStateTransition Trans(AnimatorState from, AnimatorState to, float duration, params (AnimatorConditionMode, string)[] conditions)
+        {
+            var t = from.AddTransition(to);
+            t.hasExitTime = false;
+            t.duration = duration;
+            foreach (var (mode, p) in conditions) t.AddCondition(mode, 0f, p);
+            return t;
+        }
+
+        private static AnimatorStateTransition ExitBack(AnimatorState from, AnimatorState to, float exitTime = 0.9f)
+        {
+            var t = from.AddTransition(to);
+            t.hasExitTime = true;
+            t.exitTime = exitTime;
+            t.duration = 0.12f;
+            return t;
+        }
+
+        private static void DeathAndDowned(AnimatorStateMachine sm, AnimatorState move, bool downed)
+        {
+            var death = sm.AddState("Death");
+            death.motion = Ual("Death");
+            var toDeath = sm.AddAnyStateTransition(death);
+            toDeath.AddCondition(AnimatorConditionMode.If, 0f, "Dead");
+            toDeath.canTransitionToSelf = false;
+            toDeath.duration = 0.1f;
+            Trans(death, move, 0f, (AnimatorConditionMode.IfNot, "Dead"));
+            if (!downed) return;
+            var down = sm.AddState("Downed");
+            down.motion = Ual("Downed");
+            var toDown = sm.AddAnyStateTransition(down);
+            toDown.AddCondition(AnimatorConditionMode.If, 0f, "Downed");
+            toDown.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
+            toDown.canTransitionToSelf = false;
+            toDown.duration = 0.2f;
+            Trans(down, move, 0.25f, (AnimatorConditionMode.IfNot, "Downed"));
+        }
+
+        /// <summary>Jogador: pernas em 8 direcoes (MoveX/MoveZ locais) + camada do tronco (mira, tiro, recarga, golpe).</summary>
+        private static RuntimeAnimatorController BuildHumanoidPlayerController()
+        {
+            ProjectSetup.EnsureFolder(AnimatorFolder);
+            var path = $"{AnimatorFolder}/Humanoid_Player.controller";
+            AssetDatabase.DeleteAsset(path);
+            var c = AnimatorController.CreateAnimatorControllerAtPath(path);
+            AddParams(c);
+            var sm = c.layers[0].stateMachine;
+
+            var move = c.CreateBlendTreeInController("Move", out var tree, 0);
+            tree.blendType = BlendTreeType.FreeformDirectional2D;
+            tree.blendParameter = "MoveX";
+            tree.blendParameterY = "MoveZ";
+            tree.AddChild(Ual("Idle"), Vector2.zero);
+            tree.AddChild(Ual("Jog_Fwd"), new Vector2(0f, 1f));
+            tree.AddChild(Ual("Jog_Bwd"), new Vector2(0f, -1f));
+            tree.AddChild(Ual("Jog_Left"), new Vector2(-1f, 0f));
+            tree.AddChild(Ual("Jog_Right"), new Vector2(1f, 0f));
+            tree.AddChild(Ual("Jog_Fwd_L"), new Vector2(-0.7f, 0.7f));
+            tree.AddChild(Ual("Jog_Fwd_R"), new Vector2(0.7f, 0.7f));
+            tree.AddChild(Ual("Jog_Bwd_L"), new Vector2(-0.7f, -0.7f));
+            tree.AddChild(Ual("Jog_Bwd_R"), new Vector2(0.7f, -0.7f));
+            sm.defaultState = move;
+            DeathAndDowned(sm, move, true);
+
+            // Tronco: mascara de cima, sobrescreve as pernas só nos bracos/coluna/cabeca.
+            c.AddLayer("UpperBody");
+            var layers = c.layers;
+            layers[1].avatarMask = UpperBodyMask();
+            layers[1].defaultWeight = 1f;
+            layers[1].blendingMode = AnimatorLayerBlendingMode.Override;
+            c.layers = layers;
+            var up = c.layers[1].stateMachine;
+            var empty = up.AddState("Empty");
+            up.defaultState = empty;
+            var aim = up.AddState("Aim");
+            aim.motion = Ual("Aim");
+            var shoot = up.AddState("Shoot");
+            shoot.motion = Ual("Shoot");
+            var reload = up.AddState("Reload");
+            reload.motion = Ual("Reload");
+            var swing = up.AddState("Swing");
+            swing.motion = Ual("Swing");
+            swing.speed = 1.6f;
+            var hit = up.AddState("Hit");
+            hit.motion = Ual("Hit");
+
+            Trans(empty, aim, 0.15f, (AnimatorConditionMode.If, "Armed"), (AnimatorConditionMode.IfNot, "Dead"), (AnimatorConditionMode.IfNot, "Downed"));
+            Trans(aim, empty, 0.15f, (AnimatorConditionMode.IfNot, "Armed"));
+            Trans(aim, empty, 0.1f, (AnimatorConditionMode.If, "Dead"));
+            Trans(aim, empty, 0.1f, (AnimatorConditionMode.If, "Downed"));
+            Trans(aim, shoot, 0.03f, (AnimatorConditionMode.If, "Fire"));
+            Trans(shoot, shoot, 0.02f, (AnimatorConditionMode.If, "Fire")).canTransitionToSelf = true;
+            ExitBack(shoot, aim, 0.6f);
+            Trans(aim, reload, 0.1f, (AnimatorConditionMode.If, "Reloading"));
+            Trans(reload, aim, 0.15f, (AnimatorConditionMode.IfNot, "Reloading"));
+            Trans(empty, swing, 0.05f, (AnimatorConditionMode.If, "Swing"));
+            Trans(aim, swing, 0.05f, (AnimatorConditionMode.If, "Swing"));
+            ExitBack(swing, empty, 0.85f);
+            Trans(empty, hit, 0.05f, (AnimatorConditionMode.If, "Hit"), (AnimatorConditionMode.IfNot, "Dead"));
+            Trans(aim, hit, 0.05f, (AnimatorConditionMode.If, "Hit"), (AnimatorConditionMode.IfNot, "Dead"));
+            ExitBack(hit, empty, 0.8f);
+
+            EditorUtility.SetDirty(c);
+            AssetDatabase.SaveAssets();
+            return c;
+        }
+
+        /// <summary>Zumbi: parado cansado, andar, correr, atacar (encostado), morte.</summary>
+        private static RuntimeAnimatorController BuildHumanoidZombieController()
+        {
+            ProjectSetup.EnsureFolder(AnimatorFolder);
+            var path = $"{AnimatorFolder}/Humanoid_Zombie.controller";
+            AssetDatabase.DeleteAsset(path);
+            var c = AnimatorController.CreateAnimatorControllerAtPath(path);
+            AddParams(c);
+            var sm = c.layers[0].stateMachine;
+            var move = c.CreateBlendTreeInController("Move", out var tree, 0);
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(Ual("Idle_Tired"), 0f);
+            tree.AddChild(Ual("Walk"), 1.3f);
+            tree.AddChild(Ual("Jog_Fwd"), 3.5f);
+            tree.AddChild(Ual("Sprint"), 6.5f);
+            sm.defaultState = move;
+            var attack = sm.AddState("Attack");
+            attack.motion = Ual("ZombieAttack");
+            Trans(move, attack, 0.15f, (AnimatorConditionMode.If, "Attacking"));
+            Trans(attack, move, 0.15f, (AnimatorConditionMode.IfNot, "Attacking"));
+            DeathAndDowned(sm, move, false);
+            EditorUtility.SetDirty(c);
+            AssetDatabase.SaveAssets();
+            return c;
+        }
+
+        private static RuntimeAnimatorController _humanoidPlayer, _humanoidZombie;
+
+        private static void PrepareHumanoid()
+        {
+            ExtractUalClips();
+            _humanoidPlayer = BuildHumanoidPlayerController();
+            _humanoidZombie = BuildHumanoidZombieController();
+        }
+
+        /// <summary>Material Synty do personagem com tinta (leitura dos especiais).</summary>
+        private static Material SyntyTint(Material source, string name, Color tint)
+        {
+            ProjectSetup.EnsureFolder(ArtMaterialFolder);
+            var path = $"{ArtMaterialFolder}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(source);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else mat.CopyPropertiesFromMaterial(source);
+            mat.SetColor("_BaseColor", tint);
+            mat.enableInstancing = true;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Animator AddSyntyCharacter(Transform visual, string prefabName, RuntimeAnimatorController controller,
+            Color? tint, string tintName, bool shadows, bool active, bool weapons)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{SyntyCharacters}/{prefabName}.prefab");
+            if (prefab == null) { Debug.LogWarning("[Dead Route] Synty: personagem nao encontrado " + prefabName); return null; }
+            var instance = InstantiateArt(prefab, visual);
+            instance.name = prefabName;
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+
+            var animator = instance.GetComponent<Animator>();
+            if (animator == null) animator = instance.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+
+            // O prefab Synty traz as malhas de todos os personagens (desligadas): remove as que nao aparecem.
+            foreach (var r in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!r.gameObject.activeSelf || !r.enabled) Object.DestroyImmediate(r.gameObject);
+            }
+
+            foreach (var r in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                if (tint.HasValue) r.sharedMaterial = SyntyTint(r.sharedMaterial, tintName, tint.Value);
+                r.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (r is SkinnedMeshRenderer smr) smr.quality = SkinQuality.Bone2;
+            }
+            CombineAttachments(instance, (tintName ?? prefabName) + "_Combined");
+            if (weapons) AddWeaponSocket(instance, animator);
+            instance.SetActive(active);
+            return animator;
+        }
+
+        /// <summary>Encaixe na mao direita alinhado com a frente do personagem na pose de mira; uma arma por categoria.</summary>
+        private static void AddWeaponSocket(GameObject character, Animator animator)
+        {
+            var hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (hand == null) return;
+            var aim = Ual("Aim");
+            if (aim != null) aim.SampleAnimation(character, 0f);
+            var socket = new GameObject("WeaponSocket").transform;
+            socket.SetParent(hand, false);
+            socket.SetPositionAndRotation(hand.position, Quaternion.LookRotation(character.transform.forward, Vector3.up));
+            socket.localPosition += new Vector3(0f, 0f, 0f);
+            foreach (var (category, prefabPath) in SyntyWeaponModels)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{SyntyGuns}/{prefabPath}.prefab");
+                if (prefab == null) continue;
+                var weapon = InstantiateArt(prefab, socket);
+                weapon.name = category;
+                weapon.transform.localPosition = Vector3.zero;
+                weapon.transform.localRotation = category == "Melee" ? Quaternion.Euler(-60f, 0f, 0f) : Quaternion.identity;
+                foreach (var r in weapon.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                weapon.SetActive(false);
+            }
+            // Volta a pose de bind (o prefab salva sem pose de animacao).
+            animator.Rebind();
+        }
+
+        private static void ApplySyntyPlayerModels(GameObject root)
+        {
+            var visual = root.transform.Find("Visual");
+            foreach (Transform child in visual)
+            {
+                if (child.TryGetComponent<Renderer>(out var r)) r.enabled = false;
+            }
+            var variants = new List<Animator>();
+            for (var i = 0; i < SyntyPlayerCharacters.Length; i++)
+            {
+                var a = AddSyntyCharacter(visual, SyntyPlayerCharacters[i], _humanoidPlayer, null, null, true, i == 0, true);
+                if (a != null) variants.Add(a);
+            }
+            SetVariants(root, variants.ToArray());
+        }
+
+        private static string SyntyEnemy(string name) => name switch
+        {
+            "Runner" => "SM_Chr_Zombie_Female_01",
+            "Brute" => "SM_Chr_Zombie_Male_02",
+            "Spitter" => "SM_Chr_Zombie_Female_02",
+            "Grabber" => "SM_Chr_Zombie_Male_01",
+            "Screamer" => "SM_Chr_Zombie_Female_01",
+            "Bloater" => "SM_Chr_Zombie_Male_02",
+            BossName => "SM_Chr_Zombie_Male_02",
+            _ => "SM_Chr_Zombie_Male_01",
+        };
+
+        private static void ApplySyntyEnemyModel(GameObject root, string name)
+        {
+            var visual = root.transform.Find("Visual");
+            var body = visual.Find("Body");
+            if (body != null && body.TryGetComponent<Renderer>(out var r)) r.enabled = false;
+            var tint = EnemyTint(name);
+            Color? tintOrNull = tint == Color.white ? null : tint;
+            var animator = AddSyntyCharacter(visual, SyntyEnemy(name), _humanoidZombie, tintOrNull, "Synty_Zombie_" + name, false, true, false);
+            if (animator != null) SetVariants(root, new[] { animator });
+        }
+    }
+}

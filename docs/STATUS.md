@@ -77,6 +77,9 @@
   tentativas, sem causa confirmada). Rede de segurança no `SessionManager`: depois de cada troca de cena e a cada
   2 s o host recria o jogador de quem estiver sem (aviso no log). Testado removendo o jogador de propósito.
   Bots não passam mais pílula em vai e volta.
+- **Synty integrado (2026-12-03, D20):** cenário da Fase 1 e personagens Synty animados com a UAL Pro; armas Synty na
+  mão; 1 draw call por zumbi. Testado em Play: correr em diagonal para trás atirando para frente, horda de 42 zumbis
+  (~105 draw calls). Pendente: muros ainda cinza; Greybox_Test continua com a Kenney; refazer build Mac/APK com o Synty.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

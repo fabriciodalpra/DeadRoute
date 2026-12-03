@@ -20,6 +20,14 @@ namespace DeadRoute.Presentation
         private static readonly int ArmedHash = Animator.StringToHash("Armed");
         private static readonly int AttackingHash = Animator.StringToHash("Attacking");
         private static readonly int SwingHash = Animator.StringToHash("Swing");
+        private static readonly int MoveXHash = Animator.StringToHash("MoveX");
+        private static readonly int MoveZHash = Animator.StringToHash("MoveZ");
+        private static readonly int FireHash = Animator.StringToHash("Fire");
+        private static readonly int ReloadingHash = Animator.StringToHash("Reloading");
+        private static readonly int HitHash = Animator.StringToHash("Hit");
+
+        [Tooltip("Velocidade que corresponde à corrida (blend 8 direcoes).")]
+        [SerializeField] private float runSpeed = 4.5f;
 
         [Tooltip("Aparencias possiveis (filhos do Visual). Jogador: uma por id do dono; zumbi: uma só.")]
         [SerializeField] private Animator[] variants;
@@ -37,6 +45,11 @@ namespace DeadRoute.Presentation
         private Renderer[] _weaponRenderers;
         private float _nextAttackCheck;
         private bool _attacking;
+        private bool _humanoid;
+        private Vector3 _localMove;
+        private Transform _socket;
+        private float _lastHealth = -1f;
+        private float _nextHit;
 
         private void Awake()
         {
@@ -50,7 +63,11 @@ namespace DeadRoute.Presentation
         {
             _lastPosition = transform.position;
             _speed = 0f;
-            if (_weapons != null) _weapons.Swung += OnSwung;
+            if (_weapons != null)
+            {
+                _weapons.Swung += OnSwung;
+                _weapons.Fired += OnFired;
+            }
             if (_animator != null)
             {
                 _animator.Rebind(); // zumbi saindo do pool: volta para a pose viva
@@ -60,7 +77,16 @@ namespace DeadRoute.Presentation
 
         private void OnDisable()
         {
-            if (_weapons != null) _weapons.Swung -= OnSwung;
+            if (_weapons != null)
+            {
+                _weapons.Swung -= OnSwung;
+                _weapons.Fired -= OnFired;
+            }
+        }
+
+        private void OnFired()
+        {
+            if (_animator != null && _humanoid) _animator.SetTrigger(FireHash);
         }
 
         private void OnSwung()
@@ -81,6 +107,8 @@ namespace DeadRoute.Presentation
             if (_animator == null) return false;
             _animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             _weaponRenderers = _weapons != null ? _animator.GetComponentsInChildren<Renderer>(true) : null;
+            _socket = FindDeep(_animator.transform, "WeaponSocket");
+            _humanoid = _animator.isHuman;
             _shownWeapon = byte.MaxValue;
             return true;
         }
@@ -97,6 +125,16 @@ namespace DeadRoute.Presentation
             if (instant > 20f) instant = 0f; // teleporte
             _speed = Mathf.Lerp(_speed, instant, 1f - Mathf.Exp(-dt * 10f));
             _animator.SetFloat(SpeedHash, _speed);
+            if (_humanoid && _health != null)
+            {
+                // Pernas em 8 direcoes: velocidade no espaco do personagem (corre para tras atirando para frente).
+                var local = transform.InverseTransformDirection(delta / dt) / Mathf.Max(0.1f, runSpeed);
+                if (local.sqrMagnitude > 1f) local.Normalize();
+                if (instant > 20f) local = Vector3.zero;
+                _localMove = Vector3.Lerp(_localMove, local, 1f - Mathf.Exp(-dt * 10f));
+                _animator.SetFloat(MoveXHash, _localMove.x);
+                _animator.SetFloat(MoveZHash, _localMove.z);
+            }
 
             if (_zombie != null)
             {
@@ -113,9 +151,21 @@ namespace DeadRoute.Presentation
             {
                 _animator.SetBool(DeadHash, _health.State == LifeState.Dead);
                 _animator.SetBool(DownedHash, _health.State == LifeState.Downed);
+                // Reacao a dano (pela vida que chega da rede).
+                var hp = _health.Health;
+                if (_lastHealth >= 0f && hp < _lastHealth - 2f && Time.time >= _nextHit && _health.State == LifeState.Alive)
+                {
+                    _nextHit = Time.time + 0.6f;
+                    _animator.SetTrigger(HitHash);
+                }
+                _lastHealth = hp;
             }
 
-            if (_weapons != null) UpdateWeapon();
+            if (_weapons != null)
+            {
+                UpdateWeapon();
+                _animator.SetBool(ReloadingHash, _weapons.Reloading);
+            }
         }
 
         private bool NearLivingPlayer()
@@ -139,6 +189,18 @@ namespace DeadRoute.Presentation
             var id = weapon != null ? weapon.Id : (byte)0;
             if (id == _shownWeapon || _weaponRenderers == null) return;
             _shownWeapon = id;
+            _animator.SetBool(ArmedHash, weapon != null && !weapon.IsMelee);
+            if (_socket != null)
+            {
+                // Personagem Synty: um filho por categoria no encaixe da mao.
+                var category = weapon != null ? weapon.Category.ToString() : null;
+                for (var i = 0; i < _socket.childCount; i++)
+                {
+                    var child = _socket.GetChild(i);
+                    child.gameObject.SetActive(child.name == category);
+                }
+                return;
+            }
             var wanted = weapon != null ? WeaponModelName(weapon) : null;
             for (var i = 0; i < _weaponRenderers.Length; i++)
             {
@@ -147,6 +209,17 @@ namespace DeadRoute.Presentation
                 r.enabled = r.name == wanted;
             }
             _animator.SetBool(ArmedHash, weapon != null && !weapon.IsMelee);
+        }
+
+        private static Transform FindDeep(Transform root, string name)
+        {
+            if (root.name == name) return root;
+            for (var i = 0; i < root.childCount; i++)
+            {
+                var found = FindDeep(root.GetChild(i), name);
+                if (found != null) return found;
+            }
+            return null;
         }
 
         private static string WeaponModelName(WeaponData weapon) => weapon.Category switch

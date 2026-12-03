@@ -68,6 +68,9 @@ namespace DeadRoute.Player
 
         /// <summary>Golpe corpo a corpo (em todos os aparelhos): animacao.</summary>
         public event System.Action Swung;
+
+        /// <summary>Disparo (em todos os aparelhos): animacao de tiro.</summary>
+        public event System.Action Fired;
         public WeaponData Equipped => Lookup(SlotWeaponId(EquippedSlot));
         /// <summary>Balas no pente; no corpo a corpo, golpes restantes ate quebrar.</summary>
         public int Magazine => EquippedSlot switch
@@ -515,6 +518,7 @@ namespace DeadRoute.Player
         private void DrawShot(WeaponData weapon, Vector3 origin, Vector3 aim, ushort seed)
         {
             PlayFireSound(weapon, origin);
+            Fired?.Invoke();
             var tracers = TracerPool.Instance;
             for (var i = 0; i < weapon.Pellets; i++)
             {

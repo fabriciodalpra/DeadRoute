@@ -66,9 +66,9 @@ Portão: **Fase 1 com cara de jogo pronto, aprovada em playtest.**
 
 - [ ] Comprar Polygon Apocalypse; importar e converter materiais para URP (ver `docs/ASSET_PIPELINE.md`)
 - [ ] Medir o grid dos módulos e ajustar greybox
-- [~] `Visual` de jogadores, zumbis, especiais, boss e carros com modelos Quaternius (CC0) animados (`CharacterAnimator`, controllers gerados); armas na mão pela arma equipada — testado no editor
+- [x] `Visual` de jogadores, zumbis, especiais e boss com personagens Synty animados (UAL Pro, Humanoid), armas Synty na mão; fallback Quaternius sem o Synty — testado em Play (corrida 8 direções com mira, tiro, horda de 42 zumbis). Antes: modelos Quaternius (CC0) animados (`CharacterAnimator`, controllers gerados); armas na mão pela arma equipada — testado no editor
 - [ ] Animações (Mixamo): locomoção 8 direções, camadas de arma, caído, reviver, escalada; Animation Rigging
-- [~] Cenário da Fase 1 com arte gratuita da Kenney (CC0) por cima do greybox (`GreyboxSceneBuilder.Dressing`); iluminação (sol, ambiente em 3 cores, neblina) e pós mobile (cor, vinheta; desligado no Baixo) — testado no editor
+- [~] Cenário da Fase 1 com Synty (casas, lojas, lanchonete do posto, carcaças, asfalto, fundo); muros ainda cinza. Antes: arte gratuita da Kenney (CC0) por cima do greybox (`GreyboxSceneBuilder.Dressing`); iluminação (sol, ambiente em 3 cores, neblina) e pós mobile (cor, vinheta; desligado no Baixo) — testado no editor
 - [~] Som: canais em código (no lugar do mixer), armas, zumbis, ambiente e música adaptativa procedurais (`Audio/GameAudio`) — testado no editor; sons reais (pacote/gravações) pendentes
 - [~] UI final: menu principal, sala, opções e pausa em UI Toolkit testados no editor (`MenuController`); HUD e resultados ainda em uGUI provisório
 - [x] Perfis de qualidade Baixo/Médio/Alto (`Core/GameSettings` + `Settings/DR_URP_Baixo/Medio/Alto`; automático pelo aparelho)

@@ -99,7 +99,7 @@ namespace DeadRoute.EditorTools
             var ky = (kx + kz) * 0.5f;
             if (maxHeight > 0f) ky = Mathf.Min(ky, maxHeight / bounds.size.y);
 
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            var instance = InstantiateArt(model, null);
             instance.name = "Visual";
             var rotation = Quaternion.Euler(0f, yaw, 0f);
             // Escala no espaco do modelo (antes do giro): eixo X do modelo cobre a pegada X ou Z conforme o giro.
@@ -124,7 +124,7 @@ namespace DeadRoute.EditorTools
             var bounds = ModelBounds(model);
             var swapped = Mathf.RoundToInt(Mathf.Repeat(yaw, 360f) / 90f) % 2 == 1;
             var k = height > 0f ? height / bounds.size.y : width / (swapped ? bounds.size.z : bounds.size.x);
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+            var instance = InstantiateArt(model, parent);
             var rotation = Quaternion.Euler(0f, yaw, 0f);
             instance.transform.SetPositionAndRotation(
                 new Vector3(center.x, -bounds.min.y * k, center.z) - rotation * new Vector3(bounds.center.x, 0f, bounds.center.z) * k, rotation);
@@ -153,6 +153,11 @@ namespace DeadRoute.EditorTools
 
         private static void DressFase1(Transform level)
         {
+            if (HasSynty())
+            {
+                DressFase1Synty(level);
+                return;
+            }
             if (!HasKenney())
             {
                 Debug.Log("[Dead Route] Sem Assets/ThirdParty/Kenney: Fase 1 fica no greybox.");
