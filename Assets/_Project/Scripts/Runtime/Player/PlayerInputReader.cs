@@ -26,7 +26,7 @@ namespace DeadRoute.Player
         [Range(0.2f, 1f)] [SerializeField] private float aimFireThreshold = 0.6f;
         private bool _wasFiring;
         [Tooltip("Celular: dedo pousado no analogico de mira por este tempo atira mesmo sem arrastar (mira assistida).")]
-        [Min(0.1f)] [SerializeField] private float holdToFireSeconds = 0.7f; // 2 s demorava demais (pedido do Fabricio)
+        [Min(0.1f)] [SerializeField] private float holdToFireSeconds = 0.25f; // encostar e segurar já atira (2 s e 0,7 s demoravam demais)
 
         public Vector2 Move { get; private set; }
         public Vector2 AimStick { get; private set; }

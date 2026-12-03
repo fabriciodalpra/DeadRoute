@@ -24,7 +24,7 @@ namespace DeadRoute.UI
         private static float _aimHoldStartedAt = -1f;
 
         /// <summary>Tempo segurando para atirar sem mexer (o leitor de input define; a bolinha mostra a contagem).</summary>
-        public static float HoldToFireSeconds { get; set; } = 0.7f;
+        public static float HoldToFireSeconds { get; set; } = 0.25f;
 
         /// <summary>Segundos com o dedo pousado no analogico de mira (0 se solto).</summary>
         public static float AimHoldSeconds => _aimHoldStartedAt < 0f ? 0f : Time.unscaledTime - _aimHoldStartedAt;

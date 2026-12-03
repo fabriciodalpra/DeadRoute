@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &138263756
+--- !u!1 &294991995
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,61 +127,16 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 138263758}
-  - component: {fileID: 138263757}
-  m_Layer: 0
-  m_Name: BootLoader
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &138263757
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 138263756}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8a6bcd6c91a34df68bc6e7b342f2cb3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Core.BootLoader
-  lobbyScene: Lobby
---- !u!4 &138263758
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 138263756}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &556544599
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 556544609}
-  - component: {fileID: 556544608}
-  - component: {fileID: 556544607}
-  - component: {fileID: 556544606}
-  - component: {fileID: 556544605}
-  - component: {fileID: 556544604}
-  - component: {fileID: 556544603}
-  - component: {fileID: 556544602}
-  - component: {fileID: 556544601}
-  - component: {fileID: 556544600}
+  - component: {fileID: 294992005}
+  - component: {fileID: 294992004}
+  - component: {fileID: 294992003}
+  - component: {fileID: 294992002}
+  - component: {fileID: 294992001}
+  - component: {fileID: 294992000}
+  - component: {fileID: 294991999}
+  - component: {fileID: 294991998}
+  - component: {fileID: 294991997}
+  - component: {fileID: 294991996}
   m_Layer: 0
   m_Name: Session
   m_TagString: Untagged
@@ -189,50 +144,50 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &556544600
+--- !u!114 &294991996
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 19ebf271315b04d6db335274040c3deb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Dev.PerfProbe
   interval: 5
---- !u!114 &556544601
+--- !u!114 &294991997
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb9d88c3cbf1249c2b1e67f15f9700f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Dev.DevAutoConnect
---- !u!114 &556544602
+--- !u!114 &294991998
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e110c0bcc07f4a62806c29d876996d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.UI.DevHealthHUD
---- !u!114 &556544603
+--- !u!114 &294991999
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
@@ -257,13 +212,13 @@ MonoBehaviour:
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6
---- !u!114 &556544604
+--- !u!114 &294992000
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
@@ -272,37 +227,37 @@ MonoBehaviour:
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
---- !u!114 &556544605
+--- !u!114 &294992001
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 19a262b6730584c1d8c43dcf7cf6d701, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Net.FriendsManager
---- !u!114 &556544606
+--- !u!114 &294992002
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a9376d2604bb74024aa36ac80157e27d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.UI.MenuController
---- !u!114 &556544607
+--- !u!114 &294992003
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
@@ -319,13 +274,13 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &556544608
+--- !u!114 &294992004
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1d218f59cb35a473f844b882070e4afa, type: 3}
@@ -333,13 +288,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Net.SessionManager
   firstLevelScene: Fase1_BairroPerdido
   lobbyScene: Lobby
---- !u!4 &556544609
+--- !u!4 &294992005
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556544599}
+  m_GameObject: {fileID: 294991995}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -348,7 +303,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &565886771
+--- !u!1 &306043314
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -356,35 +311,35 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 565886773}
-  - component: {fileID: 565886772}
+  - component: {fileID: 306043316}
+  - component: {fileID: 306043315}
   m_Layer: 0
-  m_Name: GameAudio
+  m_Name: BootLoader
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &565886772
+--- !u!114 &306043315
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 565886771}
+  m_GameObject: {fileID: 306043314}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f14dbd81406224713bc7058746117d51, type: 3}
+  m_Script: {fileID: 11500000, guid: d8a6bcd6c91a34df68bc6e7b342f2cb3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Audio.GameAudio
-  data: {fileID: 11400000, guid: f9320448ffc284e6385492b9baf53384, type: 2}
---- !u!4 &565886773
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Core.BootLoader
+  lobbyScene: Lobby
+--- !u!4 &306043316
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 565886771}
+  m_GameObject: {fileID: 306043314}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -393,7 +348,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &567683954
+--- !u!1 &996139122
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -401,9 +356,63 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 567683957}
-  - component: {fileID: 567683956}
-  - component: {fileID: 567683955}
+  - component: {fileID: 996139124}
+  - component: {fileID: 996139123}
+  m_Layer: 0
+  m_Name: GameSettings
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &996139123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 996139122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0358459eb434b2992d23fa84e9b21f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Core.GameSettings
+  gpuBudgetMs: 30
+  downgradeAfterSeconds: 6
+  tiers:
+  - {fileID: 11400000, guid: 9eb9890e155684a198aa4944687978bc, type: 2}
+  - {fileID: 11400000, guid: 82282c3c1331047898a3dc6d75895a0f, type: 2}
+  - {fileID: 11400000, guid: 16e59c9ba10d84a748aac399a6dcf9ec, type: 2}
+  meshLodThresholds:
+  - 10
+  - 6
+  - 3
+--- !u!4 &996139124
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 996139122}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1435309643
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1435309646}
+  - component: {fileID: 1435309645}
+  - component: {fileID: 1435309644}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -411,13 +420,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &567683955
+--- !u!114 &1435309644
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 567683954}
+  m_GameObject: {fileID: 1435309643}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6960e84d07fb87f47956e7a81d71c4e6, type: 3}
@@ -442,13 +451,13 @@ MonoBehaviour:
     PacketDelayMS: 0
     PacketJitterMS: 0
     PacketDropRate: 0
---- !u!114 &567683956
+--- !u!114 &1435309645
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 567683954}
+  m_GameObject: {fileID: 1435309643}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 593a2fe42fa9d37498c96f9a383b6521, type: 3}
@@ -457,7 +466,7 @@ MonoBehaviour:
   NetworkManagerExpanded: 0
   NetworkConfig:
     ProtocolVersion: 0
-    NetworkTransport: {fileID: 567683955}
+    NetworkTransport: {fileID: 1435309644}
     PlayerPrefab: {fileID: 2594477767969342634, guid: 88b9ebd8353da41b09f3baf62d59fa96, type: 3}
     Prefabs:
       NetworkPrefabsLists:
@@ -484,13 +493,13 @@ MonoBehaviour:
     OldPrefabList: []
   RunInBackground: 1
   LogLevel: 1
---- !u!4 &567683957
+--- !u!4 &1435309646
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 567683954}
+  m_GameObject: {fileID: 1435309643}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -499,7 +508,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &713379831
+--- !u!1 &1541271560
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -507,44 +516,35 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 713379833}
-  - component: {fileID: 713379832}
+  - component: {fileID: 1541271562}
+  - component: {fileID: 1541271561}
   m_Layer: 0
-  m_Name: GameSettings
+  m_Name: GameAudio
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &713379832
+--- !u!114 &1541271561
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 713379831}
+  m_GameObject: {fileID: 1541271560}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b0358459eb434b2992d23fa84e9b21f, type: 3}
+  m_Script: {fileID: 11500000, guid: f14dbd81406224713bc7058746117d51, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Core.GameSettings
-  gpuBudgetMs: 30
-  downgradeAfterSeconds: 6
-  tiers:
-  - {fileID: 11400000, guid: 9eb9890e155684a198aa4944687978bc, type: 2}
-  - {fileID: 11400000, guid: 82282c3c1331047898a3dc6d75895a0f, type: 2}
-  - {fileID: 11400000, guid: 16e59c9ba10d84a748aac399a6dcf9ec, type: 2}
-  meshLodThresholds:
-  - 10
-  - 6
-  - 3
---- !u!4 &713379833
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Audio.GameAudio
+  data: {fileID: 11400000, guid: f9320448ffc284e6385492b9baf53384, type: 2}
+--- !u!4 &1541271562
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 713379831}
+  m_GameObject: {fileID: 1541271560}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -553,7 +553,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1150430677
+--- !u!1 &1838783539
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -561,8 +561,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1150430679}
-  - component: {fileID: 1150430678}
+  - component: {fileID: 1838783541}
+  - component: {fileID: 1838783540}
   m_Layer: 0
   m_Name: GameRules
   m_TagString: Untagged
@@ -570,13 +570,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1150430678
+--- !u!114 &1838783540
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1150430677}
+  m_GameObject: {fileID: 1838783539}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f66d43a76a75648dda7c0a284473ad7a, type: 3}
@@ -584,13 +584,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Core.GameRules
   registry: {fileID: 11400000, guid: aa837d84e3ec24d07b2311b48b3de5c7, type: 2}
   dropPrefab: {fileID: 1729088943977265130, guid: 2fa945321f7294641b999ab57136b456, type: 3}
---- !u!4 &1150430679
+--- !u!4 &1838783541
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1150430677}
+  m_GameObject: {fileID: 1838783539}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -603,9 +603,9 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 567683957}
-  - {fileID: 556544609}
-  - {fileID: 1150430679}
-  - {fileID: 565886773}
-  - {fileID: 713379833}
-  - {fileID: 138263758}
+  - {fileID: 1435309646}
+  - {fileID: 294992005}
+  - {fileID: 1838783541}
+  - {fileID: 1541271562}
+  - {fileID: 996139124}
+  - {fileID: 306043316}

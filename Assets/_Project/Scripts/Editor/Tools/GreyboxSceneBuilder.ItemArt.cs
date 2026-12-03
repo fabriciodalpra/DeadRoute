@@ -143,7 +143,7 @@ namespace DeadRoute.EditorTools
             quad.name = name;
             Object.DestroyImmediate(quad.GetComponent<Collider>());
             quad.transform.SetParent(parent, true);
-            quad.transform.SetPositionAndRotation(position + new Vector3(0f, 0.05f, 0f), Quaternion.Euler(90f, 0f, 0f));
+            quad.transform.SetPositionAndRotation(position + new Vector3(0f, 0.14f, 0f), Quaternion.Euler(90f, 0f, 0f)); // acima do asfalto (0,05): sem piscar
             quad.transform.localScale = new Vector3(size, size, 1f);
             var r = quad.GetComponent<Renderer>();
             r.sharedMaterial = mat;

@@ -1049,18 +1049,18 @@ namespace DeadRoute.EditorTools
             root.AddComponent<NetworkObject>();
             var wall = root.AddComponent<BoostWall>();
 
-            var boost = CoopPoint(parent, "BoostWall_Boost", new Vector3(-2f, 0f, wallZ - 1.4f), "Dando impulso", 2, 1.5f, 1.8f,
+            var boost = CoopPoint(parent, "BoostWall_Boost", new Vector3(-2f, 0f, wallZ - 2f), "Dando impulso", 2, 1.5f, 1.8f,
                 speedPerExtra: 0f, decay: 1f, repeatable: true, startActive: true);
-            var ropeTop = CoopPoint(parent, "BoostWall_RopeTop", new Vector3(2f, 0f, wallZ + 1.4f), "Jogando a corda", 1, 1.5f, 1.6f,
+            var ropeTop = CoopPoint(parent, "BoostWall_RopeTop", new Vector3(2f, 0f, wallZ + 2f), "Jogando a corda", 1, 1.5f, 1.6f,
                 speedPerExtra: 0f, decay: 1f, repeatable: false, startActive: true);
-            var ropeBottom = CoopPoint(parent, "BoostWall_RopeBottom", new Vector3(2f, 0f, wallZ - 1.4f), "Subindo pela corda", 1, 1f, 1.6f,
+            var ropeBottom = CoopPoint(parent, "BoostWall_RopeBottom", new Vector3(2f, 0f, wallZ - 2f), "Subindo pela corda", 1, 1f, 1.6f,
                 speedPerExtra: 0f, decay: 1f, repeatable: true, startActive: false);
 
             var landing = new GameObject("FarLanding").transform;
             landing.SetParent(root.transform, false);
-            landing.position = new Vector3(0f, 0.1f, wallZ + 2.2f);
+            landing.position = new Vector3(0f, 0.1f, wallZ + 2.8f);
 
-            var rope = Block("Rope", root.transform, new Vector3(2f, 1.6f, wallZ - 0.3f), new Vector3(0.12f, 3.2f, 0.12f), _safeEnd, false);
+            var rope = Block("Rope", root.transform, new Vector3(2f, 1.6f, wallZ - 1.35f), new Vector3(0.12f, 3.2f, 0.12f), _safeEnd, false);
             GameObjectUtility.SetStaticEditorFlags(rope, 0);
 
             var so = new SerializedObject(wall);

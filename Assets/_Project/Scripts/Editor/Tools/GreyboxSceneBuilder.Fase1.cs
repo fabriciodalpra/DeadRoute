@@ -133,7 +133,13 @@ namespace DeadRoute.EditorTools
             // Muro alto (fecha a largura toda; a parte da rua é o muro co-op).
             Wall(level, "A_End_W", -22f, 92f, -5.1f, 92f);
             Wall(level, "A_End_E", 5.1f, 92f, 22f, 92f);
-            Block("BoostWall_Wall", level, new Vector3(0f, 1.6f, 92f), new Vector3(10.2f, 3.2f, 0.5f), _wall, true).AddComponent<CutawayTarget>();
+            // Colisor com a espessura da arte (sucata ~1,6 m, conteineres 2,5 m): ninguem entra no muro.
+            foreach (var n in new[] { "A_End_W", "A_End_E" })
+            {
+                var w = level.Find(n);
+                w.localScale = new Vector3(w.localScale.x, w.localScale.y, 1.6f);
+            }
+            Block("BoostWall_Wall", level, new Vector3(0f, 1.6f, 92f), new Vector3(10.2f, 3.2f, 2.4f), _wall, true).AddComponent<CutawayTarget>();
         }
 
         // Rio: buraco no chao entre RiverZ0 e RiverZ1, ponte da rua (deck com colisor) e muretas nas margens para
