@@ -19,6 +19,7 @@ namespace DeadRoute.Presentation
         private static readonly int DownedHash = Animator.StringToHash("Downed");
         private static readonly int ArmedHash = Animator.StringToHash("Armed");
         private static readonly int AttackingHash = Animator.StringToHash("Attacking");
+        private static readonly int AttackVariantHash = Animator.StringToHash("AttackVariant");
         private static readonly int SwingHash = Animator.StringToHash("Swing");
         private static readonly int MoveXHash = Animator.StringToHash("MoveX");
         private static readonly int MoveZHash = Animator.StringToHash("MoveZ");
@@ -53,6 +54,17 @@ namespace DeadRoute.Presentation
         private Renderer[] _weaponRenderers;
         private float _nextAttackCheck;
         private bool _attacking;
+        private int _hasAttackVariants = -1;
+
+        private bool HasAttackVariants()
+        {
+            if (_hasAttackVariants < 0)
+            {
+                _hasAttackVariants = 0;
+                foreach (var p in _animator.parameters) if (p.nameHash == AttackVariantHash) _hasAttackVariants = 1;
+            }
+            return _hasAttackVariants == 1;
+        }
         private bool _humanoid;
         private Vector3 _localMove;
         private Transform _socket;
@@ -205,7 +217,10 @@ namespace DeadRoute.Presentation
                 if (Time.time >= _nextAttackCheck)
                 {
                     _nextAttackCheck = Time.time + 0.2f;
+                    var wasAttacking = _attacking;
                     _attacking = !_zombie.IsDead && !crouching && NearLivingPlayer();
+                    // Zumbi nao soca: sorteia garra D/E, agarrar e morder ou pancada a cada novo ataque.
+                    if (_attacking && !wasAttacking && HasAttackVariants()) _animator.SetFloat(AttackVariantHash, Random.Range(0, 4));
                 }
                 _animator.SetBool(AttackingHash, _attacking);
             }

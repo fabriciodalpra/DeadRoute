@@ -40,6 +40,7 @@ namespace DeadRoute.Dev
                 switch (args[i])
                 {
                     case "-dr-host": _host = true; break;
+                    case "-dr-showcase": Core.GameModes.SpecialsShowcase = true; break;
                     case "-dr-join": _join = i + 1 < args.Length ? args[i + 1] : "127.0.0.1"; break;
                     case "-dr-bot": BotRequested = true; break;
                     case "-dr-online-host": _onlineHost = true; break;

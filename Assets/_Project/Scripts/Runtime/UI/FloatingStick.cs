@@ -46,7 +46,13 @@ namespace DeadRoute.UI
         {
             if (_pointer != int.MinValue || background == null) return;
             _pointer = eventData.pointerId;
-            if (reportsAimHold) _aimHoldStartedAt = Time.unscaledTime;
+            if (reportsAimHold)
+            {
+                _aimHoldStartedAt = Time.unscaledTime;
+#if DEVELOPMENT_BUILD
+                Debug.Log("[Dead Route][Input] Mira: dedo pousou");
+#endif
+            }
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_area, eventData.position, eventData.pressEventCamera, out var local))
             {
                 background.localPosition = local;
@@ -78,7 +84,13 @@ namespace DeadRoute.UI
 
         private void Release()
         {
-            if (reportsAimHold) _aimHoldStartedAt = -1f;
+            if (reportsAimHold && _aimHoldStartedAt >= 0f)
+            {
+                _aimHoldStartedAt = -1f;
+#if DEVELOPMENT_BUILD
+                Debug.Log("[Dead Route][Input] Mira: dedo soltou");
+#endif
+            }
             _pointer = int.MinValue;
             if (background != null) background.anchoredPosition = _restPosition;
             if (knob != null) knob.anchoredPosition = Vector2.zero;

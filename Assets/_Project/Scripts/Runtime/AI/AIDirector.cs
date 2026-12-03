@@ -89,6 +89,11 @@ namespace DeadRoute.AI
             UpdateLoot();
 
             if (Suspended) return;
+            if (GameModes.SpecialsShowcase)
+            {
+                Showcase();
+                return;
+            }
 
             switch (_phase)
             {
@@ -283,6 +288,56 @@ namespace DeadRoute.AI
                 return;
             }
         }
+
+        // ---------- Vitrine de especiais (menu "Ver especiais") ----------
+
+        private int _showcaseIndex;
+        private float _nextShowcase;
+        private float _showcaseEmptySince = -1f;
+
+        /// <summary>Um especial por vez, em ordem, perto do jogador; o proximo vem quando este morre ou depois de 25 s.</summary>
+        private void Showcase()
+        {
+            if (specialPrefabs == null || specialPrefabs.Length == 0) return;
+            var alive = CountAlive(specials: true);
+            if (alive > 0 && Time.time < _nextShowcase) return;
+            if (alive == 0)
+            {
+                // Pausa curta depois de matar um, antes do proximo.
+                if (_showcaseEmptySince < 0f) _showcaseEmptySince = Time.time;
+                if (Time.time - _showcaseEmptySince < 3f) return;
+            }
+            _showcaseEmptySince = -1f;
+            var zombies = ZombieAgent.Active;
+            for (var i = zombies.Count - 1; i >= 0; i--)
+            {
+                if (!zombies[i].IsDead && zombies[i].Data != null && zombies[i].Data.IsSpecial) zombies[i].NetworkObject.Despawn();
+            }
+            var prefab = specialPrefabs[_showcaseIndex % specialPrefabs.Length];
+            _showcaseIndex++;
+            var center = GroupCenter(out var target);
+            if (target == null || prefab == null) return;
+            var pool = Net.NetworkObjectPool.Instance;
+            var forward = target.transform.forward;
+            forward.y = 0f;
+            var weeper = prefab.TryGetComponent<WeeperAbility>(out _);
+            for (var tries = 0; tries < 12; tries++)
+            {
+                var dir = Quaternion.Euler(0f, Random.Range(-50f, 50f), 0f) * (forward.sqrMagnitude > 0.01f ? forward.normalized : Vector3.forward);
+                var distance = weeper ? Random.Range(10f, 13f) : Random.Range(13f, 18f);
+                if (!ZombieSpawnService.TryFindPoint(center + dir * distance, 0f, 2.5f, out var point)) continue;
+                var spawned = pool.Spawn(prefab, point, Quaternion.LookRotation(center - point));
+                if (!weeper && spawned.TryGetComponent<ZombieAgent>(out var zombie)) zombie.Alert(target);
+                var name = spawned.TryGetComponent<ZombieAgent>(out var z) && z.Data != null ? z.Data.DisplayName : prefab.name;
+                ShowcaseRpc(name);
+                Debug.Log($"[Dead Route][Vitrine] {name}.");
+                _nextShowcase = Time.time + 25f;
+                return;
+            }
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void ShowcaseRpc(string name) => GameModes.Announce(name);
 
         private static int CountAlive(bool specials)
         {

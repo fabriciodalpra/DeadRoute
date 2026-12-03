@@ -768,7 +768,7 @@ namespace DeadRoute.EditorTools
             }
 
             cam.fieldOfView = 40f;
-            cam.nearClipPlane = 0.5f;
+            cam.nearClipPlane = 2f; // câmera a ~20 m: plano próximo longe = mais precisão de profundidade (sem piscar no celular)
             cam.farClipPlane = 80f;
             cam.transform.SetPositionAndRotation(new Vector3(0f, 16f, -50f), Quaternion.Euler(55f, 0f, 0f));
             if (cam.GetComponent<TopDownCamera>() == null) cam.gameObject.AddComponent<TopDownCamera>();
@@ -1198,9 +1198,9 @@ namespace DeadRoute.EditorTools
             FloatingStickZone(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(0.5f, 0.62f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
             FloatingStickZone(canvasGo.transform, "RightStick", new Vector2(0.5f, 0f), new Vector2(1f, 0.62f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
             var right = new Vector2(1f, 0f);
-            SpriteButton(canvasGo.transform, "Fire", right, new Vector2(-150f, 700f), new Vector2(210f, 210f), "<Gamepad>/rightTrigger", "Btn_Fire", "Atirar");
-            SpriteButton(canvasGo.transform, "Interact", right, new Vector2(-350f, 760f), new Vector2(140f, 140f), "<Gamepad>/buttonSouth", "Btn_Use", "Usar");
-            SpriteButton(canvasGo.transform, "Shove", right, new Vector2(-500f, 690f), new Vector2(140f, 140f), "<Gamepad>/rightShoulder", "Btn_Shove", "Empurrar");
+            // Sem botao Atirar (pedido do Fabricio): o tiro é no analogico de mira (inclinar mira e atira; segurar 2 s parado atira).
+            SpriteButton(canvasGo.transform, "Interact", right, new Vector2(-150f, 740f), new Vector2(150f, 150f), "<Gamepad>/buttonSouth", "Btn_Use", "Usar");
+            SpriteButton(canvasGo.transform, "Shove", right, new Vector2(-330f, 700f), new Vector2(150f, 150f), "<Gamepad>/rightShoulder", "Btn_Shove", "Empurrar");
             // Armas e arremessavel embaixo no centro (tocar troca/recarrega/joga); itens junto ao HP.
             BuildTouchActionBar(canvasGo.transform);
         }

@@ -105,7 +105,8 @@ namespace DeadRoute.EditorTools
             };
             void Curve(string property, float value) =>
                 clip.SetCurve("", typeof(Animator), property, AnimationCurve.Constant(0f, 1f, value));
-            foreach (var (muscle, value) in muscles) Curve(muscle, value);
+            // Frente/tras invertido neste avatar (ver ZombieAttacks).
+            foreach (var (muscle, value) in muscles) Curve(muscle, muscle.Contains("Front-Back") || muscle.Contains("Nod") ? -value : value);
             Curve("RootT.x", 0f);
             // Mesma convencao dos clipes UAL extraidos: raiz virada 180° (o Visual compensa) e altura do quadril fixa.
             Curve("RootT.y", CrouchHeight);
@@ -300,8 +301,13 @@ namespace DeadRoute.EditorTools
             tree.AddChild(Ual("Jog_Fwd"), 3.5f);
             tree.AddChild(Ual("Sprint"), 6.5f);
             sm.defaultState = move;
-            var attack = sm.AddState("Attack");
-            attack.motion = Ual("ZombieAttack");
+            // 4 ataques de zumbi (garra D/E, agarrar e morder, pancada); a variacao é sorteada a cada ataque.
+            c.AddParameter("AttackVariant", AnimatorControllerParameterType.Float);
+            var attack = c.CreateBlendTreeInController("Attack", out var attackTree, 0);
+            attackTree.blendParameter = "AttackVariant";
+            attackTree.useAutomaticThresholds = false;
+            var attackClips = BuildZombieAttackClips();
+            for (var i = 0; i < attackClips.Length; i++) attackTree.AddChild(attackClips[i], i);
             Trans(move, attack, 0.15f, (AnimatorConditionMode.If, "Attacking"));
             Trans(attack, move, 0.15f, (AnimatorConditionMode.IfNot, "Attacking"));
             DeathAndDowned(sm, move, true, CrouchPose()); // "caido" do zumbi = agachado (Chorona chorando, Saltador)

@@ -167,8 +167,8 @@ namespace DeadRoute.EditorTools
                 var block = level.Find(name);
                 if (block != null) block.GetComponent<Renderer>().sharedMaterial = ground;
             }
-            var south = Block("Ground_Visual_S", art, new Vector3(0f, -0.26f, (RiverZ0 - 160f) * 0.5f), new Vector3(400f, 0.5f, RiverZ0 + 160f), ground, false);
-            var north = Block("Ground_Visual_N", art, new Vector3(0f, -0.26f, (RiverZ1 + 460f) * 0.5f), new Vector3(400f, 0.5f, 460f - RiverZ1), ground, false);
+            var south = Block("Ground_Visual_S", art, new Vector3(0f, -0.4f, (RiverZ0 - 160f) * 0.5f), new Vector3(400f, 0.5f, RiverZ0 + 160f), ground, false);
+            var north = Block("Ground_Visual_N", art, new Vector3(0f, -0.4f, (RiverZ1 + 460f) * 0.5f), new Vector3(400f, 0.5f, 460f - RiverZ1), ground, false);
             south.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             north.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
@@ -185,7 +185,7 @@ namespace DeadRoute.EditorTools
                 if (z > RiverZ0 - 1f && z < RiverZ1 + 1f) continue;
                 var x = Rand(-40f, 40f);
                 if (IsPaved(x, z)) continue; // manchas só na terra e na grama
-                Place(g, Pick(patches), new Vector3(x, 0.01f, z), Rand(0f, 360f), Vector3.one * Rand(0.6f, 1.1f));
+                Place(g, Pick(patches), new Vector3(x, 0.04f + (i % 4) * 0.01f, z), Rand(0f, 360f), Vector3.one * Rand(0.6f, 1.1f));
             }
             for (var i = 0; i < 70; i++)
             {
@@ -200,7 +200,7 @@ namespace DeadRoute.EditorTools
         /// <summary>Areas com asfalto ou piso (ruas, estacionamento, posto, arena): sem manchas de terra.</summary>
         private static bool IsPaved(float x, float z)
         {
-            if (Mathf.Abs(x) < 5.5f && (z < 92f || (z > 202f && z < 250f))) return true;
+            if (Mathf.Abs(x) < 10.8f && (z < 92f || (z > 202f && z < 250f))) return true; // rua + calcadas
             if (z > RiverZ1 && z < 160f && Mathf.Abs(x) < 18.5f) return true;
             if (z >= 160f && z < 202f && Mathf.Abs(x) < 24.5f) return true;
             if (z >= 250f && z < 300f && Mathf.Abs(x) < 16.5f) return true;
@@ -277,8 +277,8 @@ namespace DeadRoute.EditorTools
             {
                 for (var z = z0 + 2.5f; z < z1; z += 5f)
                 {
-                    Place(art, Pick(sidewalk), new Vector3(7.5f, 0f, z), 270f);
-                    if (z0 < 100f) Place(art, Pick(sidewalk), new Vector3(-7.5f, 0f, z), 90f);
+                    Place(art, Pick(sidewalk), new Vector3(7.5f, 0.03f, z), 270f);
+                    if (z0 < 100f) Place(art, Pick(sidewalk), new Vector3(-7.5f, 0.03f, z), 90f);
                 }
             }
             for (var z = RiverZ0 + 2.5f; z < RiverZ1; z += 5f)
@@ -314,7 +314,7 @@ namespace DeadRoute.EditorTools
             {
                 var z = Rand(4f, 290f);
                 if (z > RiverZ0 - 1f && z < RiverZ1 + 1f) continue;
-                Place(art, Pick(gore), new Vector3(Rand(-10f, 10f), 0.02f, z), Rand(0f, 360f));
+                Place(art, Pick(gore), new Vector3(Rand(-10f, 10f), 0.06f, z), Rand(0f, 360f));
             }
             foreach (var (x, z) in new[] { (-3.8f, 36f), (4.2f, 61f), (-6.2f, 88f), (2.6f, 212f), (-9f, 132f), (6f, 186f), (-6f, 268f), (9f, 281f) })
             {
@@ -419,7 +419,7 @@ namespace DeadRoute.EditorTools
                 for (var x = -15f; x <= 15f; x += 5f)
                 {
                     var center = Mathf.Abs(x) < 3f;
-                    Place(art, center ? lane : Pick(lot), new Vector3(x, 0.02f, z), center ? 0f : (x < 0f ? 90f : 270f));
+                    Place(art, center ? lane : Pick(lot), new Vector3(x, 0.025f, z), center ? 0f : (x < 0f ? 90f : 270f));
                 }
             }
             var lamp = Art("Props", "SM_Prop_LightPole_01");
@@ -451,7 +451,7 @@ namespace DeadRoute.EditorTools
                 for (var x = -22.5f; x <= 22.5f; x += 5f)
                 {
                     if (x > 7f && z > 182f && z < 194f) continue; // loja
-                    Place(art, Pick(lot), new Vector3(x, 0.02f, z), 0f);
+                    Place(art, Pick(lot), new Vector3(x, 0.025f, z), 0f);
                 }
             }
             Place(art, Art("Props", "SM_Prop_Gaspump_Cover_01"), new Vector3(-3f, 0f, 182f), 0f);
@@ -529,7 +529,7 @@ namespace DeadRoute.EditorTools
             var floor = Arts("Environment", "SM_Env_Road_Bare_01");
             for (var z = 252.5f; z < 290f; z += 5f)
             {
-                for (var x = -12.5f; x <= 12.5f; x += 5f) Place(art, Pick(floor), new Vector3(x, 0.02f, z), 0f);
+                for (var x = -12.5f; x <= 12.5f; x += 5f) Place(art, Pick(floor), new Vector3(x, 0.025f, z), 0f);
             }
             // Pilares de cobertura viram pilhas de caixas militares; mureta baixa vira sacos de areia.
             var covers = Arts("Props", "SM_Prop_Crate_Large_01", "SM_Prop_BarrelStack_01", "SM_Prop_Generator_01", "SM_Prop_Crate_Large_02");

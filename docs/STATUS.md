@@ -23,6 +23,16 @@
   rooms como abrigos. NavMesh conferida (rio só pela ponte) e mureta testada em Play. **Falta medir fps no celular**
   com a cena nova (~1 M triângulos no total, 1,8 mil renderers estáticos).
 
+- **Celular (Moto G8 Plus), 2026-12-03:** Fase 1 nova a 30 fps no Baixo depois de trocar os materiais Synty por cópias
+  opacas (GPU 40 → 26 ms). Chão piscando (z-fighting) corrigido: camadas do chão afastadas e plano próximo da câmera em
+  2 m. Número da vida voltou a aparecer. Botão Atirar removido: tiro só no analógico de mira (inclinar mira e atira;
+  dedo parado 2 s atira — conferido por toque simulado no aparelho).
+- **Vitrine "Ver especiais"** (menu principal, ou `-dr-showcase`): Fase 1 sem horda, especiais um por vez perto do
+  jogador com o nome na tela, sem dano no jogador; o próximo vem quando o atual morre ou após 25 s.
+- **Ataques de zumbi**: 4 variações geradas nos músculos humanoides (garra direita, garra esquerda, agarrar e morder,
+  pancada dupla), sorteadas a cada ataque; o UAL1 só tem socos. A pose agachada (Chorona/Saltador) também foi refeita.
+  Obs.: neste avatar os músculos frente/trás saem invertidos (tratado no gerador).
+
 ## Testado em 2026-11-29
 
 - Pacotes instalados (versões em `Packages/packages-lock.json`). Removido `com.unity.modules.vibration` (não existe no 6.3).

@@ -80,8 +80,8 @@ namespace DeadRoute.EditorTools
                 {
                     for (var z = z0 + 2.5f; z < z1; z += 5f)
                     {
-                        SceneryAt(scenery, road[0], new Vector3(-2.5f, 0.02f, z), 0f);
-                        SceneryAt(scenery, road[0], new Vector3(2.5f, 0.02f, z), 0f);
+                        SceneryAt(scenery, road[0], new Vector3(-2.5f, 0.025f, z), 0f);
+                        SceneryAt(scenery, road[0], new Vector3(2.5f, 0.025f, z), 0f);
                     }
                 }
             }

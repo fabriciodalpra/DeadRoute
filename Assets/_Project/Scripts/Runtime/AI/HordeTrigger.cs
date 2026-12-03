@@ -84,6 +84,7 @@ namespace DeadRoute.AI
         /// <summary>Host: solta a horda agora (usado tambem por eventos e testes).</summary>
         public void Trigger()
         {
+            if (Core.GameModes.SpecialsShowcase) return; // vitrine: sem horda
             if (!IsServer || _triggered) return;
             _triggered = true;
 

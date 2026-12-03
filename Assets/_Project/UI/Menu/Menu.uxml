@@ -10,6 +10,7 @@
             <ui:Button name="joinCodeButton" text="Entrar com código" class="menu-button" />
             <ui:Button name="localButton" text="Jogo local (mesma rede)" class="menu-button" />
             <ui:Button name="friendsButton" text="Amigos" class="menu-button" />
+            <ui:Button name="specialsButton" text="Ver especiais" class="menu-button" />
             <ui:Button name="optionsButton" text="Opções" class="menu-button" />
             <ui:Button name="quitButton" text="Sair" class="menu-button" />
         </ui:VisualElement>

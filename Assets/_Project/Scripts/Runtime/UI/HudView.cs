@@ -194,6 +194,7 @@ namespace DeadRoute.UI
         {
             Level.LevelFlow.ResultsShown += OnResults;
             HordeTrigger.HordeIncoming += OnHorde;
+            Core.GameModes.ShowcaseAnnounced += OnShowcase;
             Level.AttemptManager.AttemptFailed += OnAttemptFailed;
             Level.AttemptManager.AttemptRestarted += OnAttemptRestarted;
         }
@@ -202,6 +203,7 @@ namespace DeadRoute.UI
         {
             Level.LevelFlow.ResultsShown -= OnResults;
             HordeTrigger.HordeIncoming -= OnHorde;
+            Core.GameModes.ShowcaseAnnounced -= OnShowcase;
             Level.AttemptManager.AttemptFailed -= OnAttemptFailed;
             Level.AttemptManager.AttemptRestarted -= OnAttemptRestarted;
         }
@@ -224,6 +226,7 @@ namespace DeadRoute.UI
             _resultsUntil = Time.time + 10f;
         }
 
+        private void OnShowcase(string name) => ShowBanner(name.ToUpperInvariant(), new Color(1f, 0.82f, 0.3f), 4f);
         private void OnHorde() => ShowBanner("HORDA!", new Color(1f, 0.25f, 0.25f), 3f);
         private void OnAttemptFailed() => ShowBanner("TENTATIVA FALHOU", new Color(0.9f, 0.9f, 0.9f), 5f);
         private void OnAttemptRestarted() => ShowBanner("DE VOLTA A SAFE ROOM", new Color(0.5f, 0.85f, 1f), 2.5f);

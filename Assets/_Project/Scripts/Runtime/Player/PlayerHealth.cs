@@ -118,7 +118,7 @@ namespace DeadRoute.Player
         public void ApplyDamage(in DamageInfo damage)
         {
             if (!IsServer || _model == null || !CanReceiveDamage) return;
-
+            if (Core.GameModes.SpecialsShowcase) return; // vitrine: só assistir
             var difficulty = GameRules.Instance != null ? GameRules.Instance.Difficulty : null;
             var amount = DamageRules.ScaleDamageToPlayer(damage.Amount, damage.Source, difficulty);
             if (amount <= 0f) return;

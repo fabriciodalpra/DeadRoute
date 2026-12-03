@@ -77,7 +77,7 @@ namespace DeadRoute.UI
             _codeField.textEdition.placeholder = "Código da sala";
             _addressField = _root.Q<TextField>("addressField");
 
-            Click("createRoomButton", () => { _ = SessionManager.Instance?.HostOnlineAsync(); });
+            Click("createRoomButton", () => { Core.GameModes.SpecialsShowcase = false; _ = SessionManager.Instance?.HostOnlineAsync(); });
             Click("joinCodeButton", () => Show(_join));
             Click("localButton", () => Show(_local));
             Click("optionsButton", () => OpenOptions(_main));
@@ -95,7 +95,16 @@ namespace DeadRoute.UI
             Click("quitButton", Application.Quit);
             Click("joinConfirmButton", () => { _ = SessionManager.Instance?.JoinOnlineAsync(_codeField.value); });
             Click("joinBackButton", () => Show(_main));
-            Click("hostLocalButton", () => SessionManager.Instance?.HostLocal());
+            Click("hostLocalButton", () => { Core.GameModes.SpecialsShowcase = false; SessionManager.Instance?.HostLocal(); });
+            // Vitrine: entra sozinho direto na Fase 1, especiais um por vez com o nome na tela.
+            Click("specialsButton", () =>
+            {
+                var session = SessionManager.Instance;
+                if (session == null) return;
+                Core.GameModes.SpecialsShowcase = true;
+                session.AutoStartLevel = true;
+                session.HostLocal();
+            });
             Click("joinLocalButton", () => SessionManager.Instance?.JoinLocal(_addressField.value));
             Click("localBackButton", () => Show(_main));
             Click("difficultyPrevButton", () => LobbyRoom.Instance?.ServerStepDifficulty(-1));
@@ -347,6 +356,7 @@ namespace DeadRoute.UI
 
         private void Leave()
         {
+            Core.GameModes.SpecialsShowcase = false;
             Show(_main);
             _ = SessionManager.Instance?.LeaveAsync();
         }
