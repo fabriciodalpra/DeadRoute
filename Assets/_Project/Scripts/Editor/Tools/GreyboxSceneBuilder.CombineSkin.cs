@@ -34,6 +34,18 @@ namespace DeadRoute.EditorTools
             if (attachments.Count == 0) return;
 
             var src = body.sharedMesh;
+            // Malha do pacote sem Read/Write: os vertices vêm vazios e a malha juntada sairia vazia (personagem
+            // invisivel). Nao mexemos na importacao do Synty: sem leitura, deixa as pecas separadas.
+            if (src.vertexCount == 0 || src.vertices.Length == 0)
+            {
+                Debug.LogWarning($"[Dead Route] Synty: malha {src.name} sem leitura; pecas do personagem ficam separadas.");
+                return;
+            }
+            foreach (var mr in attachments)
+            {
+                var m = mr.GetComponent<MeshFilter>().sharedMesh;
+                if (m != null && m.vertexCount > 0 && m.vertices.Length == 0) return;
+            }
             var vertices = new List<Vector3>(src.vertices);
             var normals = new List<Vector3>(src.normals);
             var uvs = new List<Vector2>(src.uv);

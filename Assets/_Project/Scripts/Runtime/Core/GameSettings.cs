@@ -73,6 +73,9 @@ namespace DeadRoute.Core
             }
             Apply();
             LockBrightness();
+            // Linhas pintadas no chao (vagas, faixas) tremiam com a camera inclinada: filtro anisotropico leve em tudo.
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+            Texture.SetGlobalAnisotropicFilteringLimits(2, 4);
             Debug.Log($"[Dead Route] Qualidade: {TierLabel(ActiveTier)} (escolha {TierLabel(QualityChoice)}), " +
                       $"memoria {SystemInfo.systemMemorySize} MB, nucleos {SystemInfo.processorCount}, GPU {SystemInfo.graphicsDeviceName}, tela {Screen.width}x{Screen.height}");
         }

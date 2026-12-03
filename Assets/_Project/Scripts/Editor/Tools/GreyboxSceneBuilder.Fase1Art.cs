@@ -285,8 +285,8 @@ namespace DeadRoute.EditorTools
             }
             for (var z = RiverZ0 + 2.5f; z < RiverZ1; z += 5f)
             {
-                Place(art, road, new Vector3(-2.5f, 0.02f, z), 0f);
-                Place(art, road, new Vector3(2.5f, 0.02f, z), 0f);
+                Place(art, road, new Vector3(-2.5f, 0.05f, z), 0f);
+                Place(art, road, new Vector3(2.5f, 0.05f, z), 0f);
             }
 
             // Postes alternados, hidrantes e caixas de correio na frente das casas.
@@ -316,7 +316,7 @@ namespace DeadRoute.EditorTools
             {
                 var z = Rand(4f, 290f);
                 if (z > RiverZ0 - 1f && z < RiverZ1 + 1f) continue;
-                Place(art, Pick(gore), new Vector3(Rand(-10f, 10f), 0.06f, z), Rand(0f, 360f));
+                Place(art, Pick(gore), new Vector3(Rand(-10f, 10f), 0.09f, z), Rand(0f, 360f));
             }
             foreach (var (x, z) in new[] { (-3.8f, 36f), (4.2f, 61f), (-6.2f, 88f), (2.6f, 212f), (-9f, 132f), (6f, 186f), (-6f, 268f), (9f, 281f) })
             {
@@ -421,7 +421,7 @@ namespace DeadRoute.EditorTools
                 for (var x = -15f; x <= 15f; x += 5f)
                 {
                     var center = Mathf.Abs(x) < 3f;
-                    Place(art, center ? lane : Pick(lot), new Vector3(x, 0.025f, z), center ? 0f : (x < 0f ? 90f : 270f));
+                    Place(art, center ? lane : Pick(lot), new Vector3(x, 0.05f, z), center ? 0f : (x < 0f ? 90f : 270f));
                 }
             }
             var lamp = Art("Props", "SM_Prop_LightPole_01");
@@ -453,7 +453,7 @@ namespace DeadRoute.EditorTools
                 for (var x = -22.5f; x <= 22.5f; x += 5f)
                 {
                     if (x > 7f && z > 182f && z < 194f) continue; // loja
-                    Place(art, Pick(lot), new Vector3(x, 0.025f, z), 0f);
+                    Place(art, Pick(lot), new Vector3(x, 0.05f, z), 0f);
                 }
             }
             Place(art, Art("Props", "SM_Prop_Gaspump_Cover_01"), new Vector3(-3f, 0f, 182f), 0f);
@@ -531,7 +531,7 @@ namespace DeadRoute.EditorTools
             var floor = Arts("Environment", "SM_Env_Road_Bare_01");
             for (var z = 252.5f; z < 290f; z += 5f)
             {
-                for (var x = -12.5f; x <= 12.5f; x += 5f) Place(art, Pick(floor), new Vector3(x, 0.025f, z), 0f);
+                for (var x = -12.5f; x <= 12.5f; x += 5f) Place(art, Pick(floor), new Vector3(x, 0.05f, z), 0f);
             }
             // Pilares de cobertura viram pilhas de caixas militares; mureta baixa vira sacos de areia.
             var covers = Arts("Props", "SM_Prop_Crate_Large_01", "SM_Prop_BarrelStack_01", "SM_Prop_Generator_01", "SM_Prop_Crate_Large_02");
