@@ -84,6 +84,23 @@ namespace DeadRoute.Presentation
             }
         }
 
+        /// <summary>Ponta do cano da arma visivel (só apresentacao: o acerto é calculado pelo host a partir do corpo).</summary>
+        public bool TryGetMuzzle(out Vector3 position)
+        {
+            position = default;
+            if (_socket == null) return false;
+            for (var i = 0; i < _socket.childCount; i++)
+            {
+                var weapon = _socket.GetChild(i);
+                if (!weapon.gameObject.activeSelf) continue;
+                var muzzle = weapon.Find("Muzzle");
+                if (muzzle == null) return false;
+                position = muzzle.position;
+                return true;
+            }
+            return false;
+        }
+
         private void OnFired()
         {
             if (_animator != null && _humanoid) _animator.SetTrigger(FireHash);

@@ -515,16 +515,22 @@ namespace DeadRoute.Player
 
         // ---------- Comum ----------
 
+        private CharacterAnimator _presentation;
+
         private void DrawShot(WeaponData weapon, Vector3 origin, Vector3 aim, ushort seed)
         {
             PlayFireSound(weapon, origin);
             Fired?.Invoke();
+            if (_presentation == null) TryGetComponent(out _presentation);
+            // Traçante sai da ponta do cano visivel (o acerto continua do corpo, igual no host).
+            var gunTip = Vector3.zero;
+            var hasMuzzle = _presentation != null && _presentation.TryGetMuzzle(out gunTip);
             var tracers = TracerPool.Instance;
             for (var i = 0; i < weapon.Pellets; i++)
             {
                 var direction = SpreadPattern.Direction(aim, weapon.SpreadDegrees, seed, i);
                 var end = ResolvePellet(weapon, origin, aim, seed, i, applyDamage: false);
-                var muzzle = origin + direction * Mathf.Min(MuzzleForward, Vector3.Distance(origin, end));
+                var muzzle = hasMuzzle ? gunTip : origin + direction * Mathf.Min(MuzzleForward, Vector3.Distance(origin, end));
                 if (tracers != null) tracers.Show(muzzle, end);
             }
         }

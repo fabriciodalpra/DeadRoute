@@ -280,7 +280,8 @@ namespace DeadRoute.EditorTools
             var instance = InstantiateArt(prefab, visual);
             instance.name = prefabName;
             instance.transform.localPosition = Vector3.zero;
-            instance.transform.localRotation = Quaternion.identity;
+            // Os personagens Synty olham para -Z (a mao na pose de mira fica atras): gira para a frente do jogo (+Z).
+            instance.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             instance.transform.localScale = Vector3.one;
 
             var animator = instance.GetComponent<Animator>();
@@ -316,7 +317,8 @@ namespace DeadRoute.EditorTools
             if (aim != null) aim.SampleAnimation(character, 0f);
             var socket = new GameObject("WeaponSocket").transform;
             socket.SetParent(hand, false);
-            socket.SetPositionAndRotation(hand.position, Quaternion.LookRotation(character.transform.forward, Vector3.up));
+            var front = character.transform.parent != null ? character.transform.parent.forward : -character.transform.forward;
+            socket.SetPositionAndRotation(hand.position, Quaternion.LookRotation(front, Vector3.up));
             socket.localPosition += new Vector3(0f, 0f, 0f);
             foreach (var (category, prefabPath) in SyntyWeaponModels)
             {
@@ -326,11 +328,36 @@ namespace DeadRoute.EditorTools
                 weapon.name = category;
                 weapon.transform.localPosition = Vector3.zero;
                 weapon.transform.localRotation = category == "Melee" ? Quaternion.Euler(-60f, 0f, 0f) : Quaternion.identity;
+                AddMuzzle(weapon);
                 foreach (var r in weapon.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 weapon.SetActive(false);
             }
             // Volta a pose de bind (o prefab salva sem pose de animacao).
             animator.Rebind();
+        }
+
+        /// <summary>Ponto na ponta do cano (frente dos limites no eixo Z da arma): de onde o traçante sai.</summary>
+        private static void AddMuzzle(GameObject weapon)
+        {
+            var inverse = weapon.transform.worldToLocalMatrix;
+            var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            var max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+            foreach (var mf in weapon.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var toWeapon = inverse * mf.transform.localToWorldMatrix;
+                foreach (var v in mf.sharedMesh.vertices)
+                {
+                    var p = toWeapon.MultiplyPoint3x4(v);
+                    min = Vector3.Min(min, p);
+                    max = Vector3.Max(max, p);
+                }
+            }
+            if (max.z <= min.z) return;
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(weapon.transform, false);
+            // Cano fica na parte de cima da arma (a coronha/cabo desce): usa o terco superior em Y.
+            muzzle.localPosition = new Vector3((min.x + max.x) * 0.5f, Mathf.Lerp(min.y, max.y, 0.7f), max.z);
         }
 
         private static void ApplySyntyPlayerModels(GameObject root)

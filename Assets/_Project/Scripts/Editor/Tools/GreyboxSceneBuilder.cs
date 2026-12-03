@@ -1248,6 +1248,7 @@ namespace DeadRoute.EditorTools
 
             var button = go.AddComponent<OnScreenButton>();
             button.controlPath = controlPath;
+            go.AddComponent<TouchButtonFeedback>();
         }
 
         /// <summary>

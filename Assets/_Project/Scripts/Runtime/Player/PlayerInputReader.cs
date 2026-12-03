@@ -216,6 +216,17 @@ namespace DeadRoute.Player
             UseBandagePressed = _useBandage.WasPressedThisFrame();
             GivePressed = _give.WasPressedThisFrame();
             ThrowPressed = _throw.WasPressedThisFrame();
+#if DEVELOPMENT_BUILD
+            // Diagnostico no aparelho (logcat): qual botao chegou ao jogo.
+            if (ReloadPressed) Debug.Log("[Dead Route][Input] Recarregar");
+            if (SwitchWeaponPressed) Debug.Log("[Dead Route][Input] Trocar arma");
+            if (_interact.WasPressedThisFrame()) Debug.Log("[Dead Route][Input] Usar");
+            if (ShovePressed) Debug.Log("[Dead Route][Input] Empurrar");
+            if (UsePillsPressed) Debug.Log("[Dead Route][Input] Pilula");
+            if (UseBandagePressed) Debug.Log("[Dead Route][Input] Atadura");
+            if (GivePressed) Debug.Log("[Dead Route][Input] Dar");
+            if (ThrowPressed) Debug.Log("[Dead Route][Input] Jogar");
+#endif
 
             if (AimStick.sqrMagnitude > 0.04f)
             {
