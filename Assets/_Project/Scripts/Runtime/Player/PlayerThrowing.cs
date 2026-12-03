@@ -51,6 +51,13 @@ namespace DeadRoute.Player
             TryGetComponent(out _health);
         }
 
+        /// <summary>Dono (barra de armas): arremessa o item na mira.</summary>
+        public void RequestThrow()
+        {
+            if (!IsOwner || _inventory == null || _inventory.Throwable == null || (_health != null && !_health.IsAlive)) return;
+            ThrowRpc(_controller.AimPoint(_inventory.Throwable.ThrowRange));
+        }
+
         private void Update()
         {
             if (!IsSpawned) return;

@@ -26,6 +26,10 @@ namespace DeadRoute.Player
         [SerializeField] private float moveSpeed = 4f;
         [SerializeField] private float sprintMultiplier = 1.5f;
         [SerializeField] private float turnSpeed = 900f;
+        [Tooltip("Parado: as pernas só giram quando a mira passa deste angulo (o tronco cobre o resto).")]
+        [SerializeField] private float idleTurnThreshold = 70f;
+        [Tooltip("Velocidade do giro das pernas parado (graus/s), com animacao de passo no lugar.")]
+        [SerializeField] private float idleTurnSpeed = 420f;
         [SerializeField] private float gravity = -20f;
 
         [Header("Visual")]
@@ -45,6 +49,16 @@ namespace DeadRoute.Player
         private float _verticalVelocity;
         private Plane _groundPlane;
         private Vector3 _aimDirection;
+        private bool _idleTurning;
+        private PlayerWeapons _weapons;
+
+        // Direcao da mira (yaw em 256 passos) para os outros aparelhos girarem o tronco do personagem.
+        private readonly NetworkVariable<byte> _aimYaw = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        /// <summary>Yaw da mira em graus (dono: exato; outros: pela rede).</summary>
+        public float AimYaw => IsOwner || !IsSpawned
+            ? Mathf.Atan2(AimDirection.x, AimDirection.z) * Mathf.Rad2Deg
+            : _aimYaw.Value * (360f / 256f);
 
         private void Awake()
         {
@@ -171,8 +185,25 @@ namespace DeadRoute.Player
 
             look.y = 0f;
             _aimDirection = look.normalized;
-            var target = Quaternion.LookRotation(look, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+            var yaw = Mathf.Atan2(_aimDirection.x, _aimDirection.z) * Mathf.Rad2Deg;
+            var packed = (byte)Mathf.RoundToInt(Mathf.Repeat(yaw, 360f) / (360f / 256f));
+            if (IsSpawned && packed != _aimYaw.Value) _aimYaw.Value = packed;
+
+            // O tronco gira na hora (CharacterAnimator); as pernas (raiz) acompanham. Andando: seguem direto.
+            // Parado: só giram quando a diferenca fica grande (giro no lugar), até alinhar de novo.
+            var target = Quaternion.LookRotation(_aimDirection, Vector3.up);
+            var delta = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, yaw));
+            var moving = moveDir.sqrMagnitude > 0.01f;
+            if (moving)
+            {
+                _idleTurning = false;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+                return;
+            }
+            if (delta > idleTurnThreshold) _idleTurning = true;
+            if (!_idleTurning) return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, target, idleTurnSpeed * Time.deltaTime);
+            if (delta < 3f) _idleTurning = false;
         }
 
         /// <summary>
@@ -184,6 +215,10 @@ namespace DeadRoute.Player
             var settings = Core.GameSettings.Instance;
             var rules = Core.GameRules.Instance != null ? Core.GameRules.Instance.PlayerRules : null;
             if (settings == null || !settings.AimAssist || rules == null || rules.AimAssistAngle <= 0f) return look;
+            // Só arma de fogo (corpo a corpo segue o dedo).
+            if (_weapons == null) TryGetComponent(out _weapons);
+            var equipped = _weapons != null ? _weapons.Equipped : null;
+            if (equipped == null || equipped.IsMelee) return look;
 
             look.y = 0f;
             if (look.sqrMagnitude < 0.0001f) return look;
@@ -192,7 +227,7 @@ namespace DeadRoute.Player
             var maxSqr = rules.AimAssistRange * rules.AimAssistRange;
             var minDot = Mathf.Cos(rules.AimAssistAngle * Mathf.Deg2Rad);
             var best = look;
-            var bestDot = minDot;
+            var bestScore = float.MinValue;
             var zombies = AI.ZombieAgent.Active;
             for (var i = 0; i < zombies.Count; i++)
             {
@@ -204,9 +239,12 @@ namespace DeadRoute.Player
                 if (sqr > maxSqr || sqr < 0.01f) continue;
                 var dir = to / Mathf.Sqrt(sqr);
                 var dot = Vector3.Dot(look, dir);
-                if (dot > bestDot)
+                if (dot < minDot) continue;
+                // Mais alinhado vence; perto ganha um bonus (entre alinhamentos parecidos, o mais proximo).
+                var score = dot - 0.15f * (Mathf.Sqrt(sqr) / rules.AimAssistRange);
+                if (score > bestScore)
                 {
-                    bestDot = dot;
+                    bestScore = score;
                     best = dir;
                 }
             }

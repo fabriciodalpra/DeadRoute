@@ -86,6 +86,45 @@ namespace DeadRoute.Player
             _ => 0,
         };
 
+        public WeaponData SlotWeapon(byte slot) => Lookup(SlotWeaponId(slot));
+
+        public int SlotMagazine(byte slot) => slot switch
+        {
+            PrimarySlot => _primaryMagazine.Value,
+            SecondarySlot => _secondaryMagazine.Value,
+            _ => _meleeDurability.Value,
+        };
+
+        public int SlotReserve(byte slot) => slot switch
+        {
+            PrimarySlot => _primaryReserve.Value,
+            SecondarySlot => _secondaryReserve.Value,
+            _ => 0,
+        };
+
+        /// <summary>Dono (barra de armas): equipa o slot; tocar na arma ja equipada recarrega.</summary>
+        public void RequestEquip(byte slot)
+        {
+            if (!IsOwner) return;
+            if (slot == EquippedSlot)
+            {
+                var weapon = Equipped;
+                if (weapon != null && !weapon.IsMelee) RequestReload();
+                return;
+            }
+            EquipSlotRpc(slot);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void EquipSlotRpc(byte slot, RpcParams rpcParams = default)
+        {
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || slot > MeleeSlot) return;
+            if (_health != null && _health.State != LifeState.Alive) return; // caido fica na pistola
+            if (SlotWeaponId(slot) == 0) return;
+            _reloading.Value = false;
+            _equippedSlot.Value = slot;
+        }
+
         private byte SlotWeaponId(byte slot) => slot switch
         {
             PrimarySlot => _primaryId.Value,

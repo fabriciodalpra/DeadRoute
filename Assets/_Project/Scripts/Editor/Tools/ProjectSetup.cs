@@ -15,7 +15,7 @@ namespace DeadRoute.EditorTools
     internal static class ProjectSetup
     {
         private const string SettingsFolder = "Assets/_Project/Settings";
-        private const string RendererPath = SettingsFolder + "/DR_Mobile_Renderer.asset";
+        internal const string RendererPath = SettingsFolder + "/DR_Mobile_Renderer.asset";
         private const string PipelinePath = SettingsFolder + "/DR_Mobile_URP.asset";
 
         [MenuItem("Dead Route/2. Configurar projeto (URP + Android)", priority = 2)]

@@ -25,6 +25,10 @@ namespace DeadRoute.Presentation
         private static readonly int FireHash = Animator.StringToHash("Fire");
         private static readonly int ReloadingHash = Animator.StringToHash("Reloading");
         private static readonly int HitHash = Animator.StringToHash("Hit");
+        private static readonly int TurnHash = Animator.StringToHash("Turn");
+
+        [Tooltip("Giro maximo do tronco em relacao as pernas (graus).")]
+        [SerializeField] private float maxSpineTwist = 110f;
 
         [Tooltip("Velocidade que corresponde à corrida (blend 8 direcoes).")]
         [SerializeField] private float runSpeed = 4f;
@@ -50,6 +54,10 @@ namespace DeadRoute.Presentation
         private Transform _socket;
         private float _lastHealth = -1f;
         private float _nextHit;
+        private PlayerController _player;
+        private Transform[] _spine;
+        private float _lastYaw;
+        private float _turnRate;
 
         private void Awake()
         {
@@ -57,6 +65,7 @@ namespace DeadRoute.Presentation
             TryGetComponent(out _zombie);
             TryGetComponent(out _health);
             TryGetComponent(out _weapons);
+            TryGetComponent(out _player);
         }
 
         private void OnEnable()
@@ -122,10 +131,21 @@ namespace DeadRoute.Presentation
             }
             _animator = variants[index];
             if (_animator == null) return false;
-            _animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            // Jogador: sempre anima (o giro do tronco no LateUpdate precisa da pose nova a cada quadro).
+            _animator.cullingMode = _player != null ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullUpdateTransforms;
             _weaponRenderers = _weapons != null ? _animator.GetComponentsInChildren<Renderer>(true) : null;
             _socket = FindDeep(_animator.transform, "WeaponSocket");
             _humanoid = _animator.isHuman;
+            if (_humanoid && _player != null)
+            {
+                var list = new System.Collections.Generic.List<Transform>();
+                foreach (var bone in new[] { HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest })
+                {
+                    var t = _animator.GetBoneTransform(bone);
+                    if (t != null) list.Add(t);
+                }
+                _spine = list.ToArray();
+            }
             _shownWeapon = byte.MaxValue;
             return true;
         }
@@ -151,6 +171,14 @@ namespace DeadRoute.Presentation
                 _localMove = Vector3.Lerp(_localMove, local, 1f - Mathf.Exp(-dt * 10f));
                 _animator.SetFloat(MoveXHash, _localMove.x);
                 _animator.SetFloat(MoveZHash, _localMove.z);
+
+                // Giro no lugar: pernas girando parado (velocidade angular da raiz).
+                var yawNow = transform.eulerAngles.y;
+                var rate = Mathf.DeltaAngle(_lastYaw, yawNow) / dt;
+                _lastYaw = yawNow;
+                _turnRate = Mathf.Lerp(_turnRate, rate, 1f - Mathf.Exp(-dt * 12f));
+                var turning = _speed < 0.4f && Mathf.Abs(_turnRate) > 90f;
+                _animator.SetFloat(TurnHash, turning ? Mathf.Sign(_turnRate) : 0f);
             }
 
             if (_zombie != null)
@@ -182,6 +210,19 @@ namespace DeadRoute.Presentation
             {
                 UpdateWeapon();
                 _animator.SetBool(ReloadingHash, _weapons.Reloading);
+            }
+        }
+
+        // Depois do Animator: gira coluna/peito para a mira (as pernas seguem a raiz). A arma na mao acompanha.
+        private void LateUpdate()
+        {
+            if (_spine == null || _spine.Length == 0 || _player == null || _animator == null || !_animator.isActiveAndEnabled) return;
+            if (_health != null && _health.State != LifeState.Alive) return;
+            var twist = Mathf.Clamp(Mathf.DeltaAngle(transform.eulerAngles.y, _player.AimYaw), -maxSpineTwist, maxSpineTwist);
+            var part = twist / _spine.Length;
+            for (var i = 0; i < _spine.Length; i++)
+            {
+                _spine[i].rotation = Quaternion.AngleAxis(part, Vector3.up) * _spine[i].rotation;
             }
         }
 

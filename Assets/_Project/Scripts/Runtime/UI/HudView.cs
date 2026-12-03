@@ -65,6 +65,15 @@ namespace DeadRoute.UI
             public Image PermanentImage;
         }
 
+        /// <summary>Celular: a barra de armas de toque mostra arma e itens; esconde a versao do canto.</summary>
+        public void HideWeaponInfo()
+        {
+            if (_weaponText != null) _weaponText.gameObject.SetActive(false);
+            if (_pillsSlot != null) _pillsSlot.gameObject.SetActive(false);
+            if (_bandageSlot != null) _bandageSlot.gameObject.SetActive(false);
+            if (_throwSlot != null) _throwSlot.gameObject.SetActive(false);
+        }
+
         private void Awake()
         {
             _font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");

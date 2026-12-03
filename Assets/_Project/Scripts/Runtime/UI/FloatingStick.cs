@@ -18,6 +18,13 @@ namespace DeadRoute.UI
         [SerializeField] private RectTransform knob;
         [Tooltip("Distancia (pixels de referencia) para o analogico chegar ao maximo.")]
         [SerializeField] private float movementRange = 110f;
+        [Tooltip("Analogico de mira: informa quanto tempo o dedo está pousado (segurar = atirar).")]
+        [SerializeField] private bool reportsAimHold;
+
+        private static float _aimHoldStartedAt = -1f;
+
+        /// <summary>Segundos com o dedo pousado no analogico de mira (0 se solto).</summary>
+        public static float AimHoldSeconds => _aimHoldStartedAt < 0f ? 0f : Time.unscaledTime - _aimHoldStartedAt;
 
         protected override string controlPathInternal
         {
@@ -39,6 +46,7 @@ namespace DeadRoute.UI
         {
             if (_pointer != int.MinValue || background == null) return;
             _pointer = eventData.pointerId;
+            if (reportsAimHold) _aimHoldStartedAt = Time.unscaledTime;
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_area, eventData.position, eventData.pressEventCamera, out var local))
             {
                 background.localPosition = local;
@@ -70,6 +78,7 @@ namespace DeadRoute.UI
 
         private void Release()
         {
+            if (reportsAimHold) _aimHoldStartedAt = -1f;
             _pointer = int.MinValue;
             if (background != null) background.anchoredPosition = _restPosition;
             if (knob != null) knob.anchoredPosition = Vector2.zero;

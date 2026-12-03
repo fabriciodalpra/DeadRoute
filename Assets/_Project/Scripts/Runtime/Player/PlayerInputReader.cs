@@ -25,6 +25,8 @@ namespace DeadRoute.Player
         [Tooltip("No toque/gamepad, inclinar o joystick direito alem deste valor ja atira (GDD: mira e atira enquanto arrasta).")]
         [Range(0.2f, 1f)] [SerializeField] private float aimFireThreshold = 0.6f;
         private bool _wasFiring;
+        [Tooltip("Celular: dedo pousado no analogico de mira por este tempo atira mesmo sem arrastar (mira assistida).")]
+        [Min(0.1f)] [SerializeField] private float holdToFireSeconds = 2f;
 
         public Vector2 Move { get; private set; }
         public Vector2 AimStick { get; private set; }
@@ -208,7 +210,8 @@ namespace DeadRoute.Player
             AimStick = Vector2.ClampMagnitude(_aim.ReadValue<Vector2>(), 1f);
             Sprint = _sprint.IsPressed();
             // ReadValue (e nao IsPressed): no editor, perder o foco no meio do clique deixa a acao "presa" em pressionada.
-            FireHeld = _fire.ReadValue<float>() > 0.5f || AimStick.sqrMagnitude >= aimFireThreshold * aimFireThreshold;
+            FireHeld = _fire.ReadValue<float>() > 0.5f || AimStick.sqrMagnitude >= aimFireThreshold * aimFireThreshold
+                       || UI.FloatingStick.AimHoldSeconds >= holdToFireSeconds;
             ReloadPressed = _reload.WasPressedThisFrame();
             SwitchWeaponPressed = _switchWeapon.WasPressedThisFrame();
             InteractHeld = _interact.ReadValue<float>() > 0.5f;

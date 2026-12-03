@@ -62,8 +62,8 @@ namespace DeadRoute.Data
 
         [Header("Mira assistida (opcao do jogador; só com o analogico de mira)")]
         [Tooltip("Meia abertura do cone em graus: zumbis dentro dele puxam a mira.")]
-        [Range(0, 45)] [SerializeField] private float aimAssistAngle = 12f;
-        [Min(0)] [SerializeField] private float aimAssistRange = 16f;
+        [Range(0, 60)] [SerializeField] private float aimAssistAngle = 30f;
+        [Min(0)] [SerializeField] private float aimAssistRange = 18f;
 
         public float MaxHealth => maxHealth;
         public float TemporaryDecayPerSecond => temporaryDecayPerSecond;

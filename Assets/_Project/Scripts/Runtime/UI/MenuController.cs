@@ -185,6 +185,8 @@ namespace DeadRoute.UI
             }
 
             var inGame = connected && !inLobby;
+            // Menu aberto por cima da partida: controles de toque somem (senao pegam o toque do menu).
+            MobileControls.SetMenuOpen(_current != null);
             _pauseButton.EnableInClassList("hidden", !inGame);
             _root.Q<VisualElement>("root").EnableInClassList("menu-root--in-game", inGame && _current == null);
 

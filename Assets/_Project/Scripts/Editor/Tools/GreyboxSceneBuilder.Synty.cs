@@ -64,6 +64,10 @@ namespace DeadRoute.EditorTools
                 else if (name.StartsWith("C_Building_L")) DressBlock(child.gameObject, cityBlocks, FaceStreetFromLeft, ref seed, Mathf.Max(1, Mathf.RoundToInt(child.localScale.z / 9f)), 3f);
                 else if (name == "C_Building_R") DressBlock(child.gameObject, smallShops, FaceStreetFromRight, ref seed, Mathf.Max(1, Mathf.RoundToInt(child.localScale.z / 6f)), 2.4f);
                 else if (name.StartsWith("Car_")) DressBlock(child.gameObject, wrecks, seed % 2 == 0 ? 0f : 180f, ref seed, 1, 1.4f);
+
+                // Predios Synty nao somem mais (o jogador atras deles aparece como silhueta); muros baixos continuam.
+                if (!name.StartsWith("Car_") && child.TryGetComponent<DeadRoute.CameraRig.CutawayTarget>(out var cutaway)
+                    && child.Find("Visual") != null) Object.DestroyImmediate(cutaway);
             }
 
             var scenery = new GameObject("Scenery").transform;

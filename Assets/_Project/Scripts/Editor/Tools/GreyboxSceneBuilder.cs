@@ -147,6 +147,17 @@ namespace DeadRoute.EditorTools
             SpecialMats["Screamer"] = Mat("Zombie_Screamer", new Color(0.92f, 0.90f, 0.85f));
             SpecialMats["Bloater"] = Mat("Zombie_Bloater", new Color(0.90f, 0.70f, 0.25f));
             _tracer = Mat("Tracer", new Color(1f, 0.85f, 0.35f), "Universal Render Pipeline/Particles/Unlit");
+            // Traçante: transparente aditivo (brilha e a cauda some pelo degradê do LineRenderer).
+            _tracer.SetFloat("_Surface", 1f);
+            _tracer.SetFloat("_Blend", 2f);
+            _tracer.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            _tracer.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            _tracer.SetFloat("_ZWrite", 0f);
+            _tracer.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            _tracer.SetOverrideTag("RenderType", "Transparent");
+            _tracer.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            _tracer.color = Color.white;
+            EditorUtility.SetDirty(_tracer);
         }
 
         private static Material Mat(string name, Color color, string shaderName = "Universal Render Pipeline/Lit")
@@ -1155,18 +1166,15 @@ namespace DeadRoute.EditorTools
             canvasGo.AddComponent<MobileControls>();
             SetupHud();
 
-            // Analogicos flutuantes: cada metade da tela (sem o topo, onde ficam HUD e menu) aceita o toque.
-            FloatingStickZone(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(0.5f, 0.8f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
-            FloatingStickZone(canvasGo.transform, "RightStick", new Vector2(0.5f, 0f), new Vector2(1f, 0.8f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
-            Button(canvasGo.transform, "Fire", new Vector2(1f, 0f), new Vector2(-470f, 170f), "<Gamepad>/rightTrigger", "Atirar", 190f);
-            Button(canvasGo.transform, "Reload", new Vector2(1f, 0f), new Vector2(-660f, 110f), "<Gamepad>/buttonWest", "R");
-            Button(canvasGo.transform, "SwitchWeapon", new Vector2(1f, 0f), new Vector2(-470f, 330f), "<Gamepad>/buttonNorth", "Troca");
-            Button(canvasGo.transform, "Interact", new Vector2(1f, 0f), new Vector2(-300f, 470f), "<Gamepad>/buttonSouth", "Usar");
-            Button(canvasGo.transform, "Shove", new Vector2(1f, 0f), new Vector2(-110f, 470f), "<Gamepad>/rightShoulder", "Empurra");
-            Button(canvasGo.transform, "UsePills", new Vector2(0f, 0f), new Vector2(120f, 520f), "<Gamepad>/dpad/up", "Pilula");
-            Button(canvasGo.transform, "UseBandage", new Vector2(0f, 0f), new Vector2(290f, 520f), "<Gamepad>/dpad/down", "Atadura");
-            Button(canvasGo.transform, "Give", new Vector2(0f, 0f), new Vector2(460f, 520f), "<Gamepad>/dpad/right", "Dar");
-            Button(canvasGo.transform, "Throw", new Vector2(1f, 0f), new Vector2(-640f, 330f), "<Gamepad>/leftShoulder", "Joga");
+            // Analogicos flutuantes na parte de baixo de cada metade; botoes acima da area do polegar (teste no celular).
+            FloatingStickZone(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(0.5f, 0.62f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
+            FloatingStickZone(canvasGo.transform, "RightStick", new Vector2(0.5f, 0f), new Vector2(1f, 0.62f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
+            var right = new Vector2(1f, 0f);
+            RoundButton(canvasGo.transform, "Fire", right, new Vector2(-140f, 760f), 180f, "<Gamepad>/rightTrigger", "Atirar", new Color(0.55f, 0.1f, 0.08f, 0.75f));
+            RoundButton(canvasGo.transform, "Interact", right, new Vector2(-335f, 790f), 128f, "<Gamepad>/buttonSouth", "Usar", PanelColor);
+            RoundButton(canvasGo.transform, "Shove", right, new Vector2(-480f, 720f), 128f, "<Gamepad>/rightShoulder", "Empurra", PanelColor);
+            // Armas e arremessavel embaixo no centro (tocar troca/recarrega/joga); itens junto ao HP.
+            BuildTouchActionBar(canvasGo.transform);
         }
 
         // HUD numa canvas propria (sempre visivel; os joysticks so aparecem no celular).
@@ -1230,6 +1238,7 @@ namespace DeadRoute.EditorTools
             so.FindProperty("stickPath").stringValue = controlPath;
             so.FindProperty("background").objectReferenceValue = bgRect;
             so.FindProperty("knob").objectReferenceValue = knobRect;
+            so.FindProperty("reportsAimHold").boolValue = controlPath.Contains("rightStick");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -1285,10 +1294,10 @@ namespace DeadRoute.EditorTools
             var t = text.GetComponent<Text>();
             t.text = label;
             t.alignment = TextAnchor.MiddleCenter;
-            t.fontSize = 36;
+            t.fontSize = Mathf.RoundToInt(size * 0.2f);
             t.color = Color.white;
             t.raycastTarget = false;
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.font = AssetDatabase.LoadAssetAtPath<Font>(Root + "/UI/Fonts/Roboto-Bold.ttf");
 
             var button = go.AddComponent<OnScreenButton>();
             button.controlPath = controlPath;

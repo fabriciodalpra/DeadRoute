@@ -87,6 +87,14 @@
   sai reto do cano, botão "Atirar" (mira travada, dá para recuar atirando), analógicos flutuantes em cada metade
   da tela, velocidades −25% (jogador 4 m/s, comum 1,9, corredor 4,2), botões com retorno visual, botões de teste
   escondidos no celular (`-dr-devhud`). Argumentos de teste no Android: `adb shell am start ... -e unity '-dr-host -dr-perf -dr-quality 0'`.
+- **Segunda rodada no celular (2026-12-03):** zumbis ≥15% mais lentos que o jogador (máx. 3,4 m/s); tronco gira na
+  hora para a mira e pernas acompanham (giro no lugar parado; yaw da mira sincronizado em 1 byte); traçante vira
+  projétil animado (risco de 2,5 m a 90 m/s); interface de toque nova (`TouchActionBar`: armas + arremessável
+  embaixo no centro com ícones renderizados do Synty, tocar troca/recarrega/joga; itens junto ao HP;
+  Atirar/Usar/Empurrar à direita acima do polegar); segurar o dedo 2 s no analógico de mira atira; mira assistida
+  30°/18 m só com arma de fogo; prédios Synty não somem mais — silhueta azul do jogador atrás deles (RenderObjects
+  com stencil, camada `Silhouette`); brilho da janela fixo (sensor de luz não escurece); console de erros do build
+  de desenvolvimento desligado no celular; controles de toque somem com menu aberto.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

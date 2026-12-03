@@ -56,6 +56,8 @@ namespace DeadRoute.Core
             Instance = this;
             if (transform.parent == null) DontDestroyOnLoad(gameObject);
             Load();
+            // Build de desenvolvimento no celular: o console de erros do Unity cobre a tela (avisos de rede). Desliga.
+            if (Application.isMobilePlatform) Debug.developerConsoleEnabled = false;
             // Teste: -dr-quality 0|1|2 forca o perfil (Baixo/Medio/Alto) sem mexer nas opcoes salvas.
             var args = Environment.GetCommandLineArgs();
             for (var i = 0; i < args.Length - 1; i++)
@@ -67,6 +69,7 @@ namespace DeadRoute.Core
                 }
             }
             Apply();
+            LockBrightness();
             Debug.Log($"[Dead Route] Qualidade: {TierLabel(ActiveTier)} (escolha {TierLabel(QualityChoice)}), " +
                       $"memoria {SystemInfo.systemMemorySize} MB, nucleos {SystemInfo.processorCount}, GPU {SystemInfo.graphicsDeviceName}, tela {Screen.width}x{Screen.height}");
         }
@@ -124,6 +127,52 @@ namespace DeadRoute.Core
             if (memory < 5000 || cores < 6) return 0;
             if (memory >= 7500 && video >= 2000 && cores >= 8) return 2;
             return 1;
+        }
+
+        /// <summary>
+        /// Celular: fixa o brilho da janela do jogo (o brilho automatico do Android para de escurecer a tela quando
+        /// a mao cobre o sensor de luz). Usa o brilho que o aparelho tinha ao abrir, com um minimo.
+        /// </summary>
+        private static float _lockedBrightness = -1f;
+
+        private static void LockBrightness()
+        {
+            if (!Application.isMobilePlatform) return;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                if (_lockedBrightness < 0f)
+                {
+                    // Brilho do sistema (0-255) na hora de abrir o jogo.
+                    using var settings = new AndroidJavaClass("android.provider.Settings$System");
+                    var resolver = activity.Call<AndroidJavaObject>("getContentResolver");
+                    var system = settings.CallStatic<int>("getInt", resolver, "screen_brightness", 200);
+                    _lockedBrightness = Mathf.Clamp(system / 255f, 0.55f, 1f);
+                }
+                var value = _lockedBrightness;
+                activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
+                {
+                    var window = activity.Call<AndroidJavaObject>("getWindow");
+                    var attributes = window.Call<AndroidJavaObject>("getAttributes");
+                    attributes.Set("screenBrightness", value);
+                    window.Call("setAttributes", attributes);
+                }));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Dead Route] Nao deu para fixar o brilho: " + e.Message);
+            }
+#else
+            Screen.brightness = Mathf.Clamp(Screen.brightness > 0f ? Screen.brightness : 0.8f, 0.55f, 1f);
+#endif
+        }
+
+        // Voltando ao jogo (notificacao, outro app): fixa de novo.
+        private void OnApplicationFocus(bool focus)
+        {
+            if (focus) LockBrightness();
         }
 
         // ---------- Ajuste automatico pela GPU ----------

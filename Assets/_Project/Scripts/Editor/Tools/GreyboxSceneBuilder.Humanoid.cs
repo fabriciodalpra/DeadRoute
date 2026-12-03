@@ -32,6 +32,7 @@ namespace DeadRoute.EditorTools
             ("Pistol_Aim_Neutral", "Aim", true), ("Pistol_Shoot", "Shoot", false), ("Pistol_Reload", "Reload", false),
             ("Sword_Attack", "Swing", false), ("Punch_Cross", "ZombieAttack", true), ("Hit_Chest", "Hit", false),
             ("Death01", "Death", false), ("Death02", "Death_B", false), ("Crawl_Idle_Loop", "Downed", true),
+            ("Turn90_L", "Turn_L", true), ("Turn90_R", "Turn_R", true),
         };
 
         private static readonly (string category, string prefab)[] SyntyWeaponModels =
@@ -105,7 +106,7 @@ namespace DeadRoute.EditorTools
                          ("Downed", AnimatorControllerParameterType.Bool), ("Armed", AnimatorControllerParameterType.Bool),
                          ("Attacking", AnimatorControllerParameterType.Bool), ("Reloading", AnimatorControllerParameterType.Bool),
                          ("Swing", AnimatorControllerParameterType.Trigger), ("Fire", AnimatorControllerParameterType.Trigger),
-                         ("Hit", AnimatorControllerParameterType.Trigger) })
+                         ("Hit", AnimatorControllerParameterType.Trigger), ("Turn", AnimatorControllerParameterType.Float) })
             {
                 c.AddParameter(n, t);
             }
@@ -174,6 +175,21 @@ namespace DeadRoute.EditorTools
             tree.AddChild(Ual("Jog_Bwd_R"), new Vector2(0.7f, -0.7f));
             sm.defaultState = move;
             DeathAndDowned(sm, move, true);
+
+            // Giro no lugar (parado): passos girando enquanto as pernas alcancam a mira.
+            foreach (var (name, sign) in new[] { ("Turn_L", -1f), ("Turn_R", 1f) })
+            {
+                var turn = sm.AddState(name);
+                turn.motion = Ual(name);
+                var into = move.AddTransition(turn);
+                into.hasExitTime = false;
+                into.duration = 0.1f;
+                into.AddCondition(sign < 0 ? AnimatorConditionMode.Less : AnimatorConditionMode.Greater, sign * 0.5f, "Turn");
+                var back = turn.AddTransition(move);
+                back.hasExitTime = false;
+                back.duration = 0.15f;
+                back.AddCondition(sign < 0 ? AnimatorConditionMode.Greater : AnimatorConditionMode.Less, sign * 0.5f, "Turn");
+            }
 
             // Tronco: mascara de cima, sobrescreve as pernas só nos bracos/coluna/cabeca.
             c.AddLayer("UpperBody");
@@ -249,6 +265,7 @@ namespace DeadRoute.EditorTools
 
         private static void PrepareHumanoid()
         {
+            EnsureSilhouetteFeature();
             ExtractUalClips();
             _humanoidPlayer = BuildHumanoidPlayerController();
             _humanoidZombie = BuildHumanoidZombieController();
@@ -303,7 +320,13 @@ namespace DeadRoute.EditorTools
                 if (r is SkinnedMeshRenderer smr) smr.quality = SkinQuality.Bone2;
             }
             CombineAttachments(instance, (tintName ?? prefabName) + "_Combined");
-            if (weapons) AddWeaponSocket(instance, animator);
+            if (weapons)
+            {
+                AddWeaponSocket(instance, animator);
+                // Jogador: silhueta quando fica atras de predios.
+                var silhouette = EnsureSilhouetteLayer();
+                if (silhouette >= 0) SetLayerRecursive(instance, silhouette);
+            }
             instance.SetActive(active);
             return animator;
         }
