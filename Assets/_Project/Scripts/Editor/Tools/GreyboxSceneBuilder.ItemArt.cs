@@ -151,6 +151,27 @@ namespace DeadRoute.EditorTools
             return quad;
         }
 
+        /// <summary>
+        /// Troca a malha cinza de um bloco (cubo escalado) por um modelo esticado para ocupar exatamente o mesmo
+        /// volume; filho do bloco (some/move junto, ex.: porta do armario, corda). turn = gira 90° no Y antes.
+        /// </summary>
+        private static GameObject FitInto(Transform block, GameObject prefab, bool turn = false)
+        {
+            if (block == null || prefab == null) return null;
+            var b = ModelBounds(prefab);
+            var size = turn ? new Vector3(b.size.z, b.size.y, b.size.x) : b.size;
+            var center = turn ? new Vector3(-b.center.z, b.center.y, b.center.x) : b.center; // giro de 90° em Y
+            var k = new Vector3(1f / Mathf.Max(0.01f, size.x), 1f / Mathf.Max(0.01f, size.y), 1f / Mathf.Max(0.01f, size.z));
+            var art = InstantiateArt(prefab, block);
+            art.name = "Art";
+            art.transform.localRotation = turn ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity;
+            art.transform.localScale = turn ? new Vector3(k.z, k.y, k.x) : k;
+            art.transform.localPosition = new Vector3(-center.x * k.x, -center.y * k.y, -center.z * k.z);
+            foreach (var t in art.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+            if (block.TryGetComponent<MeshRenderer>(out var r)) r.enabled = false;
+            return art;
+        }
+
         private static GameObject FxPrefab(string name)
         {
             var prefab = Art("FX", name);

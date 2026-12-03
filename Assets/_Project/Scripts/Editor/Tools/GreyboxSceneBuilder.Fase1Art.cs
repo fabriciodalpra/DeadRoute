@@ -456,7 +456,13 @@ namespace DeadRoute.EditorTools
                     Place(art, Pick(lot), new Vector3(x, 0.05f, z), 0f);
                 }
             }
-            Place(art, Art("Props", "SM_Prop_Gaspump_Cover_01"), new Vector3(-3f, 0f, 182f), 0f);
+            // Cobertura das bombas: some quando o jogador passa por baixo (camera de cima ve o personagem).
+            var canopy = Place(art, Art("Props", "SM_Prop_Gaspump_Cover_01"), new Vector3(-3f, 0f, 182f), 0f);
+            if (canopy != null)
+            {
+                foreach (var t in canopy.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+                canopy.AddComponent<DeadRoute.Presentation.RoofFade>();
+            }
             Place(art, Art("Props", "SM_Prop_LargeSign_Burger_01"), new Vector3(-20f, 0f, 165f), 45f);
             Place(art, Art("Props", "SM_Prop_Billboard_Sign_01"), new Vector3(22.5f, 0f, 168f), 270f);
             var props = Arts("Props", "SM_Prop_Propane_01", "SM_Prop_BarrelStack_01", "SM_Prop_Barrel_01", "SM_Prop_Barrel_Old_01", "SM_Prop_Tire_Pile_01",

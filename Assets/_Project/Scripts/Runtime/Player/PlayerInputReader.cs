@@ -32,6 +32,7 @@ namespace DeadRoute.Player
         public Vector2 AimStick { get; private set; }
         public bool Sprint { get; private set; }
         public bool FireHeld { get; private set; }
+        private PlayerHealth _health;
         public bool ReloadPressed { get; private set; }
         public bool SwitchWeaponPressed { get; private set; }
         /// <summary>Interagir/reviver segurado (E, botao Sul do gamepad, botao "Usar" no toque).</summary>
@@ -152,6 +153,12 @@ namespace DeadRoute.Player
             _useBandage?.Disable();
             _give?.Disable();
             _throw?.Disable();
+            ClearValues();
+        }
+
+        /// <summary>Tudo solto (desligado, ou preso no armario de resgate).</summary>
+        private void ClearValues()
+        {
             UsePillsPressed = UseBandagePressed = GivePressed = ThrowPressed = false;
             InteractHeld = false;
             ShovePressed = false;
@@ -200,6 +207,14 @@ namespace DeadRoute.Player
 
         private void Update()
         {
+            // Preso no armario de resgate: sem controle ate um aliado abrir (o personagem bate na porta).
+            if (_health == null) TryGetComponent(out _health);
+            if (_health != null && Interaction.RescueCloset.IsTrapped(_health))
+            {
+                ClearValues();
+                return;
+            }
+
             if (BotControlled)
             {
                 ApplyBot();

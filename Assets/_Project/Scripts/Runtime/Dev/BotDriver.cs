@@ -79,9 +79,13 @@ namespace DeadRoute.Dev
                 _coop = CoopTarget(leader, position);
             }
 
-            // Movimento: socorre caido > ajuda no ponto co-op > segue o lider > anda a toa.
+            // Aliado preso no armario de resgate: vai abrir (vale a fase toda, nao só perto).
+            var closet = _health.IsAlive ? TrappedCloset(position) : null;
+
+            // Movimento: socorre caido > abre armario > ajuda no ponto co-op > segue o lider > anda a toa.
             var moveTarget = position;
             if (downedAlly != null && downedDistance < 10f) moveTarget = downedAlly.transform.position;
+            else if (closet != null) moveTarget = closet.InteractPosition;
             else if (_coop != null) moveTarget = _coop.InteractPosition;
             else if (leader != null && (leader.transform.position - position).sqrMagnitude > FollowFar * FollowFar) moveTarget = leader.transform.position;
             else moveTarget = position + _wander * 2f;
@@ -91,7 +95,12 @@ namespace DeadRoute.Dev
             {
                 frame.Interact = true; // segura reviver parado
             }
-            else if (_coop != null && (_coop.InteractPosition - position).sqrMagnitude <= Mathf.Pow(_coop.InteractRange * 0.85f, 2f))
+            else if (closet != null && (closet.InteractPosition - position).sqrMagnitude <= Mathf.Pow(closet.InteractRange * 0.85f, 2f))
+            {
+                frame.Interact = true; // segura para abrir o armario
+                toTarget = Vector3.zero;
+            }
+            else if (closet == null && _coop != null && (_coop.InteractPosition - position).sqrMagnitude <= Mathf.Pow(_coop.InteractRange * 0.85f, 2f))
             {
                 frame.Interact = true; // segura o ponto co-op parado
                 toTarget = Vector3.zero;
@@ -271,6 +280,21 @@ namespace DeadRoute.Dev
                     best = c;
                     bestSqr = sqr;
                 }
+            }
+            return best;
+        }
+
+        private static RescueCloset TrappedCloset(Vector3 position)
+        {
+            RescueCloset best = null;
+            var bestSqr = float.MaxValue;
+            var closets = RescueCloset.All;
+            for (var i = 0; i < closets.Count; i++)
+            {
+                var c = closets[i];
+                if (c == null || !c.HasTrappedPlayer) continue;
+                var sqr = (c.InteractPosition - position).sqrMagnitude;
+                if (sqr < bestSqr) { bestSqr = sqr; best = c; }
             }
             return best;
         }

@@ -22,6 +22,14 @@ namespace DeadRoute.Interaction
 
         private readonly NetworkVariable<ulong> _targetId = new(NoTarget);
         private readonly NetworkVariable<float> _progress = new();
+        // Acao em andamento para a animacao (todos os aparelhos): 0 nada, 1 ajudar aliado, 2 ativar, 3 subir corda, 4 preso.
+        private readonly NetworkVariable<byte> _action = new();
+        private float _lastHoldAt = -10f;
+        private bool _lastHoldClimb;
+        private PlayerInventory _inventory;
+
+        public const byte ActionNone = 0, ActionHelp = 1, ActionInteract = 2, ActionClimb = 3, ActionTrapped = 4;
+        public byte Action => _action.Value;
 
         private PlayerHealth _health;
         private PlayerInputReader _input;
@@ -164,10 +172,25 @@ namespace DeadRoute.Interaction
             var limit = target.InteractRange + 1f;
             if ((target.InteractPosition - transform.position).sqrMagnitude > limit * limit) return;
             target.ServerHold(_health);
+            _lastHoldAt = Time.time;
+            _lastHoldClimb = obj.name.Contains("Rope") && !obj.name.Contains("Top");
+        }
+
+        /// <summary>Host: decide a acao mostrada (prioridade: preso > reviver/usar item em aliado > segurar interativo).</summary>
+        private void ServerUpdateAction()
+        {
+            if (_inventory == null) TryGetComponent(out _inventory);
+            byte action = ActionNone;
+            if (RescueCloset.IsTrapped(_health)) action = ActionTrapped;
+            else if (!_health.IsAlive) action = ActionNone;
+            else if (IsReviving || (_inventory != null && _inventory.IsUsing)) action = ActionHelp;
+            else if (Time.time - _lastHoldAt < 0.35f) action = _lastHoldClimb ? ActionClimb : ActionInteract;
+            if (_action.Value != action) _action.Value = action;
         }
 
         private void ServerUpdate()
         {
+            ServerUpdateAction();
             if (!IsReviving) return;
 
             var target = ResolveTarget(_targetId.Value);

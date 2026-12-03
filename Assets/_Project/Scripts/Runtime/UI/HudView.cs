@@ -33,6 +33,7 @@ namespace DeadRoute.UI
         [SerializeField] private Sprite zombieHandIcon;
         [Tooltip("Tela verde e borrada do vomito do Inchado (tela cheia).")]
         [SerializeField] private Sprite bileOverlay;
+        [SerializeField] private Sprite arrowSprite;
 
         private Text _objectiveText;
         private GameObject _alertBanner;
@@ -69,6 +70,10 @@ namespace DeadRoute.UI
         private PlayerBile _bile;
         private PlayerRestraint _restraint;
         private Image _bileOverlay;
+        private RectTransform _closetMarker;
+        private RectTransform _closetArrow;
+        private Text _closetText;
+        private int _closetShownMeters = -1;
 
         // Ultimos valores mostrados (evita reescrever texto todo frame).
         private int _shownHealth = -1, _shownTemp = -1, _shownMag = -1, _shownReserve = -1;
@@ -130,6 +135,15 @@ namespace DeadRoute.UI
             _alertText.fontStyle = FontStyle.BoldAndItalic;
             _alertBanner.SetActive(false);
             _stateText = _alertText; // estado do jogador (caido, preso) vai na faixa vermelha
+
+            // Marcador do armario com aliado preso: sobre o armario, ou na borda da tela com seta apontando.
+            _closetMarker = MakeSprite(root, "ClosetMarker", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 64), bannerRed, false);
+            _closetMarker.pivot = new Vector2(0.5f, 0.5f);
+            _closetText = MakeText(_closetMarker, "Text", new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(280, 40), 26, TextAnchor.MiddleCenter);
+            _closetText.fontStyle = FontStyle.Bold;
+            _closetArrow = MakeSprite(_closetMarker, "Arrow", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44, 44), arrowSprite, false);
+            _closetArrow.pivot = new Vector2(0.5f, 0.5f);
+            _closetMarker.gameObject.SetActive(false);
             for (var i = 0; i < MaxAllies; i++)
             {
                 var y = -210 - i * 52;
@@ -244,6 +258,7 @@ namespace DeadRoute.UI
             if (!Bind()) return;
 
             UpdateOwnHealth();
+            UpdateClosetMarker();
             UpdateAllies();
             UpdateWeapon();
             UpdateSlots();
@@ -332,6 +347,47 @@ namespace DeadRoute.UI
             var line = StateLine(trapped, pinned, covered);
             _stateText.text = line.ToUpperInvariant();
             _alertBanner.SetActive(!string.IsNullOrEmpty(line));
+        }
+
+        private void UpdateClosetMarker()
+        {
+            RescueCloset target = null;
+            var best = float.MaxValue;
+            var me = _localHealth.transform.position;
+            var closets = RescueCloset.All;
+            for (var i = 0; i < closets.Count; i++)
+            {
+                var c = closets[i];
+                if (c == null || !c.HasTrappedPlayer || RescueCloset.FindTrapping(_localHealth) == c) continue;
+                var d = (c.DoorPosition - me).sqrMagnitude;
+                if (d < best) { best = d; target = c; }
+            }
+            var cam = Camera.main;
+            var show = target != null && cam != null && _localHealth.IsAlive;
+            if (_closetMarker.gameObject.activeSelf != show) _closetMarker.gameObject.SetActive(show);
+            if (!show) return;
+
+            var meters = Mathf.RoundToInt(Mathf.Sqrt(best));
+            if (meters != _closetShownMeters)
+            {
+                _closetShownMeters = meters;
+                _closetText.text = "ALIADO PRESO  " + meters + " m";
+            }
+
+            var root = (RectTransform)transform;
+            var screen = cam.WorldToScreenPoint(target.DoorPosition + Vector3.up * 3f);
+            var behind = screen.z < 0f;
+            if (behind) screen = new Vector3(Screen.width - screen.x, Screen.height - screen.y, 0f);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out var local);
+            var half = root.rect.size * 0.5f - new Vector2(170f, 90f);
+            var clamped = new Vector2(Mathf.Clamp(local.x, -half.x, half.x), Mathf.Clamp(local.y, -half.y, half.y));
+            var offscreen = behind || clamped != local;
+            _closetMarker.anchoredPosition = clamped;
+            // Seta: aponta para o armario quando fora da tela; dentro, aponta para baixo (sobre ele).
+            var dir = offscreen ? (local - clamped).normalized : Vector2.down;
+            if (dir.sqrMagnitude < 0.01f) dir = Vector2.down;
+            _closetArrow.anchoredPosition = dir * 52f;
+            _closetArrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
         }
 
         private void UpdateBile()

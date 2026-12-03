@@ -20,6 +20,25 @@ namespace DeadRoute.Presentation
         private static readonly int ArmedHash = Animator.StringToHash("Armed");
         private static readonly int AttackingHash = Animator.StringToHash("Attacking");
         private static readonly int AttackVariantHash = Animator.StringToHash("AttackVariant");
+        private static readonly int ActionHash = Animator.StringToHash("Action");
+        private static readonly int PickUpHash = Animator.StringToHash("PickUp");
+        private Interaction.PlayerRevive _revive;
+        private readonly System.Collections.Generic.Dictionary<int, bool> _params = new();
+
+        private bool HasParameter(int hash)
+        {
+            if (_params.TryGetValue(hash, out var has)) return has;
+            has = false;
+            foreach (var p in _animator.parameters) if (p.nameHash == hash) has = true;
+            _params[hash] = has;
+            return has;
+        }
+
+        /// <summary>Animacao rapida de pegar item (tronco), em todos os aparelhos.</summary>
+        public void PlayPickUp()
+        {
+            if (_animator != null && HasParameter(PickUpHash)) _animator.SetTrigger(PickUpHash);
+        }
         private static readonly int SwingHash = Animator.StringToHash("Swing");
         private static readonly int MoveXHash = Animator.StringToHash("MoveX");
         private static readonly int MoveZHash = Animator.StringToHash("MoveZ");
@@ -230,6 +249,8 @@ namespace DeadRoute.Presentation
                 UpdateOcclusion();
                 _animator.SetBool(DeadHash, _health.State == LifeState.Dead);
                 _animator.SetBool(DownedHash, _health.State == LifeState.Downed);
+                if (_revive == null) TryGetComponent(out _revive);
+                if (_revive != null && HasParameter(ActionHash)) _animator.SetInteger(ActionHash, _revive.Action);
                 // Reacao a dano (pela vida que chega da rede).
                 var hp = _health.Health;
                 if (_lastHealth >= 0f && hp < _lastHealth - 2f && Time.time >= _nextHit && _health.State == LifeState.Alive)

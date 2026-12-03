@@ -42,6 +42,12 @@
 - Inventário empilha até 3 de cada item (`PlayerData.MaxPerItem`), com contador nos botões. Itens e drops brilham
   (anel de luz e faíscas). Clima de anoitecer com neblina. Tiro segurando em 0,7 s.
 
+- **Armário de resgate e ações** (2026-12-03): armário vira barraco de chapa com porta tapada (Synty); preso fica sem
+  controle e anima batendo na porta; outros jogadores veem marcador "ALIADO PRESO" com distância (seta na borda da tela);
+  bot ajudante vai abrir. Animações de ação replicadas (`PlayerRevive.Action`): ajudar aliado ajoelhado (reviver/curar),
+  ativar (pontos co-op), subir pela corda, preso; gesto de pegar item. Corda do muro com o modelo do pacote. Cobertura
+  do posto some quando o jogador passa por baixo (`RoofFade`). Testado no editor: preso → ação 4 → bot abriu.
+
 ## Testado em 2026-11-29
 
 - Pacotes instalados (versões em `Packages/packages-lock.json`). Removido `com.unity.modules.vibration` (não existe no 6.3).

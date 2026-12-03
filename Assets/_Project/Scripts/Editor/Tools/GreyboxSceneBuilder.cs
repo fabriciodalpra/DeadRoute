@@ -874,6 +874,16 @@ namespace DeadRoute.EditorTools
             ClosetPart(root.transform, "Right", new Vector3(0.7f, 1.2f, 0f), new Vector3(0.1f, 2.4f, 1.4f), _wall);
             ClosetPart(root.transform, "Roof", new Vector3(0f, 2.45f, 0f), new Vector3(1.5f, 0.1f, 1.5f), _wall);
             var door = ClosetPart(root.transform, "Door", new Vector3(0f, 1.2f, 0.7f), new Vector3(1.4f, 2.4f, 0.1f), _safeEnd);
+            if (HasSynty())
+            {
+                // Abrigo improvisado: chapas de metal nas paredes e no teto, porta tapada com tabuas (some ao abrir).
+                var sheet = Art("Props", "SM_Prop_MetalSheet_01");
+                FitInto(root.transform.Find("Back"), sheet);
+                FitInto(root.transform.Find("Left"), sheet, turn: true);
+                FitInto(root.transform.Find("Right"), sheet, turn: true);
+                FitInto(root.transform.Find("Roof"), Art("Props", "SM_Prop_Iron_Sheet_01"));
+                FitInto(door.transform, Art("Buildings", "SM_Bld_Door_Barricaded_01"));
+            }
 
             var inside = new GameObject("Inside").transform;
             inside.SetParent(root.transform, false);
@@ -1062,6 +1072,7 @@ namespace DeadRoute.EditorTools
 
             var rope = Block("Rope", root.transform, new Vector3(2f, 1.6f, wallZ - 1.35f), new Vector3(0.12f, 3.2f, 0.12f), _safeEnd, false);
             GameObjectUtility.SetStaticEditorFlags(rope, 0);
+            if (HasSynty()) FitInto(rope.transform, Art("Props", "SM_Prop_RopeClimb_01")); // corda de verdade do pacote
 
             var so = new SerializedObject(wall);
             so.FindProperty("boost").objectReferenceValue = boost;
@@ -1273,6 +1284,7 @@ namespace DeadRoute.EditorTools
             SetRef(hud, "targetIcon", HudSprite("Icon_Target"));
             SetRef(hud, "zombieHandIcon", HudSprite("Icon_ZombieHand"));
             SetRef(hud, "bileOverlay", HudSprite("Bile_Overlay"));
+            SetRef(hud, "arrowSprite", HudSprite("Arrow_Red"));
         }
 
         private static void FloatingStickZone(Transform parent, string name, Vector2 zoneMin, Vector2 zoneMax, Vector2 restPosition, string controlPath)

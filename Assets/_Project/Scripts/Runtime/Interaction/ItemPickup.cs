@@ -159,6 +159,7 @@ namespace DeadRoute.Interaction
                 if (player.TryGetComponent<PlayerWeapons>(out var weapons) && weapons.NeedsAmmo && weapons.RefillReserve(item.AmmoRefillFraction))
                 {
                     Debug.Log($"[Dead Route] Jogador {clientId} pegou municao.");
+                    PickedUpRpc(player.NetworkObjectId);
                 }
                 return;
             }
@@ -168,6 +169,15 @@ namespace DeadRoute.Interaction
 
             if (clientId < 64) _takenMask.Value |= 1UL << (int)clientId;
             Debug.Log($"[Dead Route] Jogador {clientId} pegou {item.DisplayName}.");
+            PickedUpRpc(player.NetworkObjectId);
+        }
+
+        /// <summary>Todos os aparelhos: o personagem que pegou faz o gesto de pegar.</summary>
+        [Rpc(SendTo.ClientsAndHost)]
+        private void PickedUpRpc(ulong playerObjectId)
+        {
+            if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(playerObjectId, out var obj)
+                && obj.TryGetComponent<Presentation.CharacterAnimator>(out var anim)) anim.PlayPickUp();
         }
 
         private void OnDrawGizmos()

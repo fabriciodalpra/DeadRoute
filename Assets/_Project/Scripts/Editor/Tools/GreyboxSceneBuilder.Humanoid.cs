@@ -33,6 +33,9 @@ namespace DeadRoute.EditorTools
             ("Sword_Attack", "Swing", false), ("Punch_Cross", "ZombieAttack", true), ("Hit_Chest", "Hit", false),
             ("Death01", "Death", false), ("Death02", "Death_B", false), ("Crawl_Idle_Loop", "Downed", true),
             ("Turn90_L", "Turn_L", true), ("Turn90_R", "Turn_R", true),
+            // Acoes (interagir): ajudar aliado ajoelhado, ativar, subir pela corda, bater na porta do armario, pegar item.
+            ("Fixing_Kneeling", "Help", true), ("Interact", "Interact", true), ("Climb_Up_Loop", "Climb", true),
+            ("Punch_Jab", "Bang", true), ("PickUp_Table", "PickUp", false),
         };
 
         private static readonly (string category, string prefab)[] SyntyWeaponModels =
@@ -225,6 +228,26 @@ namespace DeadRoute.EditorTools
             tree.AddChild(Ual("Jog_Bwd_R"), new Vector2(0.7f, -0.7f));
             sm.defaultState = move;
             DeathAndDowned(sm, move, true);
+            // Acoes de interacao (Action, int replicado pelo PlayerRevive): 1 ajudar, 2 ativar, 3 subir corda, 4 preso.
+            c.AddParameter("Action", AnimatorControllerParameterType.Int);
+            c.AddParameter("PickUp", AnimatorControllerParameterType.Trigger);
+            foreach (var (value, clipName) in new[] { (1, "Help"), (2, "Interact"), (3, "Climb"), (4, "Bang") })
+            {
+                var clip = Ual(clipName);
+                if (clip == null) continue;
+                var state = sm.AddState("Action_" + clipName);
+                state.motion = clip;
+                var enter = sm.AddAnyStateTransition(state);
+                enter.AddCondition(AnimatorConditionMode.Equals, value, "Action");
+                enter.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
+                enter.AddCondition(AnimatorConditionMode.IfNot, 0f, "Downed");
+                enter.canTransitionToSelf = false;
+                enter.duration = 0.2f;
+                var exit = state.AddTransition(move);
+                exit.hasExitTime = false;
+                exit.duration = 0.2f;
+                exit.AddCondition(AnimatorConditionMode.NotEqual, value, "Action");
+            }
 
             // Giro no lugar (parado): passos girando enquanto as pernas alcancam a mira.
             foreach (var (name, sign) in new[] { ("Turn_L", -1f), ("Turn_R", 1f) })
@@ -263,8 +286,20 @@ namespace DeadRoute.EditorTools
             var hit = up.AddState("Hit");
             hit.motion = Ual("Hit");
 
-            Trans(empty, aim, 0.15f, (AnimatorConditionMode.If, "Armed"), (AnimatorConditionMode.IfNot, "Dead"), (AnimatorConditionMode.IfNot, "Downed"));
+            Trans(empty, aim, 0.15f, (AnimatorConditionMode.If, "Armed"), (AnimatorConditionMode.IfNot, "Dead"), (AnimatorConditionMode.IfNot, "Downed"))
+                .AddCondition(AnimatorConditionMode.Equals, 0f, "Action");
             Trans(aim, empty, 0.15f, (AnimatorConditionMode.IfNot, "Armed"));
+            // Durante uma acao o corpo todo anima (bracos tambem): tronco sai da mira.
+            Trans(aim, empty, 0.15f).AddCondition(AnimatorConditionMode.Greater, 0f, "Action");
+            var pickUpClip = Ual("PickUp");
+            if (pickUpClip != null)
+            {
+                var pick = up.AddState("PickUp");
+                pick.motion = pickUpClip;
+                Trans(empty, pick, 0.08f, (AnimatorConditionMode.If, "PickUp"));
+                Trans(aim, pick, 0.08f, (AnimatorConditionMode.If, "PickUp"));
+                ExitBack(pick, empty, 0.85f);
+            }
             Trans(aim, empty, 0.1f, (AnimatorConditionMode.If, "Dead"));
             Trans(aim, empty, 0.1f, (AnimatorConditionMode.If, "Downed"));
             Trans(aim, shoot, 0.03f, (AnimatorConditionMode.If, "Fire"));
