@@ -31,6 +31,8 @@ namespace DeadRoute.UI
         [SerializeField] private Sprite bannerRed;
         [SerializeField] private Sprite targetIcon;
         [SerializeField] private Sprite zombieHandIcon;
+        [Tooltip("Tela verde e borrada do vomito do Inchado (tela cheia).")]
+        [SerializeField] private Sprite bileOverlay;
 
         private Text _objectiveText;
         private GameObject _alertBanner;
@@ -64,6 +66,9 @@ namespace DeadRoute.UI
         private PlayerWeapons _weapons;
         private PlayerInventory _inventory;
         private PlayerRevive _revive;
+        private PlayerBile _bile;
+        private PlayerRestraint _restraint;
+        private Image _bileOverlay;
 
         // Ultimos valores mostrados (evita reescrever texto todo frame).
         private int _shownHealth = -1, _shownTemp = -1, _shownMag = -1, _shownReserve = -1;
@@ -92,6 +97,20 @@ namespace DeadRoute.UI
         {
             _font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var root = (RectTransform)transform;
+
+            // Vomito do Inchado: primeiro filho (fica atras do resto do HUD), tela cheia.
+            var bile = new GameObject("BileOverlay", typeof(RectTransform), typeof(Image));
+            var bileRect = (RectTransform)bile.transform;
+            bileRect.SetParent(root, false);
+            bileRect.anchorMin = Vector2.zero;
+            bileRect.anchorMax = Vector2.one;
+            bileRect.offsetMin = new Vector2(-80f, -80f);
+            bileRect.offsetMax = new Vector2(80f, 80f);
+            _bileOverlay = bile.GetComponent<Image>();
+            _bileOverlay.sprite = bileOverlay;
+            _bileOverlay.color = new Color(0.55f, 0.75f, 0.15f, 0f);
+            _bileOverlay.raycastTarget = false;
+            _bileOverlay.enabled = false;
 
             // Canto superior direito: painel de vida (coracao, barra, numero).
             var healthPanel = MakeSprite(root, "HealthPanel", new Vector2(1, 1), new Vector2(-30, -26), new Vector2(560, 84), panelSprite, true);
@@ -277,6 +296,8 @@ namespace DeadRoute.UI
                 _weapons = local.GetComponent<PlayerWeapons>();
                 _inventory = local.GetComponent<PlayerInventory>();
                 _revive = local.GetComponent<PlayerRevive>();
+                _bile = local.GetComponent<PlayerBile>();
+                _restraint = local.GetComponent<PlayerRestraint>();
             }
             return _localHealth != null && _localHealth.IsSpawned;
         }
@@ -297,17 +318,31 @@ namespace DeadRoute.UI
             }
 
             // Só monta o texto quando o que ele mostra muda.
+            UpdateBile();
             var trapped = RescueCloset.IsTrapped(_localHealth);
-            var key = (int)_localHealth.State * 100000 + (trapped ? 50000 : 0) + _localHealth.Downs * 1000
-                      + Mathf.CeilToInt(_localHealth.BleedOutRemaining);
+            var pinned = _restraint != null && _restraint.IsGrabbed;
+            var covered = _bile != null && _bile.IsCovered;
+            var key = (int)_localHealth.State * 100000 + (trapped ? 50000 : 0) + (pinned ? 20000 : 0) + (covered ? 10000 : 0)
+                      + _localHealth.Downs * 1000 + Mathf.CeilToInt(_localHealth.BleedOutRemaining);
             if (key == _shownStateKey) return;
             _shownStateKey = key;
-            var line = StateLine(trapped);
+            var line = StateLine(trapped, pinned, covered);
             _stateText.text = line.ToUpperInvariant();
             _alertBanner.SetActive(!string.IsNullOrEmpty(line));
         }
 
-        private string StateLine(bool trapped)
+        private void UpdateBile()
+        {
+            var remaining = _bile != null ? _bile.Remaining : 0f;
+            var show = remaining > 0f && bileOverlay != null;
+            if (_bileOverlay.enabled != show) _bileOverlay.enabled = show;
+            if (!show) return;
+            // Forte no comeco, some nos ultimos 3 s; pulsa de leve.
+            var alpha = Mathf.Clamp01(remaining / 3f) * (0.82f + 0.08f * Mathf.Sin(Time.time * 3f));
+            _bileOverlay.color = new Color(0.55f, 0.75f, 0.15f, alpha);
+        }
+
+        private string StateLine(bool trapped, bool pinned, bool covered)
         {
             switch (_localHealth.State)
             {
@@ -317,6 +352,8 @@ namespace DeadRoute.UI
                     return "MORTO - voce volta num armario de resgate";
             }
             if (trapped) return "PRESO no armario - um aliado abre";
+            if (pinned) return "Agarrado! Um aliado precisa te soltar";
+            if (covered) return "Coberto de vômito - a horda vem!";
             if (_localHealth.Downs > 0) return _localHealth.Downs >= 2 ? "Ultima chance! Use uma atadura" : $"Quedas: {_localHealth.Downs}";
             return string.Empty;
         }

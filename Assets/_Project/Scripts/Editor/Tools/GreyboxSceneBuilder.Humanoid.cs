@@ -80,6 +80,55 @@ namespace DeadRoute.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        internal static float CrouchHeight = 0.45f;
+        private const string CrouchPosePath = "Assets/_Project/Art/Animations/Zombie_Crouch.anim";
+
+        /// <summary>
+        /// Pose agachada e encolhida (cabeca baixa, maos no rosto) feita direto nos musculos humanoides: Chorona
+        /// chorando e Saltador preparando o pulo. Clipe nosso (nao deriva de pacote), fica no git.
+        /// </summary>
+        private static AnimationClip CrouchPose()
+        {
+            var clip = new AnimationClip { name = "Zombie_Crouch" };
+            var muscles = new (string, float)[]
+            {
+                ("Spine Front-Back", 0.9f), ("Chest Front-Back", 0.7f), ("UpperChest Front-Back", 0.5f),
+                ("Neck Nod Down-Up", 0.5f), ("Head Nod Down-Up", 0.5f),
+                ("Left Upper Leg Front-Back", 1f), ("Right Upper Leg Front-Back", 1f),
+                ("Left Upper Leg In-Out", 0.35f), ("Right Upper Leg In-Out", 0.35f),
+                ("Left Lower Leg Stretch", -1f), ("Right Lower Leg Stretch", -1f),
+                ("Left Foot Up-Down", 0.3f), ("Right Foot Up-Down", 0.3f),
+                ("Left Arm Down-Up", -0.1f), ("Right Arm Down-Up", -0.1f),
+                ("Left Arm Front-Back", 0.8f), ("Right Arm Front-Back", 0.8f),
+                ("Left Forearm Stretch", -1f), ("Right Forearm Stretch", -1f),
+                ("Left Hand Down-Up", 0.4f), ("Right Hand Down-Up", 0.4f),
+            };
+            void Curve(string property, float value) =>
+                clip.SetCurve("", typeof(Animator), property, AnimationCurve.Constant(0f, 1f, value));
+            foreach (var (muscle, value) in muscles) Curve(muscle, value);
+            Curve("RootT.x", 0f);
+            // Mesma convencao dos clipes UAL extraidos: raiz virada 180° (o Visual compensa) e altura do quadril fixa.
+            Curve("RootT.y", CrouchHeight);
+            Curve("RootT.z", 0f);
+            Curve("RootQ.x", 0f);
+            Curve("RootQ.y", 1f);
+            Curve("RootQ.z", 0f);
+            Curve("RootQ.w", 0f);
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = true;
+            settings.loopBlendOrientation = true;
+            settings.loopBlendPositionY = true;
+            settings.loopBlendPositionXZ = true;
+            settings.keepOriginalOrientation = true;
+            settings.keepOriginalPositionY = true;
+            settings.heightFromFeet = false;
+            settings.keepOriginalPositionXZ = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            AssetDatabase.DeleteAsset(CrouchPosePath);
+            AssetDatabase.CreateAsset(clip, CrouchPosePath);
+            return clip;
+        }
+
         private static AnimationClip Ual(string name) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{UalFolder}/UAL_{name}.anim");
 
         private static AvatarMask UpperBodyMask()
@@ -130,7 +179,7 @@ namespace DeadRoute.EditorTools
             return t;
         }
 
-        private static void DeathAndDowned(AnimatorStateMachine sm, AnimatorState move, bool downed)
+        private static void DeathAndDowned(AnimatorStateMachine sm, AnimatorState move, bool downed, Motion downedMotion = null)
         {
             var death = sm.AddState("Death");
             death.motion = Ual("Death");
@@ -141,7 +190,7 @@ namespace DeadRoute.EditorTools
             Trans(death, move, 0f, (AnimatorConditionMode.IfNot, "Dead"));
             if (!downed) return;
             var down = sm.AddState("Downed");
-            down.motion = Ual("Downed");
+            down.motion = downedMotion != null ? downedMotion : Ual("Downed");
             var toDown = sm.AddAnyStateTransition(down);
             toDown.AddCondition(AnimatorConditionMode.If, 0f, "Downed");
             toDown.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
@@ -255,7 +304,7 @@ namespace DeadRoute.EditorTools
             attack.motion = Ual("ZombieAttack");
             Trans(move, attack, 0.15f, (AnimatorConditionMode.If, "Attacking"));
             Trans(attack, move, 0.15f, (AnimatorConditionMode.IfNot, "Attacking"));
-            DeathAndDowned(sm, move, false);
+            DeathAndDowned(sm, move, true, CrouchPose()); // "caido" do zumbi = agachado (Chorona chorando, Saltador)
             EditorUtility.SetDirty(c);
             AssetDatabase.SaveAssets();
             return c;
@@ -453,6 +502,21 @@ namespace DeadRoute.EditorTools
                     Both(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, 1.35f);
                     Both(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, 1.3f);
                     break;
+                case "Weeper": // magra e alta, bracos e dedos compridos (garras), cabeca baixa
+                    Bone(HumanBodyBones.UpperChest, 0.82f);
+                    Both(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, 1.12f);
+                    Both(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, 1.3f);
+                    Both(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, 1.55f);
+                    Bone(HumanBodyBones.Head, 0.9f);
+                    break;
+                case "Pouncer": // atletico: coxas fortes, bracos compridos, cabeca pequena
+                    Both(HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, 1.15f);
+                    Both(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, 1.1f);
+                    Both(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, 1.2f);
+                    Both(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, 1.25f);
+                    Bone(HumanBodyBones.Neck, 0.8f);
+                    Bone(HumanBodyBones.Head, 0.85f);
+                    break;
                 case "Runner": // pernas longas
                     Both(HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, 1.08f);
                     Bone(HumanBodyBones.UpperChest, 0.92f);
@@ -497,6 +561,8 @@ namespace DeadRoute.EditorTools
             "Grabber" => "SM_Chr_Zombie_Male_01",
             "Screamer" => "SM_Chr_Zombie_Female_01",
             "Bloater" => "SM_Chr_Zombie_Male_02",
+            "Weeper" => "SM_Chr_Zombie_Female_02",
+            "Pouncer" => "SM_Chr_Zombie_Male_01",
             BossName => "SM_Chr_Zombie_Male_02",
             _ => "SM_Chr_Zombie_Male_01",
         };

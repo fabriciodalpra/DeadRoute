@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Inchado
   kind: 6
   isSpecial: 1
+  isBoss: 0
   maxHealth: 80
   moveSpeed: 0.9
   chaseSpeed: 1.4
@@ -31,4 +32,11 @@ MonoBehaviour:
   abilityRadius: 3.5
   abilityDuration: 5
   abilityCount: 0
+  secondaryRange: 4.5
+  secondaryCooldown: 14
+  secondaryWindup: 0.7
+  secondaryPower: 0
+  secondaryRadius: 35
+  secondaryDuration: 12
+  secondaryCount: 10
   dropChance: 1

@@ -16,10 +16,11 @@ namespace DeadRoute.Audio
             Pistol, HeavyPistol, Smg, Shotgun, Rifle, Sniper,
             Reload, Melee, Shove, ZombieDeath, Groan, Explosion,
             PlayerHurt, Downed, Revive, UiClick, Pickup, Ambient,
+            Weeper, Pouncer, Vomit, Rock,
         }
 
         public const int SampleRate = 22050;
-        public const int KindCount = (int)Kind.Ambient + 1;
+        public const int KindCount = (int)Kind.Rock + 1;
         private static readonly Dictionary<Kind, AudioClip> Cache = new();
 
         public static AudioClip Get(Kind kind)
@@ -185,7 +186,7 @@ namespace DeadRoute.Audio
 
         private static float[] Special(Kind kind)
         {
-            var seconds = kind == Kind.Screamer ? 1.2f : 0.9f;
+            var seconds = kind switch { Kind.Screamer => 1.2f, Kind.Weeper => 2.4f, Kind.Vomit => 0.8f, _ => 0.9f };
             var samples = new float[(int)(SampleRate * seconds)];
             var rng = new System.Random((int)kind * 7919 + 13);
             var phase = 0.0;
@@ -224,6 +225,25 @@ namespace DeadRoute.Audio
                         phase += freq / SampleRate;
                         var bubble = Mathf.Repeat(t, 0.22f) < 0.11f ? 1f : 0.2f;
                         value = Mathf.Sin((float)(phase * Mathf.PI * 2)) * bubble * 0.8f;
+                        break;
+                    case Kind.Weeper: // choro: soluços agudos que sobem e caem
+                        var sob = Mathf.Repeat(t, 0.6f);
+                        freq = 520f + 160f * Mathf.Sin(t * 2.3f) - sob * 180f;
+                        phase += freq / SampleRate;
+                        value = Mathf.Sin((float)(phase * Mathf.PI * 2)) * (sob < 0.42f ? 0.55f : 0.05f) * (0.8f + 0.2f * Mathf.Sin(t * 37f)) + noise * 0.05f;
+                        break;
+                    case Kind.Pouncer: // grito rasgado curto
+                        freq = Mathf.Lerp(900f, 420f, u);
+                        phase += freq / SampleRate;
+                        value = Saw(phase) * 0.45f + noise * 0.35f;
+                        break;
+                    case Kind.Vomit: // jato liquido
+                        freq = 90f + 30f * Mathf.Sin(t * 19f);
+                        phase += freq / SampleRate;
+                        value = noise * 0.55f * (0.6f + 0.4f * Mathf.Sin(t * 53f)) + Mathf.Sin((float)(phase * Mathf.PI * 2)) * 0.3f;
+                        break;
+                    case Kind.Rock: // pedra raspando e caindo
+                        value = noise * (u < 0.15f ? 0.9f : 0.25f * (1f - u));
                         break;
                     default: // horda: ruido grave crescendo
                         value = noise * 0.6f * u;

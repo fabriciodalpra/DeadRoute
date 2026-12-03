@@ -206,11 +206,13 @@ namespace DeadRoute.EditorTools
             so.FindProperty("trigger").objectReferenceValue = trigger;
             so.FindProperty("walkerPrefab").objectReferenceValue = walker;
             so.FindProperty("runnerPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath("Runner"));
+            // Alarme: especiais que cacam (a Chorona fica parada no caminho, nao entra em onda).
+            var waveSpecials = System.Array.FindAll(SpecialNames, n => n != "Weeper");
             var specials = so.FindProperty("specialPrefabs");
-            specials.arraySize = SpecialNames.Length;
-            for (var i = 0; i < SpecialNames.Length; i++)
+            specials.arraySize = waveSpecials.Length;
+            for (var i = 0; i < waveSpecials.Length; i++)
             {
-                specials.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(SpecialNames[i]));
+                specials.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(waveSpecials[i]));
             }
             so.ApplyModifiedPropertiesWithoutUndo();
 

@@ -53,6 +53,7 @@ Portão: **Fase 1 completa em cinza, 20 minutos do início ao fim.** → decidir
 - [x] `CoopInteractable` genérico (mín. jogadores, tempo, cancelamento) validado no host
 - [x] Muro com impulso + corda; portão pesado; alavancas duplas; empurrar veículo — testados no host com 2 jogadores
 - [x] Especiais: Brutamontes, Cuspidor, Agarrador, Gritador, Inchado (com sons de aviso) — testados no host um a um
+- [x] Especiais novos: Chorona (parada chorando, enfurece e derruba) e Saltador (pulo que prende); Brutamontes arremessa entulho; Inchado vomita (tela verde + horda) — testados no host um a um (2026-12-03); falta a fuga da Chorona com 2 jogadores
 - [x] Diretor de IA: intensidade por jogador, ciclo tensão/pico/calmaria, spawn fora da câmera, loot dinâmico — testado no host (eventos de pânico e música entram com a fase/M3)
 - [x] Boss 1: Carrasco (frente blindada, costas fracas) — testado no host
 - [x] Escalonamento por número de jogadores e por dificuldade (vida de inimigos e boss por nº de jogadores; dano, horda, especiais e fogo amigo por dificuldade)
@@ -70,7 +71,7 @@ Portão: **Fase 1 com cara de jogo pronto, aprovada em playtest.**
 - [ ] Animações (Mixamo): locomoção 8 direções, camadas de arma, caído, reviver, escalada; Animation Rigging
 - [~] Cenário da Fase 1 com Synty (casas, lojas, lanchonete do posto, carcaças, asfalto, fundo); muros ainda cinza. Antes: arte gratuita da Kenney (CC0) por cima do greybox (`GreyboxSceneBuilder.Dressing`); iluminação (sol, ambiente em 3 cores, neblina) e pós mobile (cor, vinheta; desligado no Baixo) — testado no editor
 - [~] Som: canais em código (no lugar do mixer), armas, zumbis, ambiente e música adaptativa procedurais (`Audio/GameAudio`) — testado no editor; sons reais (pacote/gravações) pendentes
-- [~] UI final: menu principal, sala, opções e pausa em UI Toolkit testados no editor (`MenuController`); HUD e resultados ainda em uGUI provisório
+- [~] UI final: menu principal, sala, opções e pausa em UI Toolkit testados no editor (`MenuController`); HUD no visual da referência (uGUI, sprites em `UI/HUD`, render conferido; falta celular); resultados ainda provisórios
 - [x] Perfis de qualidade Baixo/Médio/Alto (`Core/GameSettings` + `Settings/DR_URP_Baixo/Medio/Alto`; automático pelo aparelho)
 
 ## M4 — Fases 2 a 4 (10–12 semanas)

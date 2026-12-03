@@ -2,9 +2,20 @@
 
 > Atualize este arquivo ao fim de cada sessão de trabalho (o que mudou, o que falta, problemas conhecidos).
 
-**Última atualização:** 2026-11-29
+**Última atualização:** 2026-12-03
 **Marco:** M2 — Co-op e IA (M0/M1 com código pronto; faltam playtest humano e celular)
 **Estado:** projeto aberto no Unity 6000.3.11f1, compila sem erros; menus 2 e 3 rodados; Play com **Host local** funcionando (jogador nasce na safe room, câmera segue, lobby 1/4).
+
+## 2026-12-03 — HUD da referência e novos especiais
+
+- **HUD** no visual da imagem de referência (D21): painel de vida com coração e barra vermelha (canto superior direito),
+  faixa de objetivo e faixa vermelha de alerta (caído, agarrado, coberto de vômito), botões Pílula/Atadura/Dar/Empurrar/
+  Usar/Atirar e analógicos com a arte da referência, cartões de arma numerados com o selecionado em amarelo. Conferido
+  por render no editor; **falta ver no celular** (APK gerado, aparelho desconectado no momento).
+- **Especiais novos** (D22), testados no editor com host: Chorona enfurece por proximidade e derruba com um golpe;
+  Saltador pula, prende e solta com dano de aliado; entulho do Brutamontes acerta (−20) a 18 m; vômito do Inchado cobre
+  o jogador, chama 10 zumbis e mostra a tela verde. Fuga da Chorona depois de rasgar não foi vista (solo: cair encerra
+  a tentativa) — testar com 2 jogadores.
 
 ## Testado em 2026-11-29
 

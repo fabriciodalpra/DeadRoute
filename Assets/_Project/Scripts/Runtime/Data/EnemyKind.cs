@@ -11,5 +11,7 @@ namespace DeadRoute.Data
         Screamer,
         Bloater,
         Executioner,
+        Weeper,  // Chorona
+        Pouncer, // Saltador
     }
 }

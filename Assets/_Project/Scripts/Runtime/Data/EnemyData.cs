@@ -48,6 +48,19 @@ namespace DeadRoute.Data
         [Tooltip("Quantidade (zumbis chamados pelo grito).")]
         [Min(0)] [SerializeField] private int abilityCount;
 
+        [Header("Segunda habilidade (0 = nao usa): pedra do Brutamontes, vomito do Inchado")]
+        [Min(0)] [SerializeField] private float secondaryRange;
+        [Min(0)] [SerializeField] private float secondaryCooldown;
+        [Min(0)] [SerializeField] private float secondaryWindup;
+        [Tooltip("Dano (pedra) ou nada (vomito).")]
+        [Min(0)] [SerializeField] private float secondaryPower;
+        [Tooltip("Raio do impacto (pedra) ou meia abertura do cone em graus (vomito).")]
+        [Min(0)] [SerializeField] private float secondaryRadius;
+        [Tooltip("Duracao do efeito (cegueira do vomito).")]
+        [Min(0)] [SerializeField] private float secondaryDuration;
+        [Tooltip("Quantidade (zumbis chamados pelo vomito).")]
+        [Min(0)] [SerializeField] private int secondaryCount;
+
         [Header("Drop")]
         [Range(0, 1)] [SerializeField] private float dropChance = 0.03f;
 
@@ -72,6 +85,13 @@ namespace DeadRoute.Data
         public float AbilityRadius => abilityRadius;
         public float AbilityDuration => abilityDuration;
         public int AbilityCount => abilityCount;
+        public float SecondaryRange => secondaryRange;
+        public float SecondaryCooldown => secondaryCooldown;
+        public float SecondaryWindup => secondaryWindup;
+        public float SecondaryPower => secondaryPower;
+        public float SecondaryRadius => secondaryRadius;
+        public float SecondaryDuration => secondaryDuration;
+        public int SecondaryCount => secondaryCount;
 
 #if UNITY_EDITOR
         public void EditorSetBoss(bool boss)
@@ -84,6 +104,12 @@ namespace DeadRoute.Data
         {
             abilityRange = range; abilityCooldown = cooldown; abilityWindup = windup; abilityPower = power;
             abilityRadius = radius; abilityDuration = duration; abilityCount = count;
+        }
+
+        public void EditorSetupSecondary(float range, float cooldown, float windup, float power, float radius, float duration, int count)
+        {
+            secondaryRange = range; secondaryCooldown = cooldown; secondaryWindup = windup; secondaryPower = power;
+            secondaryRadius = radius; secondaryDuration = duration; secondaryCount = count;
         }
 
         public void EditorSetup(byte newId, string name, EnemyKind newKind, bool special,

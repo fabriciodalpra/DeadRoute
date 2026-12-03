@@ -16,9 +16,10 @@ MonoBehaviour:
   displayName: Brutamontes
   kind: 2
   isSpecial: 1
+  isBoss: 0
   maxHealth: 600
   moveSpeed: 1.6
-  chaseSpeed: 3.0
+  chaseSpeed: 3
   detectionRange: 20
   backWeakPointAngle: 120
   attackDamage: 30
@@ -31,4 +32,11 @@ MonoBehaviour:
   abilityRadius: 1.6
   abilityDuration: 0.9
   abilityCount: 0
+  secondaryRange: 25
+  secondaryCooldown: 9
+  secondaryWindup: 1.2
+  secondaryPower: 20
+  secondaryRadius: 2.2
+  secondaryDuration: 0
+  secondaryCount: 0
   dropChance: 1

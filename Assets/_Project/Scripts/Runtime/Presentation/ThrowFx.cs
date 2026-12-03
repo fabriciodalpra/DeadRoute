@@ -9,11 +9,18 @@ namespace DeadRoute.Presentation
     public class ThrowFx : MonoBehaviour
     {
         private const int PoolSize = 8;
+        private const int SprayCount = 14;
 
         [SerializeField] private Material projectileMaterial;
         [SerializeField] private Material explosionMaterial;
         [Min(0.1f)] [SerializeField] private float arcHeight = 3f;
         [Min(0.05f)] [SerializeField] private float explosionSeconds = 0.35f;
+        [Tooltip("Vomito do Inchado (gotas verdes).")]
+        [SerializeField] private Material sprayMaterial;
+        [Tooltip("Pedra/entulho do Brutamontes (modelo Synty sem colisor; sem ele usa uma esfera escura).")]
+        [SerializeField] private GameObject rockPrefab;
+        [SerializeField] private Material rockFallbackMaterial;
+        [Min(0.1f)] [SerializeField] private float rockSize = 1.1f;
 
         public static ThrowFx Instance { get; private set; }
 
@@ -25,6 +32,9 @@ namespace DeadRoute.Presentation
             public float Start;
             public float Duration;
             public bool Active;
+            public float Arc;
+            public Vector3 Spin;
+            public float GrowTo;
         }
 
         private struct Flash
@@ -39,6 +49,10 @@ namespace DeadRoute.Presentation
         private readonly Flash[] _flashes = new Flash[PoolSize];
         private int _nextFlight;
         private int _nextFlash;
+        private readonly Flight[] _spray = new Flight[SprayCount * 2];
+        private int _nextSpray;
+        private readonly Flight[] _rocks = new Flight[4];
+        private int _nextRock;
 
         private void Awake()
         {
@@ -47,6 +61,28 @@ namespace DeadRoute.Presentation
             {
                 _flights[i].Ball = MakeSphere("ThrowBall_" + i, projectileMaterial, 0.25f);
                 _flashes[i].Sphere = MakeSphere("Explosion_" + i, explosionMaterial, 1f);
+            }
+            for (var i = 0; i < _spray.Length; i++) _spray[i].Ball = MakeSphere("Vomit_" + i, sprayMaterial != null ? sprayMaterial : projectileMaterial, 0.3f);
+            for (var i = 0; i < _rocks.Length; i++)
+            {
+                if (rockPrefab != null)
+                {
+                    var rock = Instantiate(rockPrefab, transform);
+                    rock.name = "Rock_" + i;
+                    foreach (var c in rock.GetComponentsInChildren<Collider>()) Destroy(c);
+                    foreach (var r in rock.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    // Normaliza o tamanho (o modelo pode vir em qualquer escala).
+                    var bounds = new Bounds(rock.transform.position, Vector3.zero);
+                    foreach (var r in rock.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+                    var biggest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+                    if (biggest > 0.01f) rock.transform.localScale *= rockSize / biggest;
+                    rock.SetActive(false);
+                    _rocks[i].Ball = rock.transform;
+                }
+                else
+                {
+                    _rocks[i].Ball = MakeSphere("Rock_" + i, rockFallbackMaterial != null ? rockFallbackMaterial : projectileMaterial, 0.9f);
+                }
             }
         }
 
@@ -78,8 +114,48 @@ namespace DeadRoute.Presentation
             f.Start = Time.time;
             f.Duration = Mathf.Max(0.05f, duration);
             f.Active = true;
+            f.Arc = arcHeight;
             f.Ball.gameObject.SetActive(true);
             f.Ball.position = from;
+        }
+
+        /// <summary>Pedra/entulho em arco alto girando ate o ponto de queda (Brutamontes).</summary>
+        public void ShowRock(Vector3 from, Vector3 to, float duration)
+        {
+            ref var f = ref _rocks[_nextRock];
+            _nextRock = (_nextRock + 1) % _rocks.Length;
+            f.From = from;
+            f.To = to;
+            f.Start = Time.time;
+            f.Duration = Mathf.Max(0.05f, duration);
+            f.Active = true;
+            f.Arc = 2.5f + Vector3.Distance(from, to) * 0.15f;
+            f.Spin = Random.onUnitSphere * 540f;
+            f.Ball.gameObject.SetActive(true);
+            f.Ball.position = from;
+        }
+
+        /// <summary>Jato de vomito em cone (gotas verdes que crescem e caem).</summary>
+        public void ShowSpray(Vector3 from, Vector3 forward, float range)
+        {
+            forward.y = 0f;
+            forward = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
+            for (var i = 0; i < SprayCount; i++)
+            {
+                ref var f = ref _spray[_nextSpray];
+                _nextSpray = (_nextSpray + 1) % _spray.Length;
+                var dir = Quaternion.Euler(0f, Random.Range(-28f, 28f), 0f) * forward;
+                f.From = from;
+                f.To = from + dir * (range * Random.Range(0.55f, 1.05f)) + Vector3.down * 1.3f;
+                f.Start = Time.time + i * 0.025f;
+                f.Duration = Random.Range(0.35f, 0.55f);
+                f.Active = true;
+                f.Arc = Random.Range(0.2f, 0.6f);
+                f.GrowTo = Random.Range(0.35f, 0.7f);
+                f.Ball.position = from;
+                f.Ball.localScale = Vector3.one * 0.1f;
+                f.Ball.gameObject.SetActive(true);
+            }
         }
 
         public void ShowExplosion(Vector3 point, float radius)
@@ -113,7 +189,7 @@ namespace DeadRoute.Presentation
                     else
                     {
                         var p = Vector3.Lerp(f.From, f.To, t);
-                        p.y += Mathf.Sin(t * Mathf.PI) * arcHeight;
+                        p.y += Mathf.Sin(t * Mathf.PI) * f.Arc;
                         f.Ball.position = p;
                     }
                 }
@@ -132,6 +208,39 @@ namespace DeadRoute.Presentation
                         e.Sphere.localScale = Vector3.one * Mathf.Lerp(0.2f, e.Radius * 2f, t);
                     }
                 }
+            }
+            for (var i = 0; i < _rocks.Length; i++)
+            {
+                ref var f = ref _rocks[i];
+                if (!f.Active) continue;
+                var t = (now - f.Start) / f.Duration;
+                if (t >= 1f)
+                {
+                    f.Active = false;
+                    f.Ball.gameObject.SetActive(false);
+                    continue;
+                }
+                var p = Vector3.Lerp(f.From, f.To, t);
+                p.y += Mathf.Sin(t * Mathf.PI) * f.Arc;
+                f.Ball.position = p;
+                f.Ball.rotation = Quaternion.Euler(f.Spin * (now - f.Start));
+            }
+            for (var i = 0; i < _spray.Length; i++)
+            {
+                ref var f = ref _spray[i];
+                if (!f.Active) continue;
+                var t = (now - f.Start) / f.Duration;
+                if (t < 0f) continue;
+                if (t >= 1f)
+                {
+                    f.Active = false;
+                    f.Ball.gameObject.SetActive(false);
+                    continue;
+                }
+                var p = Vector3.Lerp(f.From, f.To, t);
+                p.y += Mathf.Sin(t * Mathf.PI) * f.Arc;
+                f.Ball.position = p;
+                f.Ball.localScale = Vector3.one * Mathf.Lerp(0.1f, f.GrowTo, t);
             }
         }
     }

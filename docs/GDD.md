@@ -113,11 +113,13 @@ Implementação: componente `CoopInteractable` com número mínimo de jogadores,
 | --- | --- | --- | --- |
 | Andarilho | 50 | Massa, vem em grupo | Qualquer arma |
 | Corredor | 40 | Pressiona quem fica para trás | Ficar junto |
-| Brutamontes | 600 | Investida que derruba | Desviar e atirar nas costas |
+| Brutamontes | 600 | Investida que derruba; de longe arremessa entulho no ponto onde o jogador está | Desviar e atirar nas costas; sair do ponto ou se esconder da pedra |
 | Cuspidor | 150 | Poça de ácido de área | Sair da área, matar de longe |
 | Agarrador | 200 | Prende e arrasta um jogador | Só um aliado solta (tiro ou empurrão) |
 | Gritador | 120 | Grita e chama horda | Matar antes do grito |
-| Inchado | 80 | Explode e atrai zumbis | Matar longe do grupo |
+| Inchado | 80 | Vomita de perto (tela verde e borrada por 12 s, a horda vem atrás de quem foi atingido); explode e atrai zumbis | Matar longe do grupo, antes que encoste |
+| Chorona | 700 | Fica parada chorando no caminho; chegar perto (ou atirar) enfurece; corre mais que o jogador e derruba com um golpe | Contornar em silêncio ou juntar o grupo e matar de uma vez |
+| Saltador | 160 | Rodeia a meia distância, agacha e salta até 12 m; prende no chão e rasga | Ficar junto: só um aliado solta (tiro ou empurrão) |
 
 Cada especial tem silhueta, cor e **som de aviso** próprios: o jogador ouve antes de ver.
 

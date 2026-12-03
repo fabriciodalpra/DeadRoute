@@ -276,10 +276,10 @@ namespace DeadRoute.AI
                 var prefab = specialPrefabs[(start + i) % specialPrefabs.Length];
                 if (prefab == null || IsTypeAlive(prefab)) continue;
                 var center = GroupCenter(out var target);
-                if (ZombieSpawnService.SpawnAround(prefab, center, 1, Data.SpawnMinDistance, Data.SpawnMaxDistance, target, GroupForward) > 0)
-                {
-                    Debug.Log($"[Dead Route][Diretor] Especial: {prefab.name}.");
-                }
+                var spawned = prefab.TryGetComponent<WeeperAbility>(out _)
+                    ? SpawnAhead(prefab, center)
+                    : ZombieSpawnService.SpawnAround(prefab, center, 1, Data.SpawnMinDistance, Data.SpawnMaxDistance, target, GroupForward) > 0;
+                if (spawned) Debug.Log($"[Dead Route][Diretor] Especial: {prefab.name}.");
                 return;
             }
         }
@@ -294,6 +294,26 @@ namespace DeadRoute.AI
                 if (!z.IsDead && z.Data != null && z.Data.IsSpecial == specials) count++;
             }
             return count;
+        }
+
+        /// <summary>
+        /// Chorona: nasce parada à frente do grupo, no caminho (para ser contornada ou enfrentada), longe o bastante
+        /// para ser ouvida antes de vista. Sem alvo: ela nao caca.
+        /// </summary>
+        private bool SpawnAhead(GameObject prefab, Vector3 center)
+        {
+            var pool = Net.NetworkObjectPool.Instance;
+            if (pool == null || GroupForward.sqrMagnitude < 0.01f) return false;
+            for (var i = 0; i < 8; i++)
+            {
+                var ahead = center + GroupForward * Random.Range(24f, 34f);
+                if (!ZombieSpawnService.TryFindPoint(ahead, 0f, 6f, out var point)) continue;
+                if ((point - center).sqrMagnitude < 18f * 18f) continue;
+                var facing = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+                pool.Spawn(prefab, point, facing);
+                return true;
+            }
+            return false;
         }
 
         private static bool IsTypeAlive(GameObject prefab)

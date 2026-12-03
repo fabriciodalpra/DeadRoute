@@ -107,6 +107,11 @@ namespace DeadRoute.EditorTools
             });
             Enemy("Bloater", e => e.EditorSetup(7, "Inchado", EnemyKind.Bloater, true,
                 hp: 80, speed: 0.9f, chase: 1.4f, detect: 10, dmg: 6, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
+            // Chorona: parada; ChaseSpeed é a corrida furiosa (mais rapida que o jogador, 4 m/s). Golpe derruba.
+            Enemy("Weeper", e => e.EditorSetup(9, "Chorona", EnemyKind.Weeper, true,
+                hp: 700, speed: 0f, chase: 6.5f, detect: 2, dmg: 12, atkRange: 1.6f, atkInterval: 0.6f, drop: 1f));
+            Enemy("Pouncer", e => e.EditorSetup(10, "Saltador", EnemyKind.Pouncer, true,
+                hp: 160, speed: 2f, chase: 3.6f, detect: 22, dmg: 6, atkRange: 1.4f, atkInterval: 1f, drop: 1f));
         }
 
         // Habilidades dos especiais (M2). Preenche só quando ainda nao foram ajustadas (alcance e recarga em zero),
@@ -119,6 +124,22 @@ namespace DeadRoute.EditorTools
             Ability("Screamer", range: 18f, cooldown: 25f, windup: 1.8f, power: 0f, radius: 0f, duration: 0f, count: 12);
             Ability("Executioner", range: 3.6f, cooldown: 4.5f, windup: 1.1f, power: 35f, radius: 4f, duration: 0f, count: 0);
             Ability("Bloater", range: 15f, cooldown: 0f, windup: 0f, power: 25f, radius: 3.5f, duration: 5f, count: 0);
+            // Chorona: raio de incomodo 8 m, grito de 1 s, golpe de 150 (derruba de vida cheia), rasga por 6 s.
+            Ability("Weeper", range: 8f, cooldown: 0f, windup: 1f, power: 150f, radius: 0f, duration: 6f, count: 0);
+            // Saltador: pulo de ate 12 m, agacha 0.8 s, 12 de dano por segundo preso, recarga 6 s.
+            Ability("Pouncer", range: 12f, cooldown: 6f, windup: 0.8f, power: 12f, radius: 0f, duration: 0f, count: 0);
+
+            // Segunda habilidade: entulho do Brutamontes (12-25 m) e vomito do Inchado (cone de 35°, 4.5 m, 12 s).
+            Secondary("Brute", range: 25f, cooldown: 9f, windup: 1.2f, power: 20f, radius: 2.2f, duration: 0f, count: 0);
+            Secondary("Bloater", range: 4.5f, cooldown: 14f, windup: 0.7f, power: 0f, radius: 35f, duration: 12f, count: 10);
+        }
+
+        private static void Secondary(string name, float range, float cooldown, float windup, float power, float radius, float duration, int count)
+        {
+            var enemy = AssetDatabase.LoadAssetAtPath<EnemyData>($"{EnemiesFolder}/Enemy_{name}.asset");
+            if (enemy == null || enemy.SecondaryRange > 0f) return;
+            enemy.EditorSetupSecondary(range, cooldown, windup, power, radius, duration, count);
+            EditorUtility.SetDirty(enemy);
         }
 
         private static void Ability(string name, float range, float cooldown, float windup, float power, float radius, float duration, int count)

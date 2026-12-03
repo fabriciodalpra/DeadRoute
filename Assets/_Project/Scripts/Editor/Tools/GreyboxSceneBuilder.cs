@@ -1,3 +1,4 @@
+using System.Linq;
 using DeadRoute.AI;
 using DeadRoute.CameraRig;
 using DeadRoute.Combat;
@@ -42,7 +43,7 @@ namespace DeadRoute.EditorTools
         private const string WalkerDataPath = "Assets/_Project/Data/Enemies/Enemy_Walker.asset";
         private const string AcidAreaPrefabPath = Root + "/Prefabs/Area_Acid.prefab";
         private const string DropPrefabPath = Root + "/Prefabs/Item_Drop.prefab";
-        private static readonly string[] SpecialNames = { "Brute", "Spitter", "Grabber", "Screamer", "Bloater" };
+        private static readonly string[] SpecialNames = { "Brute", "Spitter", "Grabber", "Screamer", "Bloater", "Weeper", "Pouncer" };
         private const string BossName = "Executioner";
         private static string EnemyPrefabPath(string name) => $"{Root}/Prefabs/Zombie_{name}.prefab";
         private const string MaterialFolder = Root + "/Greybox/Materials";
@@ -51,7 +52,7 @@ namespace DeadRoute.EditorTools
 
         private const string RegistryPath = "Assets/_Project/Data/DataRegistry.asset";
 
-        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy, _zombie, _noise, _explosion, _acid, _drop, _tongue;
+        private static Material _ground, _wall, _building, _car, _safeStart, _safeEnd, _player, _hazard, _tracer, _dummy, _zombie, _noise, _explosion, _acid, _drop, _tongue, _bile, _rock;
         private static readonly System.Collections.Generic.Dictionary<string, Material> SpecialMats = new();
 
         [MenuItem("Dead Route/3. Gerar cena de teste (greybox)", priority = 3)]
@@ -146,6 +147,10 @@ namespace DeadRoute.EditorTools
             SpecialMats["Grabber"] = Mat("Zombie_Grabber", new Color(0.50f, 0.25f, 0.65f));
             SpecialMats["Screamer"] = Mat("Zombie_Screamer", new Color(0.92f, 0.90f, 0.85f));
             SpecialMats["Bloater"] = Mat("Zombie_Bloater", new Color(0.90f, 0.70f, 0.25f));
+            SpecialMats["Weeper"] = Mat("Zombie_Weeper", new Color(0.85f, 0.85f, 0.95f));
+            SpecialMats["Pouncer"] = Mat("Zombie_Pouncer", new Color(0.25f, 0.30f, 0.45f));
+            _bile = Mat("Bile", new Color(0.55f, 0.8f, 0.15f));
+            _rock = Mat("Rock", new Color(0.35f, 0.33f, 0.3f));
             _tracer = Mat("Tracer", new Color(1f, 0.85f, 0.35f), "Universal Render Pipeline/Particles/Unlit");
             // Traçante: transparente aditivo (brilha e a cauda some pelo degradê do LineRenderer).
             _tracer.SetFloat("_Surface", 1f);
@@ -217,6 +222,7 @@ namespace DeadRoute.EditorTools
             root.AddComponent<PlayerShove>();
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerRestraint>();
+            root.AddComponent<PlayerBile>();
             root.AddComponent<PlayerProfile>();
             var throwing = root.AddComponent<PlayerThrowing>();
             var throwSo = new SerializedObject(throwing);
@@ -281,8 +287,21 @@ namespace DeadRoute.EditorTools
             });
             BuildEnemyPrefab("Bloater", Data("Bloater"), SpecialMats["Bloater"], new Vector3(1.6f, 1.05f, 1.6f), root =>
             {
-                root.AddComponent<BloaterAbility>();
+                var ability = root.AddComponent<BloaterAbility>();
+                SetRef(ability, "zombiePrefab", walker);
                 Warning(root, DeadRoute.Audio.ProceduralSfx.Kind.Bloater);
+            });
+            // Chorona: magra, sentada chorando; som de choro constante (ouve bem antes de ver).
+            BuildEnemyPrefab("Weeper", Data("Weeper"), SpecialMats["Weeper"], new Vector3(0.8f, 1f, 0.8f), root =>
+            {
+                root.AddComponent<WeeperAbility>();
+                Warning(root, DeadRoute.Audio.ProceduralSfx.Kind.Weeper, new Vector2(2.2f, 3.2f), 26f);
+                root.GetComponent<NavMeshAgent>().acceleration = 30f; // dispara na corrida
+            });
+            BuildEnemyPrefab("Pouncer", Data("Pouncer"), SpecialMats["Pouncer"], new Vector3(0.85f, 0.95f, 0.85f), root =>
+            {
+                root.AddComponent<PouncerAbility>();
+                Warning(root, DeadRoute.Audio.ProceduralSfx.Kind.Pouncer);
             });
         }
 
@@ -321,11 +340,13 @@ namespace DeadRoute.EditorTools
 
         private static string Data(string name) => $"Assets/_Project/Data/Enemies/Enemy_{name}.asset";
 
-        private static void Warning(GameObject root, DeadRoute.Audio.ProceduralSfx.Kind kind)
+        private static void Warning(GameObject root, DeadRoute.Audio.ProceduralSfx.Kind kind, Vector2? interval = null, float maxDistance = 0f)
         {
             var audio = root.AddComponent<DeadRoute.Audio.SpecialWarningAudio>();
             var so = new SerializedObject(audio);
             so.FindProperty("kind").enumValueIndex = (int)kind;
+            if (interval.HasValue) so.FindProperty("intervalSeconds").vector2Value = interval.Value;
+            if (maxDistance > 0f) so.FindProperty("maxDistance").floatValue = maxDistance;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -1075,6 +1096,9 @@ namespace DeadRoute.EditorTools
             var so = new SerializedObject(fx);
             so.FindProperty("projectileMaterial").objectReferenceValue = _hazard;
             so.FindProperty("explosionMaterial").objectReferenceValue = _explosion;
+            so.FindProperty("sprayMaterial").objectReferenceValue = _bile;
+            so.FindProperty("rockFallbackMaterial").objectReferenceValue = _rock;
+            so.FindProperty("rockPrefab").objectReferenceValue = Synty("Props", "SM_Prop_Rubble_Concrete_04").FirstOrDefault();
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -1205,6 +1229,7 @@ namespace DeadRoute.EditorTools
             SetRef(hud, "bannerRed", HudSprite("Banner_Red"));
             SetRef(hud, "targetIcon", HudSprite("Icon_Target"));
             SetRef(hud, "zombieHandIcon", HudSprite("Icon_ZombieHand"));
+            SetRef(hud, "bileOverlay", HudSprite("Bile_Overlay"));
         }
 
         private static void FloatingStickZone(Transform parent, string name, Vector2 zoneMin, Vector2 zoneMax, Vector2 restPosition, string controlPath)

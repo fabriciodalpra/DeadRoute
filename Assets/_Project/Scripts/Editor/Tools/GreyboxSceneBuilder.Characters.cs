@@ -322,6 +322,8 @@ namespace DeadRoute.EditorTools
             "Grabber" => new Color(0.85f, 0.8f, 1f),
             "Screamer" => new Color(0.85f, 0.55f, 1f),
             "Bloater" => new Color(1f, 1f, 0.6f),
+            "Weeper" => new Color(0.92f, 0.92f, 1f),
+            "Pouncer" => new Color(0.55f, 0.6f, 0.8f),
             BossName => new Color(0.6f, 0.5f, 0.5f),
             _ => Color.white,
         };

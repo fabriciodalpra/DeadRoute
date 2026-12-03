@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dbad9de6573e40be91541b6e947d622, type: 3}
+  m_Name: Enemy_Pouncer
+  m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Data.EnemyData
+  id: 10
+  displayName: Saltador
+  kind: 9
+  isSpecial: 1
+  isBoss: 0
+  maxHealth: 160
+  moveSpeed: 2
+  chaseSpeed: 3.6
+  detectionRange: 22
+  backWeakPointAngle: 120
+  attackDamage: 6
+  attackRange: 1.4
+  attackInterval: 1
+  abilityRange: 12
+  abilityCooldown: 6
+  abilityWindup: 0.8
+  abilityPower: 12
+  abilityRadius: 0
+  abilityDuration: 0
+  abilityCount: 0
+  secondaryRange: 0
+  secondaryCooldown: 0
+  secondaryWindup: 0
+  secondaryPower: 0
+  secondaryRadius: 0
+  secondaryDuration: 0
+  secondaryCount: 0
+  dropChance: 1

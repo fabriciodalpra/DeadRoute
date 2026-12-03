@@ -43,6 +43,7 @@ namespace DeadRoute.Presentation
 
         private NetworkObject _network;
         private ZombieAgent _zombie;
+        private SpecialAbility _special;
         private PlayerHealth _health;
         private PlayerWeapons _weapons;
         private Animator _animator;
@@ -72,6 +73,7 @@ namespace DeadRoute.Presentation
         {
             TryGetComponent(out _network);
             TryGetComponent(out _zombie);
+            TryGetComponent(out _special);
             TryGetComponent(out _health);
             TryGetComponent(out _weapons);
             TryGetComponent(out _player);
@@ -196,11 +198,14 @@ namespace DeadRoute.Presentation
             if (_zombie != null)
             {
                 _animator.SetBool(DeadHash, _zombie.IsDead);
+                // Chorona chorando no chao / Saltador agachado para o pulo: usa a pose "caido".
+                var crouching = _special != null && !_zombie.IsDead && _special.IsCrouching;
+                _animator.SetBool(DownedHash, crouching);
                 UpdateOcclusion();
                 if (Time.time >= _nextAttackCheck)
                 {
                     _nextAttackCheck = Time.time + 0.2f;
-                    _attacking = !_zombie.IsDead && NearLivingPlayer();
+                    _attacking = !_zombie.IsDead && !crouching && NearLivingPlayer();
                 }
                 _animator.SetBool(AttackingHash, _attacking);
             }

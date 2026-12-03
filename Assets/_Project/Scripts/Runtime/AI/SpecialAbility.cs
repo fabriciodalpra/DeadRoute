@@ -23,6 +23,9 @@ namespace DeadRoute.AI
         protected EnemyData Data => Zombie.Data;
         protected float NextAbilityAt { get; set; }
         public bool IsTelegraphing => _telegraph.Value;
+        /// <summary>Agachado/no chao (Chorona chorando, Saltador preparando o pulo). Animacao lê em todos os aparelhos.</summary>
+        public virtual bool IsCrouching => false;
+        protected Transform Visual => visual;
 
         protected virtual void Awake()
         {
