@@ -204,8 +204,21 @@ namespace DeadRoute.Player
             _serverCombo = 0;
         }
 
+        private float _ownerSwingFxAt = -1f;
+        private Vector3 _ownerSwingAim;
+        private float _serverMeleeAt = -1f;
+        private Vector3 _serverMeleeAim;
+        private bool _serverMeleeFinisher;
+
         private void Update()
         {
+            // Dono: efeito do golpe no impacto (a animacao comecou no toque).
+            if (_ownerSwingFxAt >= 0f && Time.time >= _ownerSwingFxAt)
+            {
+                _ownerSwingFxAt = -1f;
+                var swingWeapon = Equipped;
+                if (swingWeapon != null && swingWeapon.IsMelee) DrawSwing(swingWeapon, ShotOrigin(), _ownerSwingAim);
+            }
             if (!IsSpawned) return;
             if (IsServer) ServerUpdate();
             if (IsOwner) OwnerUpdate();
@@ -241,10 +254,12 @@ namespace DeadRoute.Player
 
             if (weapon.IsMelee)
             {
-                DrawSwing(weapon, origin, aim);
                 Swung?.Invoke();
+                PlayFireSound(weapon, origin);
+                _ownerSwingFxAt = Time.time + weapon.MeleeImpactDelay;
+                _ownerSwingAim = aim;
                 MeleeRpc(aim);
-                _ownerNextFire = Time.time + weapon.FireInterval;
+                _ownerNextFire = Time.time + Mathf.Max(weapon.FireInterval, weapon.MeleeImpactDelay + 0.15f);
                 return;
             }
 
@@ -342,7 +357,21 @@ namespace DeadRoute.Player
             _serverComboResetAt = Time.time + weapon.FireInterval * 2.5f;
             var finisher = _serverCombo == weapon.ComboHits;
 
-            var hits = ServerMeleeHits(weapon, aim, finisher);
+            // Dano só no impacto da animacao; os outros aparelhos ja animam agora.
+            _serverMeleeAt = Time.time + weapon.MeleeImpactDelay;
+            _serverMeleeAim = aim;
+            _serverMeleeFinisher = finisher;
+            MeleeStartRpc();
+        }
+
+        private void ServerMeleeImpact()
+        {
+            _serverMeleeAt = -1f;
+            if (_health != null && !_health.IsAlive) return;
+            var weapon = Equipped;
+            if (weapon == null || !weapon.IsMelee) return; // trocou de arma no meio do golpe
+            var aim = _serverMeleeAim;
+            var hits = ServerMeleeHits(weapon, aim, _serverMeleeFinisher);
             if (hits > 0 && weapon.Durability > 0)
             {
                 _meleeDurability.Value = (ushort)Mathf.Max(0, _meleeDurability.Value - 1);
@@ -398,21 +427,27 @@ namespace DeadRoute.Player
             return false;
         }
 
+        // Outros aparelhos: animacao e som do golpe no toque; efeito no impacto.
+        [Rpc(SendTo.NotOwner)]
+        private void MeleeStartRpc()
+        {
+            var weapon = Equipped;
+            if (weapon == null || !weapon.IsMelee) return;
+            Swung?.Invoke();
+            PlayFireSound(weapon, ShotOrigin());
+        }
+
         [Rpc(SendTo.NotOwner)]
         private void MeleeFxRpc(Vector3 aim)
         {
             var weapon = Equipped;
-            if (weapon != null && weapon.IsMelee)
-            {
-                DrawSwing(weapon, ShotOrigin(), aim);
-                Swung?.Invoke();
-            }
+            if (weapon != null && weapon.IsMelee) DrawSwing(weapon, ShotOrigin(), aim);
         }
 
         // Greybox: o golpe aparece como um leque de traçantes curtos. No M3 vira animacao.
         private static void DrawSwing(WeaponData weapon, Vector3 origin, Vector3 aim)
         {
-            PlayFireSound(weapon, origin);
+            Audio.GameAudio.Play(Audio.ProceduralSfx.Kind.Shove, origin, 0.8f); // pancada no impacto
             var tracers = TracerPool.Instance;
             if (tracers == null) return;
             for (var i = -2; i <= 2; i++)
@@ -449,6 +484,7 @@ namespace DeadRoute.Player
             }
 
             if (_reloading.Value && Time.time >= _serverReloadEndsAt) ServerFinishReload();
+            if (_serverMeleeAt >= 0f && Time.time >= _serverMeleeAt) ServerMeleeImpact();
         }
 
         private bool CanShoot()

@@ -401,6 +401,94 @@ namespace DeadRoute.EditorTools
             aso.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>
+        /// Silhueta propria de cada especial deformando os ossos do zumbi Synty (escala nao é animada, entao a
+        /// deformacao fica). Escalar um osso escala os filhos; onde precisa, os filhos sao compensados.
+        /// </summary>
+        private static void ShapeSpecial(Animator animator, string name)
+        {
+            void Bone(HumanBodyBones bone, float scale)
+            {
+                var t = animator.GetBoneTransform(bone);
+                if (t != null) t.localScale = Vector3.one * scale;
+            }
+            void Both(HumanBodyBones left, HumanBodyBones right, float scale)
+            {
+                Bone(left, scale);
+                Bone(right, scale);
+            }
+            switch (name)
+            {
+                case "Brute": // peito largo, bracos e maos enormes, cabeca pequena
+                    Bone(HumanBodyBones.UpperChest, 1.35f);
+                    Bone(HumanBodyBones.Neck, 0.72f);
+                    Both(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, 1.45f);
+                    Both(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, 1.15f);
+                    Both(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, 1.25f);
+                    break;
+                case "Bloater": // tronco estufado, cabeca e bracos pequenos
+                    Bone(HumanBodyBones.Chest, 1.6f);
+                    Bone(HumanBodyBones.Neck, 0.7f);
+                    Both(HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, 0.72f);
+                    break;
+                case "Grabber": // bracos compridos, cabeca pequena
+                    Both(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, 1.25f);
+                    Both(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, 1.25f);
+                    Both(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, 1.2f);
+                    Bone(HumanBodyBones.Head, 0.88f);
+                    break;
+                case "Screamer": // magro, cabeca grande
+                    Bone(HumanBodyBones.UpperChest, 0.85f);
+                    Bone(HumanBodyBones.Neck, 1.25f);
+                    Bone(HumanBodyBones.Head, 1.3f);
+                    break;
+                case "Spitter": // pescoco comprido, cabeca projetada
+                    Bone(HumanBodyBones.UpperChest, 0.9f);
+                    Bone(HumanBodyBones.Neck, 1.6f);
+                    Bone(HumanBodyBones.Head, 0.85f);
+                    break;
+                case BossName: // gigante blindado
+                    Bone(HumanBodyBones.UpperChest, 1.3f);
+                    Bone(HumanBodyBones.Neck, 0.78f);
+                    Both(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, 1.35f);
+                    Both(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, 1.3f);
+                    break;
+                case "Runner": // pernas longas
+                    Both(HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, 1.08f);
+                    Bone(HumanBodyBones.UpperChest, 0.92f);
+                    break;
+            }
+        }
+
+        /// <summary>Carrasco: a placa cinza do greybox vira uma placa de transito usada como escudo no peito.</summary>
+        private static void ArmorShield(Transform visual, Animator animator)
+        {
+            var plate = visual.Find("FrontArmor");
+            var chest = animator.GetBoneTransform(HumanBodyBones.UpperChest) ?? animator.GetBoneTransform(HumanBodyBones.Chest);
+            string path = null;
+            foreach (var guid in AssetDatabase.FindAssets("SM_Wep_Sign_Shield_01 t:Prefab", new[] { "Assets/Synty" })) path = AssetDatabase.GUIDToAssetPath(guid);
+            var prefab = path != null ? AssetDatabase.LoadAssetAtPath<GameObject>(path) : null;
+            if (plate == null || chest == null || prefab == null) return;
+            if (plate.TryGetComponent<Renderer>(out var cube)) cube.enabled = false;
+            // Posiciona na pose em que o zumbi passa mais tempo (parado curvado), para o escudo acompanhar o peito.
+            var idle = Ual("Idle_Tired");
+            if (idle != null) idle.SampleAnimation(animator.gameObject, 0.3f);
+            var shield = InstantiateArt(prefab, null);
+            shield.name = "ShieldSign";
+            // Face da placa = eixo mais fino do modelo; vira essa face para a frente do jogo.
+            var bounds = ModelBounds(prefab);
+            var thin = bounds.size.x < bounds.size.y ? (bounds.size.x < bounds.size.z ? Vector3.right : Vector3.forward)
+                                                     : (bounds.size.y < bounds.size.z ? Vector3.up : Vector3.forward);
+            var faceToForward = Quaternion.FromToRotation(thin, Vector3.forward);
+            shield.transform.rotation = Quaternion.LookRotation(visual.forward, Vector3.up) * faceToForward;
+            var size = Mathf.Max(Vector3.Scale(bounds.size, Vector3.one - thin).magnitude * 0.7f, 0.01f);
+            shield.transform.localScale = Vector3.one * (0.9f / size);
+            shield.transform.position = chest.position + visual.forward * 0.4f + Vector3.down * 0.3f;
+            shield.transform.SetParent(chest, true);
+            animator.Rebind();
+            foreach (var r in shield.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
         private static string SyntyEnemy(string name) => name switch
         {
             "Runner" => "SM_Chr_Zombie_Female_01",
@@ -422,6 +510,8 @@ namespace DeadRoute.EditorTools
             Color? tintOrNull = tint == Color.white ? null : tint;
             var animator = AddSyntyCharacter(visual, SyntyEnemy(name), _humanoidZombie, tintOrNull, "Synty_Zombie_" + name, false, true, false);
             if (animator == null) return;
+            ShapeSpecial(animator, name);
+            if (name == BossName) ArmorShield(visual, animator);
             // Silhueta vermelha atras de predios: o CharacterAnimator troca para esta camada só quando ha cenario
             // entre a camera e o zumbi (zumbis a vista nao custam desenho extra).
             var enemyLayer = EnsureLayer(EnemySilhouetteLayerName);

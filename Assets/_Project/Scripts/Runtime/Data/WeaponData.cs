@@ -48,6 +48,8 @@ namespace DeadRoute.Data
         [Header("Corpo a corpo")]
         [Tooltip("Golpes no combo (corpo a corpo).")]
         [Min(1)] [SerializeField] private int comboHits = 1;
+        [Tooltip("Segundos entre o toque e o impacto do golpe (quando a animacao acerta): dano e efeito saem aqui.")]
+        [Min(0)] [SerializeField] private float meleeImpactDelay = 0.55f;
         [Tooltip("Golpes ate quebrar (0 = nao quebra).")]
         [Min(0)] [SerializeField] private int durability;
 
@@ -70,6 +72,7 @@ namespace DeadRoute.Data
         public int MaxReserveAmmo => maxReserveAmmo;
         public float ReloadTime => reloadTime;
         public int ComboHits => comboHits;
+        public float MeleeImpactDelay => meleeImpactDelay;
         public int Durability => durability;
         public bool IsMelee => category == WeaponCategory.Melee;
         public AudioClip FireClip => fireClip;
