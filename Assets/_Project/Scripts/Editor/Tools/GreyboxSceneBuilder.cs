@@ -1170,9 +1170,9 @@ namespace DeadRoute.EditorTools
             FloatingStickZone(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(0.5f, 0.62f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
             FloatingStickZone(canvasGo.transform, "RightStick", new Vector2(0.5f, 0f), new Vector2(1f, 0.62f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
             var right = new Vector2(1f, 0f);
-            RoundButton(canvasGo.transform, "Fire", right, new Vector2(-140f, 760f), 180f, "<Gamepad>/rightTrigger", "Atirar", new Color(0.55f, 0.1f, 0.08f, 0.75f));
-            RoundButton(canvasGo.transform, "Interact", right, new Vector2(-335f, 790f), 128f, "<Gamepad>/buttonSouth", "Usar", PanelColor);
-            RoundButton(canvasGo.transform, "Shove", right, new Vector2(-480f, 720f), 128f, "<Gamepad>/rightShoulder", "Empurra", PanelColor);
+            SpriteButton(canvasGo.transform, "Fire", right, new Vector2(-150f, 700f), new Vector2(210f, 210f), "<Gamepad>/rightTrigger", "Btn_Fire", "Atirar");
+            SpriteButton(canvasGo.transform, "Interact", right, new Vector2(-350f, 760f), new Vector2(140f, 140f), "<Gamepad>/buttonSouth", "Btn_Use", "Usar");
+            SpriteButton(canvasGo.transform, "Shove", right, new Vector2(-500f, 690f), new Vector2(140f, 140f), "<Gamepad>/rightShoulder", "Btn_Shove", "Empurrar");
             // Armas e arremessavel embaixo no centro (tocar troca/recarrega/joga); itens junto ao HP.
             BuildTouchActionBar(canvasGo.transform);
         }
@@ -1197,6 +1197,14 @@ namespace DeadRoute.EditorTools
             safeRect.offsetMin = safeRect.offsetMax = Vector2.zero;
             var hud = safe.AddComponent<HudView>();
             SetRef(hud, "font", AssetDatabase.LoadAssetAtPath<Font>(Root + "/UI/Fonts/Roboto-Bold.ttf"));
+            SetRef(hud, "panelSprite", HudSprite("Panel_Dark", 24f));
+            SetRef(hud, "barBackSprite", HudSprite("Bar_Back", 12f));
+            SetRef(hud, "barFillSprite", HudSprite("Bar_Fill", 12f));
+            SetRef(hud, "heartIcon", HudSprite("Icon_Heart"));
+            SetRef(hud, "bannerDark", HudSprite("Banner_Dark"));
+            SetRef(hud, "bannerRed", HudSprite("Banner_Red"));
+            SetRef(hud, "targetIcon", HudSprite("Icon_Target"));
+            SetRef(hud, "zombieHandIcon", HudSprite("Icon_ZombieHand"));
         }
 
         private static void FloatingStickZone(Transform parent, string name, Vector2 zoneMin, Vector2 zoneMax, Vector2 restPosition, string controlPath)
@@ -1219,18 +1227,20 @@ namespace DeadRoute.EditorTools
             bgRect.anchoredPosition = restPosition;
             bgRect.sizeDelta = new Vector2(280f, 280f);
             var bgImage = bg.GetComponent<Image>();
-            bgImage.sprite = sprite;
-            bgImage.color = new Color(1f, 1f, 1f, 0.15f);
+            var bgArt = HudSprite(controlPath.Contains("rightStick") ? "Stick_Aim" : "Stick_Move");
+            var knobArt = HudSprite("Stick_Knob");
+            bgImage.sprite = bgArt != null ? bgArt : sprite;
+            bgImage.color = new Color(1f, 1f, 1f, bgArt != null ? 0.8f : 0.15f);
             bgImage.raycastTarget = false;
 
             var knob = new GameObject(name, typeof(RectTransform), typeof(Image));
             knob.transform.SetParent(bg.transform, false);
             var knobRect = (RectTransform)knob.transform;
             knobRect.anchorMin = knobRect.anchorMax = new Vector2(0.5f, 0.5f);
-            knobRect.sizeDelta = new Vector2(130f, 130f);
+            knobRect.sizeDelta = new Vector2(120f, 120f);
             var knobImage = knob.GetComponent<Image>();
-            knobImage.sprite = sprite;
-            knobImage.color = new Color(1f, 1f, 1f, 0.45f);
+            knobImage.sprite = knobArt != null ? knobArt : sprite;
+            knobImage.color = new Color(1f, 1f, 1f, knobArt != null ? 0.9f : 0.45f);
             knobImage.raycastTarget = false;
 
             var stick = zone.AddComponent<FloatingStick>();

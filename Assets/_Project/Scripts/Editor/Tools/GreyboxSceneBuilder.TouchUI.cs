@@ -20,6 +20,46 @@ namespace DeadRoute.EditorTools
 
         private static Sprite RoundedSprite() => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
         private static Sprite CircleSprite() => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+        private const string HudArt = Root + "/UI/HUD";
+
+        /// <summary>Sprite do HUD da referencia (UI/HUD), importado como Sprite unico; borda > 0 vira 9-slice.</summary>
+        private static Sprite HudSprite(string name, float border = 0f)
+        {
+            var path = $"{HudArt}/{name}.png";
+            if (AssetImporter.GetAtPath(path) is not TextureImporter importer) return null;
+            var wanted = new Vector4(border, border, border, border);
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single
+                || importer.spriteBorder != wanted || importer.mipmapEnabled)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.spriteBorder = wanted;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        /// <summary>Botao com a arte da referencia (icone e texto ja no desenho).</summary>
+        private static GameObject SpriteButton(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, string controlPath, string sprite, string fallbackLabel)
+        {
+            var art = HudSprite(sprite);
+            if (art == null) return RoundButton(parent, name, anchor, position, size.x, controlPath, fallbackLabel, PanelColor);
+            var go = new GameObject(name + "_Button", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            go.transform.SetParent(parent, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            var image = go.GetComponent<Image>();
+            image.sprite = art;
+            image.preserveAspect = true;
+            go.AddComponent<OnScreenButton>().controlPath = controlPath;
+            go.AddComponent<TouchButtonFeedback>();
+            return go;
+        }
+
         private static Font UiFont() => AssetDatabase.LoadAssetAtPath<Font>(Root + "/UI/Fonts/Roboto-Bold.ttf");
 
         private static Text Label(Transform parent, string text, int size, TextAnchor anchor, Vector2 min, Vector2 max)
@@ -79,9 +119,11 @@ namespace DeadRoute.EditorTools
             hRect.offsetMin = new Vector2(-5f, -5f);
             hRect.offsetMax = new Vector2(5f, 5f);
             var hImage = highlight.GetComponent<Image>();
-            hImage.sprite = RoundedSprite();
+            var selectedArt = HudSprite("Card_Selected", 22f);
+            hImage.sprite = selectedArt != null ? selectedArt : RoundedSprite();
             hImage.type = Image.Type.Sliced;
-            hImage.color = AccentColor;
+            hImage.color = selectedArt != null ? Color.white : AccentColor;
+            if (selectedArt != null) hRect.offsetMin = hRect.offsetMax = Vector2.zero; // moldura amarela ja no desenho
             hImage.raycastTarget = false;
             highlight.transform.SetAsFirstSibling();
 
@@ -97,9 +139,12 @@ namespace DeadRoute.EditorTools
             fRect.anchorMax = Vector2.one;
             fRect.offsetMin = fRect.offsetMax = Vector2.zero;
             var fImage = face.GetComponent<Image>();
-            fImage.sprite = RoundedSprite();
+            var cardArt = HudSprite("Card", 22f);
+            fImage.sprite = cardArt != null ? cardArt : RoundedSprite();
             fImage.type = Image.Type.Sliced;
-            fImage.color = new Color(0.07f, 0.08f, 0.09f, 0.93f); // quase opaco: o amarelo aparece só na borda
+            fImage.color = cardArt != null ? Color.white : new Color(0.07f, 0.08f, 0.09f, 0.93f); // quase opaco: o amarelo aparece só na borda
+            // Selecionado: o cartao amarelo fica por cima do escuro (TouchActionBar liga/desliga o destaque).
+            if (selectedArt != null) highlight.transform.SetSiblingIndex(face.transform.GetSiblingIndex());
             fImage.raycastTarget = false;
             panel.color = new Color(0f, 0f, 0f, 0.01f); // raiz só recebe o toque
 
@@ -113,8 +158,26 @@ namespace DeadRoute.EditorTools
             iImage.preserveAspect = true;
             iImage.raycastTarget = false;
 
-            var label = Label(go.transform, "", 17, TextAnchor.UpperLeft, new Vector2(0f, 0.62f), Vector2.one);
+            var label = Label(go.transform, "", 15, TextAnchor.UpperLeft, new Vector2(0f, 0.62f), Vector2.one);
             label.color = new Color(1f, 1f, 1f, 0.75f);
+            var badgeArt = HudSprite("Badge_Dark");
+            if (badgeArt != null)
+            {
+                // Numero do espaco no canto (como na referencia).
+                var badge = new GameObject("Badge", typeof(RectTransform), typeof(Image));
+                badge.transform.SetParent(go.transform, false);
+                var bRect = (RectTransform)badge.transform;
+                bRect.anchorMin = bRect.anchorMax = new Vector2(0f, 1f);
+                bRect.anchoredPosition = new Vector2(4f, -4f);
+                bRect.sizeDelta = new Vector2(34f, 34f);
+                bRect.pivot = new Vector2(0.5f, 0.5f);
+                var bImage = badge.GetComponent<Image>();
+                bImage.sprite = badgeArt;
+                bImage.raycastTarget = false;
+                var number = int.Parse(name.Substring(name.Length - 1)) + 1;
+                Label(badge.transform, number.ToString(), 20, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one).rectTransform.offsetMin = Vector2.zero;
+                label.rectTransform.offsetMin = new Vector2(26f, 2f);
+            }
             var ammo = Label(go.transform, "", 24, TextAnchor.LowerCenter, Vector2.zero, new Vector2(1f, 0.34f));
 
             var button = go.GetComponent<Button>();
@@ -144,11 +207,12 @@ namespace DeadRoute.EditorTools
                 cards[i] = WeaponCard(bar.transform, "Card" + i, new Vector2(x, 76f), cardSize);
             }
 
-            // Perto do HP (canto superior esquerdo, à direita da barra de vida): itens.
-            var topLeft = new Vector2(0f, 1f);
-            var pills = RoundButton(bar.transform, "UsePills", topLeft, new Vector2(700f, -78f), 104f, "<Gamepad>/dpad/up", "Pílula", PanelColor);
-            var bandage = RoundButton(bar.transform, "UseBandage", topLeft, new Vector2(818f, -78f), 104f, "<Gamepad>/dpad/down", "Atadura", PanelColor);
-            var give = RoundButton(bar.transform, "Give", topLeft, new Vector2(936f, -78f), 104f, "<Gamepad>/dpad/right", "Dar", PanelColor);
+            // Logo abaixo do painel de vida (canto superior direito): itens, com a arte da referencia.
+            var topRight = new Vector2(1f, 1f);
+            var itemSize = new Vector2(118f, 113f);
+            var pills = SpriteButton(bar.transform, "UsePills", topRight, new Vector2(-380f, -185f), itemSize, "<Gamepad>/dpad/up", "Btn_Pills", "Pílula");
+            var bandage = SpriteButton(bar.transform, "UseBandage", topRight, new Vector2(-250f, -185f), itemSize, "<Gamepad>/dpad/down", "Btn_Bandage", "Atadura");
+            var give = SpriteButton(bar.transform, "Give", topRight, new Vector2(-120f, -185f), itemSize, "<Gamepad>/dpad/right", "Btn_Give", "Dar");
 
             var icons = WeaponIcons(out var throwIcon);
             var so = new SerializedObject(component);

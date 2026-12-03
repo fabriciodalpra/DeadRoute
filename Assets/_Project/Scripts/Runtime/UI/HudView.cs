@@ -21,6 +21,20 @@ namespace DeadRoute.UI
 
         [Tooltip("Fonte do HUD (a mesma familia do menu). Vazio = fonte embutida do Unity.")]
         [SerializeField] private Font font;
+
+        [Header("Visual (referencia de HUD do Fabricio)")]
+        [SerializeField] private Sprite panelSprite;
+        [SerializeField] private Sprite barBackSprite;
+        [SerializeField] private Sprite barFillSprite;
+        [SerializeField] private Sprite heartIcon;
+        [SerializeField] private Sprite bannerDark;
+        [SerializeField] private Sprite bannerRed;
+        [SerializeField] private Sprite targetIcon;
+        [SerializeField] private Sprite zombieHandIcon;
+
+        private Text _objectiveText;
+        private GameObject _alertBanner;
+        private Text _alertText;
         private Font _font;
 
         private Bar _health;
@@ -79,13 +93,27 @@ namespace DeadRoute.UI
             _font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var root = (RectTransform)transform;
 
-            // Canto superior esquerdo: vida propria e aliados.
-            _healthText = MakeText(root, "Health", new Vector2(0, 1), new Vector2(30, -30), new Vector2(520, 44), 34, TextAnchor.UpperLeft);
-            _health = MakeBar(root, "HealthBar", new Vector2(0, 1), new Vector2(30, -80), new Vector2(460, 26));
-            _stateText = MakeText(root, "State", new Vector2(0, 1), new Vector2(30, -112), new Vector2(900, 40), 28, TextAnchor.UpperLeft);
+            // Canto superior direito: painel de vida (coracao, barra, numero).
+            var healthPanel = MakeSprite(root, "HealthPanel", new Vector2(1, 1), new Vector2(-30, -26), new Vector2(560, 84), panelSprite, true);
+            MakeSprite(healthPanel, "Heart", new Vector2(0, 0.5f), new Vector2(18, 27), new Vector2(60, 53), heartIcon, false);
+            _health = MakeBar(healthPanel, "HealthBar", new Vector2(0, 0.5f), new Vector2(90, 15), new Vector2(290, 30));
+            _healthText = MakeText(healthPanel, "Health", new Vector2(1, 0.5f), new Vector2(-18, 22), new Vector2(130, 44), 34, TextAnchor.MiddleRight);
+
+            // Canto superior esquerdo: objetivo (faixa escura) e aviso do momento (faixa vermelha), aliados abaixo.
+            var objective = MakeSprite(root, "Objective", new Vector2(0, 1), new Vector2(30, -26), new Vector2(420, 78), bannerDark, false);
+            MakeSprite(objective, "Icon", new Vector2(0, 0.5f), new Vector2(26, 26), new Vector2(54, 46), targetIcon, false);
+            _objectiveText = MakeText(objective, "Text", new Vector2(0, 0.5f), new Vector2(92, 22), new Vector2(320, 44), 30, TextAnchor.MiddleLeft);
+            _objectiveText.text = "CHEGUE À SAFE ROOM";
+            var alert = MakeSprite(root, "Alert", new Vector2(0, 1), new Vector2(30, -112), new Vector2(420, 78), bannerRed, false);
+            _alertBanner = alert.gameObject;
+            MakeSprite(alert, "Icon", new Vector2(0, 0.5f), new Vector2(26, 30), new Vector2(46, 58), zombieHandIcon, false);
+            _alertText = MakeText(alert, "Text", new Vector2(0, 0.5f), new Vector2(86, 22), new Vector2(330, 44), 28, TextAnchor.MiddleLeft);
+            _alertText.fontStyle = FontStyle.BoldAndItalic;
+            _alertBanner.SetActive(false);
+            _stateText = _alertText; // estado do jogador (caido, preso) vai na faixa vermelha
             for (var i = 0; i < MaxAllies; i++)
             {
-                var y = -165 - i * 52;
+                var y = -210 - i * 52;
                 _allyRows[i] = new GameObject("Ally" + i, typeof(RectTransform));
                 var row = (RectTransform)_allyRows[i].transform;
                 row.SetParent(root, false);
@@ -97,11 +125,11 @@ namespace DeadRoute.UI
                 _allyBars[i] = MakeBar(row, "Bar", new Vector2(0, 1), new Vector2(0, -30), new Vector2(300, 14));
             }
 
-            // Canto superior direito: arma e slots (o canto de baixo fica livre para os botoes de toque).
-            _weaponText = MakeText(root, "Weapon", new Vector2(1, 1), new Vector2(-30, -30), new Vector2(600, 44), 32, TextAnchor.UpperRight);
-            _pillsSlot = MakeSlot(root, "Pills", new Vector2(-230, -90), "Pilula");
-            _bandageSlot = MakeSlot(root, "Bandage", new Vector2(-130, -90), "Atadura");
-            _throwSlot = MakeSlot(root, "Throw", new Vector2(-30, -90), "Arremesso");
+            // Abaixo da vida (computador; no celular a barra de toque mostra arma e itens): arma e slots.
+            _weaponText = MakeText(root, "Weapon", new Vector2(1, 1), new Vector2(-30, -120), new Vector2(600, 44), 30, TextAnchor.UpperRight);
+            _pillsSlot = MakeSlot(root, "Pills", new Vector2(-230, -170), "Pilula");
+            _bandageSlot = MakeSlot(root, "Bandage", new Vector2(-130, -170), "Atadura");
+            _throwSlot = MakeSlot(root, "Throw", new Vector2(-30, -170), "Arremesso");
             _throwLabel = _throwSlot.GetComponentInChildren<Text>();
 
             // Centro: progresso de acoes e aviso de horda.
@@ -259,13 +287,13 @@ namespace DeadRoute.UI
             var hp = Mathf.CeilToInt(_localHealth.Health);
             var temp = Mathf.CeilToInt(_localHealth.TemporaryHealth);
             SetBar(_health, _localHealth.Health / max, _localHealth.TemporaryHealth / max,
-                _localHealth.State == LifeState.Downed ? DownedColor : PermanentColor);
+                BarColor(_localHealth.State == LifeState.Downed));
 
             if (hp != _shownHealth || temp != _shownTemp)
             {
                 _shownHealth = hp;
                 _shownTemp = temp;
-                _healthText.text = temp > 0 ? $"Vida {hp} +{temp}" : $"Vida {hp}";
+                _healthText.text = temp > 0 ? $"{hp}+{temp}/{Mathf.CeilToInt(max)}" : $"{hp}/{Mathf.CeilToInt(max)}";
             }
 
             // Só monta o texto quando o que ele mostra muda.
@@ -274,7 +302,9 @@ namespace DeadRoute.UI
                       + Mathf.CeilToInt(_localHealth.BleedOutRemaining);
             if (key == _shownStateKey) return;
             _shownStateKey = key;
-            _stateText.text = StateLine(trapped);
+            var line = StateLine(trapped);
+            _stateText.text = line.ToUpperInvariant();
+            _alertBanner.SetActive(!string.IsNullOrEmpty(line));
         }
 
         private string StateLine(bool trapped)
@@ -302,7 +332,7 @@ namespace DeadRoute.UI
                 _allyRows[slot].SetActive(true);
                 var max = Mathf.Max(1f, ally.MaxHealth);
                 SetBar(_allyBars[slot], ally.Health / max, ally.TemporaryHealth / max,
-                    ally.State == LifeState.Downed ? DownedColor : PermanentColor);
+                    BarColor(ally.State == LifeState.Downed));
 
                 // Codigo compacto do que mostrar: vida + estado.
                 var code = Mathf.CeilToInt(ally.Total) * 10 + (int)ally.State + (RescueCloset.IsTrapped(ally) ? 5 : 0);
@@ -420,11 +450,43 @@ namespace DeadRoute.UI
 
         private Bar MakeBar(RectTransform parent, string name, Vector2 anchor, Vector2 position, Vector2 size)
         {
-            var back = MakeImage(parent, name, anchor, position, size, new Color(0f, 0f, 0f, 0.5f));
+            var back = MakeImage(parent, name, anchor, position, size, barBackSprite != null ? Color.white : new Color(0f, 0f, 0f, 0.5f));
             var temp = MakeImage(back, "Temp", new Vector2(0, 0.5f), Vector2.zero, size, TemporaryColor);
             var perm = MakeImage(back, "Perm", new Vector2(0, 0.5f), Vector2.zero, size, PermanentColor);
+            if (barBackSprite != null) SetSliced(back.GetComponent<Image>(), barBackSprite);
+            if (barFillSprite != null)
+            {
+                SetSliced(temp.GetComponent<Image>(), barFillSprite);
+                SetSliced(perm.GetComponent<Image>(), barFillSprite);
+            }
             temp.pivot = perm.pivot = new Vector2(0, 0.5f);
             return new Bar { Permanent = perm, Temporary = temp, PermanentImage = perm.GetComponent<Image>() };
+        }
+
+        // Com a barra vermelha da referencia, a cor so tinge: branco = vermelho cheio, caido = vermelho escuro pulsando.
+        private Color BarColor(bool downed)
+        {
+            if (barFillSprite == null) return downed ? DownedColor : PermanentColor;
+            return downed ? Color.Lerp(new Color(0.45f, 0.1f, 0.1f), Color.white, Mathf.PingPong(Time.time * 2f, 1f)) : Color.white;
+        }
+
+        private static void SetSliced(Image image, Sprite sprite)
+        {
+            image.sprite = sprite;
+            image.type = sprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
+        }
+
+        private static RectTransform MakeSprite(RectTransform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Sprite sprite, bool sliced)
+        {
+            var rect = MakeImage(parent, name, anchor, position, size, sprite != null ? Color.white : new Color(0f, 0f, 0f, 0.55f));
+            var image = rect.GetComponent<Image>();
+            if (sprite != null)
+            {
+                image.sprite = sprite;
+                image.type = sliced && sprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
+                image.preserveAspect = !sliced;
+            }
+            return rect;
         }
 
         private Image MakeSlot(RectTransform parent, string name, Vector2 position, string label)
