@@ -19,6 +19,10 @@ namespace DeadRoute.Interaction
         private readonly NetworkVariable<byte> _pills = new();
         private readonly NetworkVariable<byte> _bandage = new();
         private readonly NetworkVariable<byte> _throwable = new();
+        // Pilha de cada slot (mesmo tipo de item), ate PlayerData.MaxPerItem.
+        private readonly NetworkVariable<byte> _pillsCount = new();
+        private readonly NetworkVariable<byte> _bandageCount = new();
+        private readonly NetworkVariable<byte> _throwableCount = new();
         private readonly NetworkVariable<byte> _usingItem = new();
         private readonly NetworkVariable<float> _useProgress = new();
         private readonly NetworkVariable<ulong> _useTarget = new(NoTarget);
@@ -31,6 +35,9 @@ namespace DeadRoute.Interaction
         public ItemData Bandage => Lookup(_bandage.Value);
         public ItemData Throwable => Lookup(_throwable.Value);
         public ItemData UsingItem => Lookup(_usingItem.Value);
+        public int PillsCount => _pills.Value != 0 ? Mathf.Max(1, _pillsCount.Value) : 0;
+        public int BandageCount => _bandage.Value != 0 ? Mathf.Max(1, _bandageCount.Value) : 0;
+        public int ThrowableCount => _throwable.Value != 0 ? Mathf.Max(1, _throwableCount.Value) : 0;
         public float UseProgress => _useProgress.Value;
         public bool IsUsing => _usingItem.Value != 0;
         /// <summary>Usando item que exige ficar parado (atadura).</summary>
@@ -92,7 +99,7 @@ namespace DeadRoute.Interaction
                 var ally = NearestAlly(requireHurt: false, requireFreePillSlot: true);
                 if (ally != null && ally.TryGetComponent<PlayerInventory>(out var allyInventory) && allyInventory.TryGive(pills))
                 {
-                    _pills.Value = 0;
+                    Consume(InventorySlot.Pills);
                     Debug.Log($"[Dead Route] Jogador {OwnerClientId} passou pilula para {ally.OwnerClientId}.");
                     return;
                 }
@@ -109,14 +116,37 @@ namespace DeadRoute.Interaction
 
         // ---------- Host ----------
 
-        /// <summary>Host: guarda o item no slot dele se estiver vazio (coleta, passar pilula).</summary>
+        /// <summary>Host: guarda o item (slot vazio ou mesma pilha abaixo do maximo). Coleta e passar pilula.</summary>
         public bool TryGive(ItemData item)
         {
             if (!IsServer || item == null || _health.State == LifeState.Dead) return false;
+            if (!HasFreeSlotFor(item)) return false;
             var slot = SlotVariable(item.Slot);
-            if (slot == null || slot.Value != 0) return false;
+            var count = CountVariable(item.Slot);
+            if (slot.Value == 0) count.Value = 0;
             slot.Value = item.Id;
+            count.Value = (byte)(count.Value + 1);
             return true;
+        }
+
+        /// <summary>Host: gasta um da pilha do slot; esvazia quando acaba.</summary>
+        private void Consume(InventorySlot which)
+        {
+            var slot = SlotVariable(which);
+            var count = CountVariable(which);
+            if (slot == null || count == null) return;
+            if (count.Value > 1) count.Value = (byte)(count.Value - 1);
+            else
+            {
+                count.Value = 0;
+                slot.Value = 0;
+            }
+        }
+
+        private static int MaxPerItem()
+        {
+            var rules = GameRules.Instance != null ? GameRules.Instance.PlayerRules : null;
+            return rules != null ? rules.MaxPerItem : 3;
         }
 
         /// <summary>Host: esvazia os slots (nova tentativa).</summary>
@@ -127,6 +157,7 @@ namespace DeadRoute.Interaction
             _pills.Value = 0;
             _bandage.Value = 0;
             _throwable.Value = 0;
+            _pillsCount.Value = _bandageCount.Value = _throwableCount.Value = 0;
         }
 
         /// <summary>Host: tira o arremessavel do slot para jogar. Null se vazio ou ocupado.</summary>
@@ -135,14 +166,17 @@ namespace DeadRoute.Interaction
             if (!IsServer || !CanAct()) return null;
             var item = Throwable;
             if (item == null) return null;
-            _throwable.Value = 0;
+            Consume(InventorySlot.Throwable);
             return item;
         }
 
         public bool HasFreeSlotFor(ItemData item)
         {
             var slot = SlotVariable(item.Slot);
-            return slot != null && slot.Value == 0;
+            if (slot == null) return false;
+            if (slot.Value == 0) return true;
+            var count = CountVariable(item.Slot);
+            return slot.Value == item.Id && Mathf.Max(1, count.Value) < MaxPerItem();
         }
 
         private void StartUse(ItemData item, PlayerHealth target)
@@ -171,8 +205,7 @@ namespace DeadRoute.Interaction
             if (item.TemporaryHealth) target.AddTemporary(item.HealAmount);
             else target.StartHealOverTime(item.HealAmount, item.HealOverSeconds);
 
-            var slot = SlotVariable(item.Slot);
-            if (slot != null) slot.Value = 0;
+            Consume(item.Slot);
             Debug.Log($"[Dead Route] Jogador {OwnerClientId} usou {item.DisplayName} em {target.OwnerClientId}.");
             CancelUse();
         }
@@ -217,7 +250,7 @@ namespace DeadRoute.Interaction
                 var p = players[i];
                 if (p == null || p == _health || !p.IsAlive) continue;
                 if (requireHurt && !p.IsHurt) continue;
-                if (requireFreePillSlot && (!p.TryGetComponent<PlayerInventory>(out var inv) || inv._pills.Value != 0)) continue;
+                if (requireFreePillSlot && (!p.TryGetComponent<PlayerInventory>(out var inv) || Pills == null || !inv.HasFreeSlotFor(Pills))) continue;
                 var sqr = (p.transform.position - transform.position).sqrMagnitude;
                 if (sqr <= bestSqr) { bestSqr = sqr; best = p; }
             }
@@ -243,6 +276,17 @@ namespace DeadRoute.Interaction
                 case InventorySlot.Pills: return _pills;
                 case InventorySlot.Bandage: return _bandage;
                 case InventorySlot.Throwable: return _throwable;
+                default: return null;
+            }
+        }
+
+        private NetworkVariable<byte> CountVariable(InventorySlot slot)
+        {
+            switch (slot)
+            {
+                case InventorySlot.Pills: return _pillsCount;
+                case InventorySlot.Bandage: return _bandageCount;
+                case InventorySlot.Throwable: return _throwableCount;
                 default: return null;
             }
         }

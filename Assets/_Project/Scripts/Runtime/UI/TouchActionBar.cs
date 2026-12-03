@@ -81,11 +81,12 @@ namespace DeadRoute.UI
             if (cards.Length > 3)
             {
                 var item = _inventory != null ? _inventory.Throwable : null;
-                SetCard(cards[3], item != null, throwableIcon, item != null ? item.DisplayName : "Arremesso", "", false);
+                var n = _inventory != null ? _inventory.ThrowableCount : 0;
+                SetCard(cards[3], item != null, throwableIcon, item != null ? item.DisplayName : "Arremesso", CountLabel(n), false);
             }
 
-            SetItem(pills, _inventory != null && _inventory.Pills != null);
-            SetItem(bandage, _inventory != null && _inventory.Bandage != null);
+            SetItem(pills, _inventory != null && _inventory.Pills != null, _inventory != null ? _inventory.PillsCount : 0);
+            SetItem(bandage, _inventory != null && _inventory.Bandage != null, _inventory != null ? _inventory.BandageCount : 0);
             SetItem(give, _inventory != null && (_inventory.Pills != null || _inventory.Bandage != null));
         }
 
@@ -113,9 +114,50 @@ namespace DeadRoute.UI
             }
         }
 
-        private static void SetItem(CanvasGroup group, bool available)
+        private static void SetItem(CanvasGroup group, bool available, int count = 0)
         {
-            if (group != null) group.alpha = available ? 1f : 0.35f;
+            if (group == null) return;
+            group.alpha = available ? 1f : 0.35f;
+            // Contador "x2"/"x3" no canto do botao (criado na primeira vez).
+            var badge = group.transform.Find("Count");
+            if (badge == null)
+            {
+                if (count <= 1) return;
+                var go = new GameObject("Count", typeof(RectTransform), typeof(UnityEngine.UI.Text), typeof(UnityEngine.UI.Outline));
+                badge = go.transform;
+                badge.SetParent(group.transform, false);
+                var rect = (RectTransform)badge;
+                rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+                rect.pivot = new Vector2(1f, 1f);
+                rect.anchoredPosition = new Vector2(-4f, -2f);
+                rect.sizeDelta = new Vector2(60f, 36f);
+                var t = go.GetComponent<UnityEngine.UI.Text>();
+                t.font = CountFont;
+                t.fontSize = 30;
+                t.fontStyle = FontStyle.Bold;
+                t.alignment = TextAnchor.UpperRight;
+                t.color = new Color(1f, 0.82f, 0.3f);
+                t.raycastTarget = false;
+                go.GetComponent<UnityEngine.UI.Outline>().effectColor = Color.black;
+            }
+            var text = badge.GetComponent<UnityEngine.UI.Text>();
+            var label = CountLabel(count);
+            if (text.text != label) text.text = label;
+        }
+
+        private static readonly string[] CountLabels = { "", "", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9" };
+        private static string CountLabel(int n) => n >= 0 && n < CountLabels.Length ? CountLabels[n] : "x9";
+
+        private static Font _countFont;
+        private static Font CountFont
+        {
+            get
+            {
+                if (_countFont != null) return _countFont;
+                var any = Object.FindFirstObjectByType<UnityEngine.UI.Text>();
+                _countFont = any != null ? any.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                return _countFont;
+            }
         }
     }
 }

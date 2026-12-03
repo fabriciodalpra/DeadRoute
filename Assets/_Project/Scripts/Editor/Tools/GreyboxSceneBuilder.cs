@@ -367,6 +367,7 @@ namespace DeadRoute.EditorTools
             visual.transform.SetParent(root.transform, false);
             var models = 0;
             if (HasSynty()) foreach (var (item, _, _, _) in ItemModels) if (AddItemModel(visual.transform, item)) models++;
+            AddPickupGlow(visual.transform);
             if (models == 0)
             {
                 var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -469,7 +470,13 @@ namespace DeadRoute.EditorTools
                 if (name == "Area_Fire") { AddLoopFx(root.transform, "FX_Fire_01", Vector3.zero, 1.2f); AddLoopFx(root.transform, "FX_Fire_02", new Vector3(0.8f, 0f, 0.5f), 1f); AddLoopFx(root.transform, "FX_Fire_03", new Vector3(-0.7f, 0f, -0.6f), 1f); }
                 else if (name == "Area_Noise") AddLoopFx(root.transform, "Fx_Road_Flare_01", Vector3.zero, 1.2f);
                 // Fogo e sinalizador já mostram a area; o disco liso some (o acido mantém a poça).
-                if (name != "Area_Acid") disc.GetComponent<Renderer>().enabled = false;
+                disc.GetComponent<Renderer>().enabled = false;
+                if (name == "Area_Acid")
+                {
+                    // Poça tóxica: circulo de luz verde suave (escala pelo raio junto com o Visual).
+                    var pool = GlowMark(visual.transform, "AcidPool", Vector3.zero, 1.1f, new Color(0.45f, 1f, 0.2f, 0.85f));
+                    pool.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+                }
             }
 
             root.AddComponent<NetworkObject>();
@@ -952,8 +959,7 @@ namespace DeadRoute.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // Marca no chao para o jogador achar o ponto.
-            var mark = Block(name + "_Mark", go.transform, position + new Vector3(0f, 0.02f, 0f), new Vector3(1.2f, 0.04f, 1.2f), _noise, false);
-            GameObjectUtility.SetStaticEditorFlags(mark, 0);
+            var mark = GlowMark(go.transform, name + "_Mark", position, 1.8f, new Color(0.35f, 0.7f, 1f, 0.9f));
             return coop;
         }
 
@@ -1091,6 +1097,7 @@ namespace DeadRoute.EditorTools
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(go.transform, false);
+            AddPickupGlow(visual.transform);
             if (!HasSynty() || !AddItemModel(visual.transform, itemAsset))
             {
                 var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -1230,8 +1237,9 @@ namespace DeadRoute.EditorTools
             FloatingStickZone(canvasGo.transform, "RightStick", new Vector2(0.5f, 0f), new Vector2(1f, 0.62f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
             var right = new Vector2(1f, 0f);
             // Sem botao Atirar (pedido do Fabricio): o tiro é no analogico de mira (inclinar mira e atira; segurar 2 s parado atira).
-            SpriteButton(canvasGo.transform, "Interact", right, new Vector2(-150f, 740f), new Vector2(150f, 150f), "<Gamepad>/buttonSouth", "Btn_Use", "Usar");
-            SpriteButton(canvasGo.transform, "Shove", right, new Vector2(-330f, 700f), new Vector2(150f, 150f), "<Gamepad>/rightShoulder", "Btn_Shove", "Empurrar");
+            // Usar e Empurrar fixos ao lado do analogico direito (descanso em x -260, y 260), à esquerda dele.
+            SpriteButton(canvasGo.transform, "Interact", right, new Vector2(-520f, 345f), new Vector2(150f, 150f), "<Gamepad>/buttonSouth", "Btn_Use", "Usar");
+            SpriteButton(canvasGo.transform, "Shove", right, new Vector2(-540f, 170f), new Vector2(150f, 150f), "<Gamepad>/rightShoulder", "Btn_Shove", "Empurrar");
             // Armas e arremessavel embaixo no centro (tocar troca/recarrega/joga); itens junto ao HP.
             BuildTouchActionBar(canvasGo.transform);
         }
@@ -1287,8 +1295,10 @@ namespace DeadRoute.EditorTools
             bgRect.anchoredPosition = restPosition;
             bgRect.sizeDelta = new Vector2(280f, 280f);
             var bgImage = bg.GetComponent<Image>();
-            var bgArt = HudSprite(controlPath.Contains("rightStick") ? "Stick_Aim" : "Stick_Move");
-            var knobArt = HudSprite("Stick_Knob");
+            // Os dois analogicos com o mesmo fundo (sem o icone de mira); a bolinha da mira leva o icone de municao.
+            var aimStick = controlPath.Contains("rightStick");
+            var bgArt = HudSprite("Stick_Move");
+            var knobArt = HudSprite(aimStick ? "Stick_Knob_Ammo" : "Stick_Knob");
             bgImage.sprite = bgArt != null ? bgArt : sprite;
             bgImage.color = new Color(1f, 1f, 1f, bgArt != null ? 0.8f : 0.15f);
             bgImage.raycastTarget = false;

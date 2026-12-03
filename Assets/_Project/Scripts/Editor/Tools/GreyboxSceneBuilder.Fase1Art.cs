@@ -146,8 +146,10 @@ namespace DeadRoute.EditorTools
                 {
                     Place(art, Art("Environment", "SM_Env_Sidewalk_Panel_01"), new Vector3(c.x + x, 0.02f, c.z + z), 0f, new Vector3(0.8f, 1f, 0.8f));
                 }
-                floor.position = c + Vector3.up * 0.12f;
-                floor.localScale = new Vector3(2.4f, 0.02f, 2.4f);
+                // Sem placa colorida: um brilho suave da cor da safe room no centro.
+                var tint = floor.GetComponent<Renderer>().sharedMaterial.color;
+                floor.GetComponent<Renderer>().enabled = false;
+                GlowMark(art, room.name + "_Glow", c, 5f, new Color(tint.r, tint.g, tint.b, 0.6f));
             }
             var supplies = Arts("Props", "SM_Prop_SupplyPile_01", "SM_Prop_SupplyPile_03", "SM_Prop_Sleeping_Bag_01", "SM_Prop_Radio_01",
                 "SM_Prop_Crate_Open_01", "SM_Prop_Table_01");

@@ -16,6 +16,8 @@ namespace DeadRoute.Data
         [Min(1)] [SerializeField] private float bleedOutSeconds = 30f;
         [Tooltip("Segundos segurando Interagir para reviver.")]
         [Min(0.5f)] [SerializeField] private float reviveSeconds = 4f;
+        [Tooltip("Quantos de cada item (pilula, atadura, arremessavel do mesmo tipo) o jogador carrega.")]
+        [Range(1, 9)] [SerializeField] private int maxPerItem = 3;
         [Tooltip("Distancia maxima para reviver um aliado.")]
         [Min(0.5f)] [SerializeField] private float reviveRange = 1.8f;
         [Tooltip("HP temporario ao ser revivido.")]
@@ -71,6 +73,7 @@ namespace DeadRoute.Data
         public float BleedOutSeconds => bleedOutSeconds;
         public float ReviveSeconds => reviveSeconds;
         public float ReviveRange => reviveRange;
+        public int MaxPerItem => maxPerItem;
         public float ReviveTemporaryHealth => reviveTemporaryHealth;
         public float ReviveInterruptDamage => reviveInterruptDamage;
         public int DownsBeforeDeath => downsBeforeDeath;

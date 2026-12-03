@@ -17,23 +17,24 @@ namespace DeadRoute.EditorTools
         private static void SetupAtmosphere()
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.66f, 0.72f);
-            RenderSettings.ambientEquatorColor = new Color(0.48f, 0.47f, 0.44f);
-            RenderSettings.ambientGroundColor = new Color(0.25f, 0.24f, 0.22f);
+            // Anoitecer (pedido do Fabricio: "mais dark"): ceu azul escuro, chao quase sem luz refletida, neblina fria.
+            RenderSettings.ambientSkyColor = new Color(0.30f, 0.36f, 0.52f);
+            RenderSettings.ambientEquatorColor = new Color(0.20f, 0.22f, 0.30f);
+            RenderSettings.ambientGroundColor = new Color(0.09f, 0.09f, 0.11f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.55f, 0.57f, 0.55f);
-            RenderSettings.fogStartDistance = 35f;
-            RenderSettings.fogEndDistance = 95f;
+            RenderSettings.fogColor = new Color(0.17f, 0.19f, 0.24f);
+            RenderSettings.fogStartDistance = 20f;
+            RenderSettings.fogEndDistance = 62f;
 
             var sun = Object.FindFirstObjectByType<Light>();
             if (sun == null) sun = new GameObject("Directional Light").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.9f, 0.76f);
-            sun.intensity = 1.25f;
+            sun.color = new Color(1f, 0.74f, 0.58f); // ultimo sol, fraco e quente; o resto é azul do crepusculo
+            sun.intensity = 0.6f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.75f;
-            sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+            sun.transform.rotation = Quaternion.Euler(24f, -62f, 0f);
 
             var cam = Camera.main;
             if (cam != null)
@@ -52,20 +53,21 @@ namespace DeadRoute.EditorTools
 
         private static VolumeProfile PostProfile()
         {
-            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
-            if (profile != null) return profile;
+            // Refaz sempre (os valores mudam com o clima).
+            AssetDatabase.DeleteAsset(VolumeProfilePath);
             ProjectSetup.EnsureFolder("Assets/_Project/Art/PostFX");
+            VolumeProfile profile;
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, VolumeProfilePath);
 
             var color = profile.Add<ColorAdjustments>(true);
-            color.saturation.Override(-18f);
-            color.contrast.Override(12f);
-            color.postExposure.Override(0.1f);
-            color.colorFilter.Override(new Color(1f, 0.97f, 0.92f));
+            color.saturation.Override(-28f);
+            color.contrast.Override(18f);
+            color.postExposure.Override(-0.15f);
+            color.colorFilter.Override(new Color(0.88f, 0.92f, 1f));
 
             var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.28f);
+            vignette.intensity.Override(0.4f);
             vignette.smoothness.Override(0.45f);
 
             var tone = profile.Add<Tonemapping>(true);

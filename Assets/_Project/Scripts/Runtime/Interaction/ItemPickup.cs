@@ -20,6 +20,7 @@ namespace DeadRoute.Interaction
         [Min(0)] [SerializeField] private float lifetime;
         [Min(0.3f)] [SerializeField] private float radius = 1.2f;
         [SerializeField] private GameObject visual;
+        private Transform _ring;
 
         // Bit n = cliente n ja pegou (ids de cliente pequenos; ate 64 bastam para 4 jogadores e reconexoes).
         private readonly NetworkVariable<ulong> _takenMask = new();
@@ -90,7 +91,10 @@ namespace DeadRoute.Interaction
             var model = visual.transform.Find(data.name);
             if (model != null)
             {
-                foreach (Transform child in visual.transform) child.gameObject.SetActive(child == model);
+                foreach (Transform child in visual.transform)
+                {
+                    if (child.name.StartsWith("Item_")) child.gameObject.SetActive(child == model); // brilho fica
+                }
                 return;
             }
             if (item != null) return; // pickups de cena ja tem material proprio
@@ -122,6 +126,8 @@ namespace DeadRoute.Interaction
                 var v = visual.transform;
                 v.localRotation = Quaternion.Euler(0f, Time.time * 60f, 0f);
                 v.localPosition = new Vector3(0f, 0.08f + Mathf.Sin(Time.time * 2.2f + transform.position.x) * 0.06f, 0f);
+                if (_ring == null) _ring = v.Find("GlowRing");
+                if (_ring != null) _ring.localScale = Vector3.one * (1.2f + 0.25f * Mathf.Sin(Time.time * 3.5f + transform.position.z));
             }
             if (!IsServer) return;
             if (_despawnAt > 0f && Time.time >= _despawnAt)

@@ -43,6 +43,114 @@ namespace DeadRoute.EditorTools
             return false;
         }
 
+        private static Material _glowMat;
+
+        /// <summary>Material aditivo com o circulo suave do pacote (brilho dos itens).</summary>
+        private static Material GlowMaterial()
+        {
+            if (_glowMat != null) return _glowMat;
+            var path = ArtMaterialFolder + "/Item_Glow.mat";
+            ProjectSetup.EnsureFolder(ArtMaterialFolder);
+            _glowMat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (_glowMat == null)
+            {
+                _glowMat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(_glowMat, path);
+            }
+            // Textura nossa: anel suave com centro leve (Art/Textures/Glow_Soft.png).
+            const string glowTex = "Assets/_Project/Art/Textures/Glow_Soft.png";
+            if (AssetImporter.GetAtPath(glowTex) is TextureImporter ti && (!ti.alphaIsTransparency || ti.mipmapEnabled == false))
+            {
+                ti.alphaIsTransparency = true;
+                ti.mipmapEnabled = true;
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.SaveAndReimport();
+            }
+            _glowMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(glowTex));
+            _glowMat.SetFloat("_Surface", 1f);
+            _glowMat.SetFloat("_Blend", 2f); // aditivo
+            _glowMat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            _glowMat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            _glowMat.SetFloat("_ZWrite", 0f);
+            _glowMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            _glowMat.SetOverrideTag("RenderType", "Transparent");
+            _glowMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            _glowMat.SetColor("_BaseColor", Color.white);
+            EditorUtility.SetDirty(_glowMat);
+            return _glowMat;
+        }
+
+        /// <summary>Brilho de item no chao: anel de luz e faiscas douradas subindo (filho do Visual: some ao coletar).</summary>
+        private static void AddPickupGlow(Transform visual)
+        {
+            var go = new GameObject("Glow", typeof(ParticleSystem));
+            go.transform.SetParent(visual, false);
+            var ps = go.GetComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.5f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 0.9f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.14f);
+            main.startColor = new Color(1f, 0.85f, 0.35f, 1f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 16;
+            main.gravityModifier = -0.05f;
+            var emission = ps.emission;
+            emission.rateOverTime = 7f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.35f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+            var color = ps.colorOverLifetime;
+            color.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.5f), 0f), new GradientColorKey(new Color(1f, 0.6f, 0.2f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0f, 1f) });
+            color.color = gradient;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = GlowMaterial();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            // Anel de luz no chao (pulsa pelo ItemPickup).
+            var ring = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            ring.name = "GlowRing";
+            Object.DestroyImmediate(ring.GetComponent<Collider>());
+            ring.transform.SetParent(visual, false);
+            ring.transform.localPosition = new Vector3(0f, 0.04f, 0f);
+            ring.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            ring.transform.localScale = Vector3.one * 1.3f;
+            var rr = ring.GetComponent<Renderer>();
+            rr.sharedMaterial = GlowMark(visual, "TmpRing", Vector3.zero, 1f, new Color(1f, 0.75f, 0.3f, 0.55f)).GetComponent<Renderer>().sharedMaterial;
+            Object.DestroyImmediate(visual.Find("TmpRing").gameObject);
+            rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>Marca suave no chao (circulo de luz aditivo, cor propria) no lugar de placas/discos lisos.</summary>
+        private static GameObject GlowMark(Transform parent, string name, Vector3 position, float size, Color color)
+        {
+            var key = $"Mark_{Mathf.RoundToInt(color.r * 255)}_{Mathf.RoundToInt(color.g * 255)}_{Mathf.RoundToInt(color.b * 255)}";
+            var path = $"{ArtMaterialFolder}/{key}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(GlowMaterial());
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else mat.CopyPropertiesFromMaterial(GlowMaterial());
+            mat.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(mat);
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = name;
+            Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.transform.SetParent(parent, true);
+            quad.transform.SetPositionAndRotation(position + new Vector3(0f, 0.05f, 0f), Quaternion.Euler(90f, 0f, 0f));
+            quad.transform.localScale = new Vector3(size, size, 1f);
+            var r = quad.GetComponent<Renderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return quad;
+        }
+
         private static GameObject FxPrefab(string name)
         {
             var prefab = Art("FX", name);
