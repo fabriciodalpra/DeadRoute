@@ -24,6 +24,7 @@ namespace DeadRoute.Player
 
         [Tooltip("No toque/gamepad, inclinar o joystick direito alem deste valor ja atira (GDD: mira e atira enquanto arrasta).")]
         [Range(0.2f, 1f)] [SerializeField] private float aimFireThreshold = 0.6f;
+        private bool _wasFiring;
 
         public Vector2 Move { get; private set; }
         public Vector2 AimStick { get; private set; }
@@ -218,6 +219,8 @@ namespace DeadRoute.Player
             ThrowPressed = _throw.WasPressedThisFrame();
 #if DEVELOPMENT_BUILD
             // Diagnostico no aparelho (logcat): qual botao chegou ao jogo.
+            if (FireHeld && !_wasFiring) Debug.Log("[Dead Route][Input] Atirar (" + (_fire.ReadValue<float>() > 0.5f ? "botao" : "analogico") + ")");
+            _wasFiring = FireHeld;
             if (ReloadPressed) Debug.Log("[Dead Route][Input] Recarregar");
             if (SwitchWeaponPressed) Debug.Log("[Dead Route][Input] Trocar arma");
             if (_interact.WasPressedThisFrame()) Debug.Log("[Dead Route][Input] Usar");

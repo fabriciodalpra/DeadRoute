@@ -88,25 +88,25 @@ namespace DeadRoute.EditorTools
         private static void BuildEnemies()
         {
             Enemy("Walker", e => e.EditorSetup(1, "Andarilho", EnemyKind.Walker, false,
-                hp: 50, speed: 1.2f, chase: 2.6f, detect: 12, dmg: 6, atkRange: 1.4f, atkInterval: 1.2f, drop: 0.03f));
+                hp: 50, speed: 0.9f, chase: 1.9f, detect: 12, dmg: 6, atkRange: 1.4f, atkInterval: 1.2f, drop: 0.03f));
             Enemy("Runner", e => e.EditorSetup(2, "Corredor", EnemyKind.Runner, false,
-                hp: 40, speed: 2f, chase: 5.5f, detect: 16, dmg: 5, atkRange: 1.4f, atkInterval: 0.9f, drop: 0.03f));
+                hp: 40, speed: 1.6f, chase: 4.2f, detect: 16, dmg: 5, atkRange: 1.4f, atkInterval: 0.9f, drop: 0.03f));
             Enemy("Brute", e => e.EditorSetup(3, "Brutamontes", EnemyKind.Brute, true,
-                hp: 600, speed: 2f, chase: 4f, detect: 20, dmg: 30, atkRange: 2.2f, atkInterval: 2.5f, drop: 1f));
+                hp: 600, speed: 1.6f, chase: 3.2f, detect: 20, dmg: 30, atkRange: 2.2f, atkInterval: 2.5f, drop: 1f));
             Enemy("Spitter", e => e.EditorSetup(4, "Cuspidor", EnemyKind.Spitter, true,
-                hp: 150, speed: 1.8f, chase: 2.5f, detect: 20, dmg: 8, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
+                hp: 150, speed: 1.4f, chase: 2.0f, detect: 20, dmg: 8, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
             Enemy("Grabber", e => e.EditorSetup(5, "Agarrador", EnemyKind.Grabber, true,
-                hp: 200, speed: 2f, chase: 4.5f, detect: 18, dmg: 10, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
+                hp: 200, speed: 1.6f, chase: 3.4f, detect: 18, dmg: 10, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
             Enemy("Screamer", e => e.EditorSetup(6, "Gritador", EnemyKind.Screamer, true,
-                hp: 120, speed: 1.6f, chase: 3f, detect: 22, dmg: 0, atkRange: 1.5f, atkInterval: 2f, drop: 1f));
+                hp: 120, speed: 1.3f, chase: 2.3f, detect: 22, dmg: 0, atkRange: 1.5f, atkInterval: 2f, drop: 1f));
             Enemy("Executioner", e =>
             {
                 e.EditorSetup(8, "Carrasco", EnemyKind.Executioner, true,
-                    hp: 3000, speed: 1.4f, chase: 2.6f, detect: 35, dmg: 15, atkRange: 2.4f, atkInterval: 2f, drop: 1f);
+                    hp: 3000, speed: 1.1f, chase: 2.1f, detect: 35, dmg: 15, atkRange: 2.4f, atkInterval: 2f, drop: 1f);
                 e.EditorSetBoss(true);
             });
             Enemy("Bloater", e => e.EditorSetup(7, "Inchado", EnemyKind.Bloater, true,
-                hp: 80, speed: 1.1f, chase: 1.8f, detect: 10, dmg: 6, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
+                hp: 80, speed: 0.9f, chase: 1.4f, detect: 10, dmg: 6, atkRange: 1.5f, atkInterval: 1.5f, drop: 1f));
         }
 
         // Habilidades dos especiais (M2). Preenche só quando ainda nao foram ajustadas (alcance e recarga em zero),

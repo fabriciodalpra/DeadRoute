@@ -507,7 +507,7 @@ Transform:
   - {fileID: 5877970151430377550}
   m_Father: {fileID: 855980571646348302}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2774880997700759880
+--- !u!1 &2709653800515482955
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -515,8 +515,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 330286041170244107}
-  - component: {fileID: 4238562931464025508}
+  - component: {fileID: 3987337148121879559}
+  - component: {fileID: 6346638805874181498}
   m_Layer: 0
   m_Name: SM_Chr_Zombie_Male_02
   m_TagString: Untagged
@@ -524,13 +524,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &330286041170244107
+--- !u!4 &3987337148121879559
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2774880997700759880}
+  m_GameObject: {fileID: 2709653800515482955}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -539,13 +539,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6520287188777838853}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!137 &4238562931464025508
+--- !u!137 &6346638805874181498
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2774880997700759880}
+  m_GameObject: {fileID: 2709653800515482955}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 1
@@ -1515,7 +1515,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2965659912
+  GlobalObjectIdHash: 4273716887
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1649,7 +1649,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eaddd3dd7bccc472080fc570231680c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Presentation.CharacterAnimator
-  runSpeed: 4.5
+  runSpeed: 4
   variants:
   - {fileID: 1353563644276866524}
   attackDistance: 1.7
@@ -1942,7 +1942,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8823487258401025821}
-  - {fileID: 330286041170244107}
+  - {fileID: 3987337148121879559}
   m_Father: {fileID: 1538470136603046985}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &1353563644276866524

@@ -530,8 +530,17 @@ namespace DeadRoute.Player
             {
                 var direction = SpreadPattern.Direction(aim, weapon.SpreadDegrees, seed, i);
                 var end = ResolvePellet(weapon, origin, aim, seed, i, applyDamage: false);
-                var muzzle = hasMuzzle ? gunTip : origin + direction * Mathf.Min(MuzzleForward, Vector3.Distance(origin, end));
-                if (tracers != null) tracers.Show(muzzle, end);
+                if (tracers == null) continue;
+                if (hasMuzzle)
+                {
+                    // Paralelo ao tiro real: sai reto do cano na direcao do disparo e anda a mesma distancia.
+                    var along = Vector3.Dot(end - origin, direction);
+                    tracers.Show(gunTip, gunTip + direction * Mathf.Max(0.5f, along));
+                }
+                else
+                {
+                    tracers.Show(origin + direction * Mathf.Min(MuzzleForward, Vector3.Distance(origin, end)), end);
+                }
             }
         }
 

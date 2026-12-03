@@ -1155,9 +1155,11 @@ namespace DeadRoute.EditorTools
             canvasGo.AddComponent<MobileControls>();
             SetupHud();
 
-            Stick(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
-            Stick(canvasGo.transform, "RightStick", new Vector2(1f, 0f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
-            Button(canvasGo.transform, "Reload", new Vector2(1f, 0f), new Vector2(-520f, 140f), "<Gamepad>/buttonWest", "R");
+            // Analogicos flutuantes: cada metade da tela (sem o topo, onde ficam HUD e menu) aceita o toque.
+            FloatingStickZone(canvasGo.transform, "LeftStick", new Vector2(0f, 0f), new Vector2(0.5f, 0.8f), new Vector2(260f, 260f), "<Gamepad>/leftStick");
+            FloatingStickZone(canvasGo.transform, "RightStick", new Vector2(0.5f, 0f), new Vector2(1f, 0.8f), new Vector2(-260f, 260f), "<Gamepad>/rightStick");
+            Button(canvasGo.transform, "Fire", new Vector2(1f, 0f), new Vector2(-470f, 170f), "<Gamepad>/rightTrigger", "Atirar", 190f);
+            Button(canvasGo.transform, "Reload", new Vector2(1f, 0f), new Vector2(-660f, 110f), "<Gamepad>/buttonWest", "R");
             Button(canvasGo.transform, "SwitchWeapon", new Vector2(1f, 0f), new Vector2(-470f, 330f), "<Gamepad>/buttonNorth", "Troca");
             Button(canvasGo.transform, "Interact", new Vector2(1f, 0f), new Vector2(-300f, 470f), "<Gamepad>/buttonSouth", "Usar");
             Button(canvasGo.transform, "Shove", new Vector2(1f, 0f), new Vector2(-110f, 470f), "<Gamepad>/rightShoulder", "Empurra");
@@ -1187,6 +1189,48 @@ namespace DeadRoute.EditorTools
             safeRect.offsetMin = safeRect.offsetMax = Vector2.zero;
             var hud = safe.AddComponent<HudView>();
             SetRef(hud, "font", AssetDatabase.LoadAssetAtPath<Font>(Root + "/UI/Fonts/Roboto-Bold.ttf"));
+        }
+
+        private static void FloatingStickZone(Transform parent, string name, Vector2 zoneMin, Vector2 zoneMax, Vector2 restPosition, string controlPath)
+        {
+            var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            var zone = new GameObject(name + "_Zone", typeof(RectTransform), typeof(Image));
+            zone.transform.SetParent(parent, false);
+            var zoneRect = (RectTransform)zone.transform;
+            zoneRect.anchorMin = zoneMin;
+            zoneRect.anchorMax = zoneMax;
+            zoneRect.offsetMin = zoneRect.offsetMax = Vector2.zero;
+            zone.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f); // invisivel, só recebe o toque
+
+            var bg = new GameObject(name + "_Area", typeof(RectTransform), typeof(Image));
+            bg.transform.SetParent(zone.transform, false);
+            var bgRect = (RectTransform)bg.transform;
+            // Posicao de descanso relativa ao canto de baixo da zona (esquerdo ou direito).
+            var corner = new Vector2(restPosition.x < 0f ? 1f : 0f, 0f);
+            bgRect.anchorMin = bgRect.anchorMax = corner;
+            bgRect.anchoredPosition = restPosition;
+            bgRect.sizeDelta = new Vector2(280f, 280f);
+            var bgImage = bg.GetComponent<Image>();
+            bgImage.sprite = sprite;
+            bgImage.color = new Color(1f, 1f, 1f, 0.15f);
+            bgImage.raycastTarget = false;
+
+            var knob = new GameObject(name, typeof(RectTransform), typeof(Image));
+            knob.transform.SetParent(bg.transform, false);
+            var knobRect = (RectTransform)knob.transform;
+            knobRect.anchorMin = knobRect.anchorMax = new Vector2(0.5f, 0.5f);
+            knobRect.sizeDelta = new Vector2(130f, 130f);
+            var knobImage = knob.GetComponent<Image>();
+            knobImage.sprite = sprite;
+            knobImage.color = new Color(1f, 1f, 1f, 0.45f);
+            knobImage.raycastTarget = false;
+
+            var stick = zone.AddComponent<FloatingStick>();
+            var so = new SerializedObject(stick);
+            so.FindProperty("stickPath").stringValue = controlPath;
+            so.FindProperty("background").objectReferenceValue = bgRect;
+            so.FindProperty("knob").objectReferenceValue = knobRect;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void Stick(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath)
@@ -1219,7 +1263,7 @@ namespace DeadRoute.EditorTools
             stick.movementRange = 110f;
         }
 
-        private static void Button(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath, string label)
+        private static void Button(Transform parent, string name, Vector2 anchor, Vector2 position, string controlPath, string label, float size = 150f)
         {
             var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             var go = new GameObject(name + "_Button", typeof(RectTransform), typeof(Image));
@@ -1227,7 +1271,7 @@ namespace DeadRoute.EditorTools
             var rect = (RectTransform)go.transform;
             rect.anchorMin = rect.anchorMax = anchor;
             rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(150f, 150f);
+            rect.sizeDelta = new Vector2(size, size);
             var image = go.GetComponent<Image>();
             image.sprite = sprite;
             image.color = new Color(1f, 1f, 1f, 0.35f);

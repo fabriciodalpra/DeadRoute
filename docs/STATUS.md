@@ -80,6 +80,13 @@
 - **Synty integrado (2026-12-03, D20):** cenário da Fase 1 e personagens Synty animados com a UAL Pro; armas Synty na
   mão; 1 draw call por zumbi. Testado em Play: correr em diagonal para trás atirando para frente, horda de 42 zumbis
   (~105 draw calls). Pendente: muros ainda cinza; Greybox_Test continua com a Kenney; refazer build Mac/APK com o Synty.
+- **Primeiro teste em celular (2026-12-03, Moto G8 Plus: Snapdragon 665, Adreno 610, 4 GB, 2280x1080):**
+  gargalo é a GPU. Médio = 21–29 fps (GPU 31–48 ms); Baixo = 30 fps estáveis (GPU 23 ms). Detecção passou a
+  escolher Baixo abaixo de 5 GB; no modo Automático o jogo desce um perfil se a GPU passar de 30 ms por 6 s e
+  lembra disso. Ajustes pedidos pelo Fabricio no teste: personagens Synty estavam virados (corrigido), traçante
+  sai reto do cano, botão "Atirar" (mira travada, dá para recuar atirando), analógicos flutuantes em cada metade
+  da tela, velocidades −25% (jogador 4 m/s, comum 1,9, corredor 4,2), botões com retorno visual, botões de teste
+  escondidos no celular (`-dr-devhud`). Argumentos de teste no Android: `adb shell am start ... -e unity '-dr-host -dr-perf -dr-quality 0'`.
 - **Fase 1 — Bairro Perdido** (`Scenes/Fase1_BairroPerdido.unity`, gerada pelo menu 3 junto com o parque de testes;
   código em `Editor/Tools/GreyboxSceneBuilder.Fase1.cs`): ~300 m em Z. Safe room (z 0) → Trecho A rua residencial com
   casas, becos e quintais, horda em z 50 (z 4–92) → muro alto co-op fecha a largura toda (z 92) → Trecho B

@@ -670,6 +670,148 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2780049832842277003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 934047355382437195}
+  - component: {fileID: 8585509341614754757}
+  m_Layer: 0
+  m_Name: SM_Chr_Zombie_Female_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &934047355382437195
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2780049832842277003}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8124525280282291584}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!137 &8585509341614754757
+SkinnedMeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2780049832842277003}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 3
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 5bb68a94905ffc0418608fc7e572ea42, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  serializedVersion: 2
+  m_Quality: 2
+  m_UpdateWhenOffscreen: 0
+  m_SkinnedMotionVectors: 1
+  m_Mesh: {fileID: 4300000, guid: 67d9ae58207674ed4a541decb3b612b7, type: 2}
+  m_Bones:
+  - {fileID: 781361055901141223}
+  - {fileID: 6673838485486008326}
+  - {fileID: 1627920553171654926}
+  - {fileID: 838760316720614019}
+  - {fileID: 1286893931533561884}
+  - {fileID: 2975663901959321610}
+  - {fileID: 7529329630267954373}
+  - {fileID: 5026210819529509360}
+  - {fileID: 4660046752482225400}
+  - {fileID: 2000836852046883717}
+  - {fileID: 439975836378538622}
+  - {fileID: 7648050351589658798}
+  - {fileID: 5425277892284171352}
+  - {fileID: 6725344692067132587}
+  - {fileID: 356447236561946439}
+  - {fileID: 659129488304768859}
+  - {fileID: 6613144182003011940}
+  - {fileID: 2579185136695217894}
+  - {fileID: 3356873220774457826}
+  - {fileID: 4541132491136300691}
+  - {fileID: 141227645507685896}
+  - {fileID: 953844793577835769}
+  - {fileID: 7921412292957518850}
+  - {fileID: 6604512784515994424}
+  - {fileID: 5056772906829057028}
+  - {fileID: 7725123669586164543}
+  - {fileID: 2926219281530269185}
+  - {fileID: 2928420751525451419}
+  - {fileID: 6207001194743385250}
+  - {fileID: 3132928759440044925}
+  - {fileID: 1481965746922912394}
+  - {fileID: 8270852868208863908}
+  - {fileID: 566182931295740075}
+  - {fileID: 8662987076633176973}
+  - {fileID: 1175530539904715272}
+  - {fileID: 7869601020766655306}
+  - {fileID: 5995573200367925015}
+  - {fileID: 5546552616954672688}
+  - {fileID: 2738857736831986527}
+  - {fileID: 4514094657451959348}
+  - {fileID: 8699883381271318966}
+  - {fileID: 6319242158672778210}
+  - {fileID: 8598711963969330674}
+  - {fileID: 5185519471407696893}
+  - {fileID: 3291979874660609898}
+  - {fileID: 3445702047243618161}
+  - {fileID: 7550244195380721713}
+  - {fileID: 6991970010095437133}
+  - {fileID: 3190093311716786719}
+  - {fileID: 1176127602972763069}
+  m_BlendShapeWeights: []
+  m_RootBone: {fileID: 781361055901141223}
+  m_AABB:
+    m_Center: {x: 0, y: 0.9023804, z: -0.0011937842}
+    m_Extent: {x: 1.0214758, y: 0.90483063, z: 0.16767815}
+  m_DirtyAABB: 0
 --- !u!1 &3037696817062829134
 GameObject:
   m_ObjectHideFlags: 0
@@ -862,148 +1004,6 @@ Transform:
   - {fileID: 5185519471407696893}
   m_Father: {fileID: 6319242158672778210}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3902571498839233101
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8378080089206548227}
-  - component: {fileID: 3744293904417827198}
-  m_Layer: 0
-  m_Name: SM_Chr_Zombie_Female_01
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8378080089206548227
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3902571498839233101}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 8124525280282291584}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!137 &3744293904417827198
-SkinnedMeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3902571498839233101}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 5bb68a94905ffc0418608fc7e572ea42, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  serializedVersion: 2
-  m_Quality: 2
-  m_UpdateWhenOffscreen: 0
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4300000, guid: 67d9ae58207674ed4a541decb3b612b7, type: 2}
-  m_Bones:
-  - {fileID: 781361055901141223}
-  - {fileID: 6673838485486008326}
-  - {fileID: 1627920553171654926}
-  - {fileID: 838760316720614019}
-  - {fileID: 1286893931533561884}
-  - {fileID: 2975663901959321610}
-  - {fileID: 7529329630267954373}
-  - {fileID: 5026210819529509360}
-  - {fileID: 4660046752482225400}
-  - {fileID: 2000836852046883717}
-  - {fileID: 439975836378538622}
-  - {fileID: 7648050351589658798}
-  - {fileID: 5425277892284171352}
-  - {fileID: 6725344692067132587}
-  - {fileID: 356447236561946439}
-  - {fileID: 659129488304768859}
-  - {fileID: 6613144182003011940}
-  - {fileID: 2579185136695217894}
-  - {fileID: 3356873220774457826}
-  - {fileID: 4541132491136300691}
-  - {fileID: 141227645507685896}
-  - {fileID: 953844793577835769}
-  - {fileID: 7921412292957518850}
-  - {fileID: 6604512784515994424}
-  - {fileID: 5056772906829057028}
-  - {fileID: 7725123669586164543}
-  - {fileID: 2926219281530269185}
-  - {fileID: 2928420751525451419}
-  - {fileID: 6207001194743385250}
-  - {fileID: 3132928759440044925}
-  - {fileID: 1481965746922912394}
-  - {fileID: 8270852868208863908}
-  - {fileID: 566182931295740075}
-  - {fileID: 8662987076633176973}
-  - {fileID: 1175530539904715272}
-  - {fileID: 7869601020766655306}
-  - {fileID: 5995573200367925015}
-  - {fileID: 5546552616954672688}
-  - {fileID: 2738857736831986527}
-  - {fileID: 4514094657451959348}
-  - {fileID: 8699883381271318966}
-  - {fileID: 6319242158672778210}
-  - {fileID: 8598711963969330674}
-  - {fileID: 5185519471407696893}
-  - {fileID: 3291979874660609898}
-  - {fileID: 3445702047243618161}
-  - {fileID: 7550244195380721713}
-  - {fileID: 6991970010095437133}
-  - {fileID: 3190093311716786719}
-  - {fileID: 1176127602972763069}
-  m_BlendShapeWeights: []
-  m_RootBone: {fileID: 781361055901141223}
-  m_AABB:
-    m_Center: {x: 0, y: 0.9023804, z: -0.0011937842}
-    m_Extent: {x: 1.0214758, y: 0.90483063, z: 0.16767815}
-  m_DirtyAABB: 0
 --- !u!1 &4536188580097339067
 GameObject:
   m_ObjectHideFlags: 0
@@ -1035,7 +1035,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 781361055901141223}
-  - {fileID: 8378080089206548227}
+  - {fileID: 934047355382437195}
   m_Father: {fileID: 4565981963148281168}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &4828138697122912061
@@ -2016,7 +2016,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2965659912
+  GlobalObjectIdHash: 4273716887
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -2118,7 +2118,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eaddd3dd7bccc472080fc570231680c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DeadRoute.Runtime::DeadRoute.Presentation.CharacterAnimator
-  runSpeed: 4.5
+  runSpeed: 4
   variants:
   - {fileID: 4828138697122912061}
   attackDistance: 1.7

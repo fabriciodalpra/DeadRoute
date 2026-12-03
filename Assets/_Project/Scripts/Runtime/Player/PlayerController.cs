@@ -23,7 +23,7 @@ namespace DeadRoute.Player
         };
 
         [Header("Movimento")]
-        [SerializeField] private float moveSpeed = 5.5f;
+        [SerializeField] private float moveSpeed = 4f;
         [SerializeField] private float sprintMultiplier = 1.5f;
         [SerializeField] private float turnSpeed = 900f;
         [SerializeField] private float gravity = -20f;
@@ -156,6 +156,11 @@ namespace DeadRoute.Player
             else if (_input.UsingMouse && TryGetMouseAim(out var mouseLook))
             {
                 look = mouseLook;
+            }
+            else if (_input.FireHeld && _aimDirection.sqrMagnitude > 0.0001f)
+            {
+                // Atirando pelo botao sem o analogico de mira: a mira fica travada (da para recuar atirando).
+                look = ApplyAimAssist(_aimDirection);
             }
             else if (moveDir.sqrMagnitude > 0.01f)
             {

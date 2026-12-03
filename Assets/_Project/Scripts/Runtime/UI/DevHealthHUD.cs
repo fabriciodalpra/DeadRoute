@@ -15,8 +15,17 @@ namespace DeadRoute.UI
         private PlayerHealth _health;
         private PlayerController _cachedFor;
 
+        private bool _show = true;
+
+        private void Awake()
+        {
+            // No celular os botoes de teste cobrem os de toque: só aparecem com -dr-devhud.
+            if (Application.isMobilePlatform) _show = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dr-devhud") >= 0;
+        }
+
         private void OnGUI()
         {
+            if (!_show) return;
             var local = PlayerController.Local;
             if (local == null) return;
             if (_cachedFor != local)

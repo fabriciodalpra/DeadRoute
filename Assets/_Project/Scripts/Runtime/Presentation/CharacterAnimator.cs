@@ -27,7 +27,7 @@ namespace DeadRoute.Presentation
         private static readonly int HitHash = Animator.StringToHash("Hit");
 
         [Tooltip("Velocidade que corresponde à corrida (blend 8 direcoes).")]
-        [SerializeField] private float runSpeed = 4.5f;
+        [SerializeField] private float runSpeed = 4f;
 
         [Tooltip("Aparencias possiveis (filhos do Visual). Jogador: uma por id do dono; zumbi: uma só.")]
         [SerializeField] private Animator[] variants;

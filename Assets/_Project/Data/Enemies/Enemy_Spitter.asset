@@ -17,8 +17,8 @@ MonoBehaviour:
   kind: 3
   isSpecial: 1
   maxHealth: 150
-  moveSpeed: 1.8
-  chaseSpeed: 2.5
+  moveSpeed: 1.4
+  chaseSpeed: 2.0
   detectionRange: 20
   backWeakPointAngle: 120
   attackDamage: 8

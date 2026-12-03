@@ -110,10 +110,20 @@ namespace DeadRoute.Dev
             _gcSum = _gcFramesWithAlloc = _batchSum = _drawSum = 0;
         }
 
+        private readonly FrameTiming[] _timings = new FrameTiming[1];
+        private double _gpuSum;
+        private int _gpuFrames;
+
         private void Update()
         {
             MaintainStress();
             _frames++;
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, _timings) > 0 && _timings[0].gpuFrameTime > 0)
+            {
+                _gpuSum += _timings[0].gpuFrameTime;
+                _gpuFrames++;
+            }
             var mainMs = _mainThread.Valid ? _mainThread.LastValue * 1e-6 : Time.unscaledDeltaTime * 1000.0;
             _mainSum += mainMs;
             if (mainMs > _mainMax) _mainMax = mainMs;
@@ -134,7 +144,10 @@ namespace DeadRoute.Dev
 
             Debug.Log($"[Dead Route][Perf] fps={_frames / elapsed:0.0} main={_mainSum / _frames:0.00}ms (max {_mainMax:0.0}) " +
                       $"gc={_gcSum / (float)_frames:0}B/frame ({_gcFramesWithAlloc}/{_frames} frames alocaram) " +
-                      $"batches={_batchSum / (float)_frames:0} drawcalls={_drawSum / (float)_frames:0} zumbis={alive} jogadores={PlayerHealth.All.Count}");
+                      $"batches={_batchSum / (float)_frames:0} drawcalls={_drawSum / (float)_frames:0} zumbis={alive} jogadores={PlayerHealth.All.Count} " +
+                      $"gpu={(_gpuFrames > 0 ? (_gpuSum / _gpuFrames).ToString("0.0") + "ms" : "?")}");
+            _gpuSum = 0;
+            _gpuFrames = 0;
             ResetWindow();
         }
 

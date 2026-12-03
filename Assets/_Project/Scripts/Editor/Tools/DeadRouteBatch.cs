@@ -77,6 +77,7 @@ namespace DeadRoute.EditorTools
             };
 
             EditorUserBuildSettings.buildAppBundle = false;
+            PlayerSettings.enableFrameTimingStats = true; // tempo de GPU no log de desempenho (-dr-perf)
             var report = BuildPipeline.BuildPlayer(options);
             Debug.Log($"[Dead Route] Build Android: {report.summary.result}, {report.summary.totalErrors} erro(s).");
             if (Application.isBatchMode)

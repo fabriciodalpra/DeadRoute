@@ -18,6 +18,13 @@ namespace DeadRoute.Core
         private const string KeyMusic = "dr.music";
         private const string KeySfx = "dr.sfx";
         private const string KeyAimAssist = "dr.aimassist";
+        private const string KeyLearnedTier = "dr.learnedTier";
+
+        [Header("Ajuste automatico (só no modo Automatico)")]
+        [Tooltip("Tempo medio de GPU por quadro acima do qual o perfil desce um nivel (30 fps = 33 ms).")]
+        [SerializeField] private float gpuBudgetMs = 30f;
+        [Tooltip("Segundos seguidos acima do limite antes de descer.")]
+        [SerializeField] private float downgradeAfterSeconds = 6f;
 
         [Tooltip("Assets do URP por perfil, na ordem Baixo, Medio, Alto.")]
         [SerializeField] private RenderPipelineAsset[] tiers = new RenderPipelineAsset[3];
@@ -36,6 +43,9 @@ namespace DeadRoute.Core
 
         public event Action Changed;
 
+        // Perfil forcado por argumento de teste: nao grava nas opcoes do jogador.
+        private bool _forcedByArgument;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -46,7 +56,19 @@ namespace DeadRoute.Core
             Instance = this;
             if (transform.parent == null) DontDestroyOnLoad(gameObject);
             Load();
+            // Teste: -dr-quality 0|1|2 forca o perfil (Baixo/Medio/Alto) sem mexer nas opcoes salvas.
+            var args = Environment.GetCommandLineArgs();
+            for (var i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-dr-quality" && int.TryParse(args[i + 1], out var forced))
+                {
+                    QualityChoice = Mathf.Clamp(forced, Auto, tiers.Length - 1);
+                    _forcedByArgument = true;
+                }
+            }
             Apply();
+            Debug.Log($"[Dead Route] Qualidade: {TierLabel(ActiveTier)} (escolha {TierLabel(QualityChoice)}), " +
+                      $"memoria {SystemInfo.systemMemorySize} MB, nucleos {SystemInfo.processorCount}, GPU {SystemInfo.graphicsDeviceName}, tela {Screen.width}x{Screen.height}");
         }
 
         private void Load()
@@ -59,6 +81,7 @@ namespace DeadRoute.Core
 
         private void Save()
         {
+            if (_forcedByArgument) return;
             PlayerPrefs.SetInt(KeyQuality, QualityChoice);
             PlayerPrefs.SetFloat(KeyMusic, MusicVolume);
             PlayerPrefs.SetFloat(KeySfx, SfxVolume);
@@ -78,7 +101,7 @@ namespace DeadRoute.Core
 
         private void Apply()
         {
-            ActiveTier = QualityChoice == Auto ? DetectTier() : QualityChoice;
+            ActiveTier = QualityChoice == Auto ? Mathf.Min(DetectTier(), PlayerPrefs.GetInt(KeyLearnedTier, 2)) : QualityChoice;
             var asset = ActiveTier >= 0 && ActiveTier < tiers.Length ? tiers[ActiveTier] : null;
             if (asset != null) QualitySettings.renderPipeline = asset;
             if (ActiveTier >= 0 && ActiveTier < meshLodThresholds.Length) QualitySettings.meshLodThreshold = meshLodThresholds[ActiveTier];
@@ -97,9 +120,46 @@ namespace DeadRoute.Core
             var memory = SystemInfo.systemMemorySize;
             var cores = SystemInfo.processorCount;
             var video = SystemInfo.graphicsMemorySize;
-            if (memory < 3500 || cores < 6) return 0;
-            if (memory >= 7000 && video >= 2000 && cores >= 8) return 2;
+            // Medido no Moto G8 Plus (4 GB, Adreno 610): Medio = 21-29 fps, Baixo = 30 fps. 4 GB hoje é aparelho de entrada.
+            if (memory < 5000 || cores < 6) return 0;
+            if (memory >= 7500 && video >= 2000 && cores >= 8) return 2;
             return 1;
+        }
+
+        // ---------- Ajuste automatico pela GPU ----------
+
+        private readonly FrameTiming[] _timings = new FrameTiming[1];
+        private float _overBudgetSince = -1f;
+        private double _gpuWindow;
+        private int _gpuFrames;
+        private float _windowEnds;
+
+        private void Update()
+        {
+            if (QualityChoice != Auto || ActiveTier <= 0) return;
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, _timings) == 0 || _timings[0].gpuFrameTime <= 0) return;
+            _gpuWindow += _timings[0].gpuFrameTime;
+            _gpuFrames++;
+            if (Time.unscaledTime < _windowEnds) return;
+            _windowEnds = Time.unscaledTime + 1f;
+            var average = _gpuWindow / Mathf.Max(1, _gpuFrames);
+            _gpuWindow = 0;
+            _gpuFrames = 0;
+
+            if (average <= gpuBudgetMs)
+            {
+                _overBudgetSince = -1f;
+                return;
+            }
+            if (_overBudgetSince < 0f) _overBudgetSince = Time.unscaledTime;
+            if (Time.unscaledTime - _overBudgetSince < downgradeAfterSeconds) return;
+
+            // GPU nao da conta: desce um perfil e lembra para as proximas vezes.
+            _overBudgetSince = -1f;
+            PlayerPrefs.SetInt(KeyLearnedTier, ActiveTier - 1);
+            Debug.Log($"[Dead Route] Qualidade: GPU {average:0.0} ms por quadro; descendo para {TierLabel(ActiveTier - 1)}.");
+            Apply();
         }
 
         public static string TierLabel(int tier) => tier >= 0 && tier < TierNames.Length ? TierNames[tier] : "Automático";
