@@ -90,7 +90,7 @@ namespace DeadRoute.Level
             var friendly = new int[players.Count];
             for (var i = 0; i < players.Count; i++)
             {
-                ids[i] = players[i].OwnerClientId;
+                ids[i] = players[i].ActorId;
                 if (!stats.TryGetValue(ids[i], out var e)) continue;
                 kills[i] = e.Kills;
                 damage[i] = e.Damage;

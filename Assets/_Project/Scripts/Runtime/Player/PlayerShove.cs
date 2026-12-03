@@ -14,6 +14,10 @@ namespace DeadRoute.Player
     [RequireComponent(typeof(PlayerController))]
     public class PlayerShove : NetworkBehaviour
     {
+        private PlayerHealth _actorHealth;
+        /// <summary>Identidade para dano/estatisticas (bot ajudante tem a sua; ver PlayerHealth.ActorId).</summary>
+        private ulong Actor => (_actorHealth != null ? _actorHealth : (_actorHealth = GetComponent<PlayerHealth>())) is { } h ? h.ActorId : OwnerClientId;
+
         private const int MaxHits = 24;
 
         [SerializeField] private LayerMask hitMask = ~0;
@@ -85,7 +89,7 @@ namespace DeadRoute.Player
 
                 _affected[affected++] = zombie;
                 var push = toZombie.sqrMagnitude > 0.01f ? toZombie.normalized : aim;
-                zombie.ApplyDamage(new DamageInfo(rules.ShoveDamage, DamageSource.Player, OwnerClientId,
+                zombie.ApplyDamage(new DamageInfo(rules.ShoveDamage, DamageSource.Player, Actor,
                     zombie.transform.position, push, false, rules.ShoveKnockback, rules.ShoveStaggerSeconds));
             }
 

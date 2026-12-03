@@ -44,6 +44,10 @@ namespace DeadRoute.Interaction
         private readonly float[] _lastPing = new float[MaxHolders];
         private readonly PlayerHealth[] _completedBy = new PlayerHealth[MaxHolders];
 
+        public static IReadOnlyList<CoopInteractable> All => AllInteractables;
+        /// <summary>Comeca ligado (falso = passo seguinte de uma sequencia, como a corda do muro).</summary>
+        public bool StartsActive => startActive;
+        public bool IsRepeatable => repeatable;
         public string Prompt => prompt;
         public int RequiredPlayers => requiredPlayers;
         public float Progress => _progress.Value;
@@ -104,7 +108,8 @@ namespace DeadRoute.Interaction
             var eye = player.transform.position + Vector3.up * 1.2f;
             var target = InteractPosition + Vector3.up * 0.2f;
             return !Physics.Linecast(eye, target, out var hit, sightMask, QueryTriggerInteraction.Ignore)
-                   || hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(player.transform);
+                   || hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(player.transform)
+                   || hit.collider.GetComponentInParent<PlayerHealth>() != null; // outro jogador no ponto nao tapa a visao
         }
 
         // ---------- Host ----------

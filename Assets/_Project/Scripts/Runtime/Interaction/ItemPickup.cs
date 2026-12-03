@@ -151,7 +151,7 @@ namespace DeadRoute.Interaction
 
         private void TryCollect(PlayerHealth player)
         {
-            var clientId = player.OwnerClientId;
+            var clientId = player.ActorId;
             var item = Item;
 
             if (item.Kind == ItemKind.Ammo)

@@ -26,7 +26,7 @@ namespace DeadRoute.UI
         private bool _friendsDirty = true;
         private VisualElement _current;
         private VisualElement _optionsReturn;
-        private Button _pauseButton, _readyButton, _startButton, _aimAssistButton;
+        private Button _pauseButton, _readyButton, _startButton, _aimAssistButton, _companionButton;
         private Button _difficultyPrev, _difficultyNext;
         private Label _status, _roomCode, _difficulty, _quality, _music, _sfx;
         private VisualElement _playerList;
@@ -63,6 +63,7 @@ namespace DeadRoute.UI
             _readyButton = _root.Q<Button>("readyButton");
             _startButton = _root.Q<Button>("startButton");
             _aimAssistButton = _root.Q<Button>("aimAssistButton");
+            _companionButton = _root.Q<Button>("companionButton");
             _difficultyPrev = _root.Q<Button>("difficultyPrevButton");
             _difficultyNext = _root.Q<Button>("difficultyNextButton");
             _status = _root.Q<Label>("statusLabel");
@@ -119,6 +120,7 @@ namespace DeadRoute.UI
             Click("sfxDownButton", () => GameSettings.Instance?.SetSfxVolume(GameSettings.Instance.SfxVolume - 0.1f));
             Click("sfxUpButton", () => GameSettings.Instance?.SetSfxVolume(GameSettings.Instance.SfxVolume + 0.1f));
             Click("aimAssistButton", () => GameSettings.Instance?.SetAimAssist(!GameSettings.Instance.AimAssist));
+            Click("companionButton", () => GameSettings.Instance?.SetCompanion(!GameSettings.Instance.Companion));
             Click("optionsBackButton", () => Show(_optionsReturn ?? _main));
             Click("pauseButton", () => Show(_current == _pause ? null : _pause));
             Click("resumeButton", () => Show(null));
@@ -382,6 +384,7 @@ namespace DeadRoute.UI
             _music.text = Mathf.RoundToInt(settings.MusicVolume * 100f) + "%";
             _sfx.text = Mathf.RoundToInt(settings.SfxVolume * 100f) + "%";
             _aimAssistButton.text = settings.AimAssist ? "Ligada" : "Desligada";
+            if (_companionButton != null) _companionButton.text = settings.Companion ? "Ligado" : "Desligado";
         }
     }
 }

@@ -317,6 +317,34 @@ namespace DeadRoute.Net
                 var instance = Instantiate(prefab);
                 instance.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId, destroyWithScene: false);
             }
+            EnsureCompanion(nm, prefab);
+        }
+
+        /// <summary>
+        /// Bot ajudante: jogando sozinho numa fase (opcao ligada), o host ganha um jogador controlado pela IA; some
+        /// quando entra outro humano. Vive só na fase (some na troca de cena e volta na proxima checagem).
+        /// </summary>
+        private void EnsureCompanion(NetworkManager nm, GameObject prefab)
+        {
+            var inLevel = Level.LevelFlow.Instance != null && Level.LevelFlow.Instance.IsSpawned;
+            var settings = Core.GameSettings.Instance;
+            var wanted = inLevel && nm.ConnectedClientsIds.Count == 1 && (settings == null || settings.Companion)
+                         && !Core.GameModes.SpecialsShowcase ? 1 : 0;
+            Player.PlayerHealth existing = null;
+            var players = Player.PlayerHealth.All;
+            for (var i = 0; i < players.Count; i++) if (players[i] != null && players[i].IsCompanion) { existing = players[i]; break; }
+            if (wanted == 0 && existing != null)
+            {
+                existing.NetworkObject.Despawn();
+                Debug.Log("[Dead Route] Bot ajudante saiu (entrou outro jogador ou opcao desligada).");
+            }
+            else if (wanted == 1 && existing == null)
+            {
+                var instance = Instantiate(prefab);
+                instance.GetComponent<Player.PlayerHealth>().ServerMakeCompanion(1);
+                instance.GetComponent<NetworkObject>().SpawnWithOwnership(NetworkManager.ServerClientId, destroyWithScene: true);
+                Debug.Log("[Dead Route] Bot ajudante entrou.");
+            }
         }
 
         /// <summary>Host: carrega a primeira fase para todos.</summary>

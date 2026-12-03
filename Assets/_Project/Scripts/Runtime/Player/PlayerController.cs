@@ -77,6 +77,15 @@ namespace DeadRoute.Player
 
             if (!IsOwner) return;
 
+            // Bot ajudante (dono = host): IA propria, sem camera nem toque.
+            if (TryGetComponent<PlayerHealth>(out var health) && health.IsCompanion)
+            {
+                _input.enabled = true;
+                if (GetComponent<Dev.BotDriver>() == null) gameObject.AddComponent<Dev.BotDriver>();
+                MoveToSpawnPoint();
+                return;
+            }
+
             Local = this;
             _input.enabled = true;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -107,7 +116,10 @@ namespace DeadRoute.Player
 
         private void MoveToSpawnPoint()
         {
-            var point = SpawnPoints.Get((int)OwnerClientId);
+            var actor = TryGetComponent<PlayerHealth>(out var h) ? h.ActorId : OwnerClientId;
+            // Bot 1 usa o ultimo ponto da safe room (o host usa o primeiro).
+            var index = actor >= PlayerHealth.CompanionActorBase ? (int)(PlayerHealth.CompanionActorBase + 4 - actor) : (int)actor;
+            var point = SpawnPoints.Get(index);
             if (point == null) return;
 
             // Um pouco acima do chao: nascer encostado na superficie pode atravessar o colisor no primeiro frame.
@@ -120,7 +132,8 @@ namespace DeadRoute.Player
         private void ApplyColor()
         {
             if (bodyRenderer == null) return;
-            var color = PlayerColors[(int)(OwnerClientId % (ulong)PlayerColors.Length)];
+            var actor = TryGetComponent<PlayerHealth>(out var h) ? h.ActorId : OwnerClientId;
+            var color = PlayerColors[(int)(actor % (ulong)PlayerColors.Length)];
             bodyRenderer.material.color = color;
         }
 

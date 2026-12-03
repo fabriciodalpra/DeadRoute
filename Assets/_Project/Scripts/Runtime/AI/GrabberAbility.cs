@@ -117,7 +117,7 @@ namespace DeadRoute.AI
         public override void ServerOnDamaged(in DamageInfo damage)
         {
             // Só o aliado solta: o preso atirando nao conta.
-            if (_victim == null || !damage.FromPlayer || damage.AttackerClientId == _victim.OwnerClientId) return;
+            if (_victim == null || !damage.FromPlayer || damage.AttackerClientId == _victim.ActorId) return;
             Release();
             Zombie.Stagger(damage.Direction, 0.6f, 1f);
         }

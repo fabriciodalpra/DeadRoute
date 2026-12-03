@@ -147,7 +147,7 @@ namespace DeadRoute.Presentation
         {
             if (variants == null || variants.Length == 0) return false;
             if (_network != null && !_network.IsSpawned && variants.Length > 1) return false;
-            var index = variants.Length == 1 || _network == null ? 0 : (int)(_network.OwnerClientId % (ulong)variants.Length);
+            var index = variants.Length == 1 || _network == null ? 0 : (int)((TryGetComponent<PlayerHealth>(out var actorHealth) ? actorHealth.ActorId : _network.OwnerClientId) % (ulong)variants.Length);
             for (var i = 0; i < variants.Length; i++)
             {
                 if (variants[i] != null) variants[i].gameObject.SetActive(i == index);

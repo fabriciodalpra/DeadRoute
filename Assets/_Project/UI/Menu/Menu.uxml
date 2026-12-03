@@ -70,6 +70,10 @@
                 <ui:Label text="Mira assistida" class="row-label" />
                 <ui:Button name="aimAssistButton" class="menu-button value-label" />
             </ui:VisualElement>
+            <ui:VisualElement class="row">
+                <ui:Label text="Bot ajudante (solo)" class="row-label" />
+                <ui:Button name="companionButton" class="menu-button value-label" />
+            </ui:VisualElement>
             <ui:Button name="optionsBackButton" text="Voltar" class="menu-button" />
         </ui:VisualElement>
 

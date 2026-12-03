@@ -312,7 +312,7 @@ namespace DeadRoute.AI
             var players = PlayerHealth.All;
             for (var i = 0; i < players.Count; i++)
             {
-                if (players[i] != null && players[i].OwnerClientId == clientId) return players[i];
+                if (players[i] != null && players[i].ActorId == clientId) return players[i];
             }
             return null;
         }

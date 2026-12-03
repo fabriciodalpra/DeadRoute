@@ -18,6 +18,7 @@ namespace DeadRoute.Core
         private const string KeyMusic = "dr.music";
         private const string KeySfx = "dr.sfx";
         private const string KeyAimAssist = "dr.aimassist";
+        private const string KeyCompanion = "dr.companion";
         private const string KeyLearnedTier = "dr.learnedTier";
 
         [Header("Ajuste automatico (só no modo Automatico)")]
@@ -40,6 +41,8 @@ namespace DeadRoute.Core
         public float MusicVolume { get; private set; } = 0.8f;
         public float SfxVolume { get; private set; } = 1f;
         public bool AimAssist { get; private set; } = true;
+        /// <summary>Jogando sozinho, o host ganha um bot ajudante (obstaculos de 2 jogadores, cobertura).</summary>
+        public bool Companion { get; private set; } = true;
 
         public event Action Changed;
 
@@ -80,6 +83,7 @@ namespace DeadRoute.Core
             MusicVolume = PlayerPrefs.GetFloat(KeyMusic, 0.8f);
             SfxVolume = PlayerPrefs.GetFloat(KeySfx, 1f);
             AimAssist = PlayerPrefs.GetInt(KeyAimAssist, 1) == 1;
+            Companion = PlayerPrefs.GetInt(KeyCompanion, 1) == 1;
         }
 
         private void Save()
@@ -89,6 +93,7 @@ namespace DeadRoute.Core
             PlayerPrefs.SetFloat(KeyMusic, MusicVolume);
             PlayerPrefs.SetFloat(KeySfx, SfxVolume);
             PlayerPrefs.SetInt(KeyAimAssist, AimAssist ? 1 : 0);
+            PlayerPrefs.SetInt(KeyCompanion, Companion ? 1 : 0);
             PlayerPrefs.Save();
         }
 
@@ -101,6 +106,7 @@ namespace DeadRoute.Core
         public void SetMusicVolume(float value) { MusicVolume = Mathf.Clamp01(value); Apply(); }
         public void SetSfxVolume(float value) { SfxVolume = Mathf.Clamp01(value); Apply(); }
         public void SetAimAssist(bool value) { AimAssist = value; Apply(); }
+        public void SetCompanion(bool value) { Companion = value; Apply(); }
 
         private void Apply()
         {

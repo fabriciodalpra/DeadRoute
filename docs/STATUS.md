@@ -33,6 +33,15 @@
   pancada dupla), sorteadas a cada ataque; o UAL1 só tem socos. A pose agachada (Chorona/Saltador) também foi refeita.
   Obs.: neste avatar os músculos frente/trás saem invertidos (tratado no gerador).
 
+- **Bot ajudante (solo)**: jogando sozinho numa fase, o host ganha um jogador controlado pela IA (`BotDriver`, agora
+  também fora do build de desenvolvimento) que segue, atira, empurra, revive, usa cura e ajuda nos pontos co-op (o
+  que você segura e falta gente, a outra alavanca do par, o passo seguinte como a corda). Identidade própria
+  (`PlayerHealth.ActorId` = 60+) para dano, coleta, cor e estatísticas. Opção "Bot ajudante (solo)" em Opções, ligada
+  por padrão; sai quando entra outro humano. Testado no editor: impulso no muro, bot jogou a corda, jogador subiu.
+  Corrigido junto: outro jogador parado no ponto co-op não bloqueia mais a linha de visão.
+- Inventário empilha até 3 de cada item (`PlayerData.MaxPerItem`), com contador nos botões. Itens e drops brilham
+  (anel de luz e faíscas). Clima de anoitecer com neblina. Tiro segurando em 0,7 s.
+
 ## Testado em 2026-11-29
 
 - Pacotes instalados (versões em `Packages/packages-lock.json`). Removido `com.unity.modules.vibration` (não existe no 6.3).

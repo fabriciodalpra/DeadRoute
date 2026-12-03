@@ -17,6 +17,10 @@ namespace DeadRoute.Player
     [RequireComponent(typeof(PlayerController))]
     public class PlayerThrowing : NetworkBehaviour
     {
+        private PlayerHealth _actorHealth;
+        /// <summary>Identidade para dano/estatisticas (bot ajudante tem a sua; ver PlayerHealth.ActorId).</summary>
+        private ulong Actor => (_actorHealth != null ? _actorHealth : (_actorHealth = GetComponent<PlayerHealth>())) is { } h ? h.ActorId : OwnerClientId;
+
         private const float ThrowHeight = 1.4f;
         private const float FlightBase = 0.15f;
         private const float FlightSpeed = 18f;
@@ -124,13 +128,13 @@ namespace DeadRoute.Player
                 var spawned = pool.Spawn(prefab, pending.Point, Quaternion.identity);
                 if (spawned.TryGetComponent<TimedArea>(out var area))
                 {
-                    area.Configure(item.EffectRadius, item.EffectDamage, item.EffectDuration, OwnerClientId,
+                    area.Configure(item.EffectRadius, item.EffectDamage, item.EffectDuration, Actor,
                         item.LuresZombies ? item.EffectRadius : 0f);
                 }
                 return;
             }
 
-            AreaEffects.Explode(pending.Point, item.EffectRadius, item.EffectDamage, OwnerClientId,
+            AreaEffects.Explode(pending.Point, item.EffectRadius, item.EffectDamage, Actor,
                 ExplosionKnockback, ExplosionStagger, damageMask);
             if (item.LuresZombies) AreaEffects.LureZombies(pending.Point, item.EffectRadius * ExplosionLureFactor, ExplosionLureSeconds);
             ExplosionFxRpc(pending.Point, item.EffectRadius);

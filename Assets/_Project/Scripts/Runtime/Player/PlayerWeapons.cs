@@ -16,6 +16,10 @@ namespace DeadRoute.Player
     [RequireComponent(typeof(PlayerController))]
     public class PlayerWeapons : NetworkBehaviour
     {
+        private PlayerHealth _actorHealth;
+        /// <summary>Identidade para dano/estatisticas (bot ajudante tem a sua; ver PlayerHealth.ActorId).</summary>
+        private ulong Actor => (_actorHealth != null ? _actorHealth : (_actorHealth = GetComponent<PlayerHealth>())) is { } h ? h.ActorId : OwnerClientId;
+
         public const byte PrimarySlot = 0;
         public const byte SecondarySlot = 1;
         public const byte MeleeSlot = 2;
@@ -410,7 +414,7 @@ namespace DeadRoute.Player
                 var weak = col.TryGetComponent<WeakPoint>(out _)
                            || (target is IBackWeakPoint back && WeakPointRules.IsBackHit(dir, back.Forward, back.BackWeakPointAngle));
                 var damage = weak ? weapon.Damage * weapon.WeakPointMultiplier : weapon.Damage;
-                target.ApplyDamage(new DamageInfo(damage, DamageSource.Player, OwnerClientId, targetPos, dir, weak,
+                target.ApplyDamage(new DamageInfo(damage, DamageSource.Player, Actor, targetPos, dir, weak,
                     finisher ? weapon.Knockback : 0f, finisher ? WeaponStaggerSeconds() * 2f : 0f));
             }
 
@@ -637,7 +641,7 @@ namespace DeadRoute.Player
                 Penetration = weapon.Penetration,
                 Damage = weapon.Damage,
                 WeakPointMultiplier = weapon.WeakPointMultiplier,
-                AttackerClientId = OwnerClientId,
+                AttackerClientId = Actor,
                 IgnoreRoot = transform,
                 Knockback = weapon.Knockback,
                 StaggerSeconds = WeaponStaggerSeconds(),

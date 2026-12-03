@@ -217,7 +217,7 @@ namespace DeadRoute.UI
             sb.Append("<size=26>Jogador     Abates     Dano     Revividos     Fogo amigo</size>\n");
             foreach (var r in results)
             {
-                sb.Append("<size=26>").Append("Jogador ").Append(r.ClientId + 1).Append("        ")
+                sb.Append("<size=26>").Append(r.ClientId >= Player.PlayerHealth.CompanionActorBase ? "Bot" : "Jogador ").Append(r.ClientId >= Player.PlayerHealth.CompanionActorBase ? "" : (r.ClientId + 1).ToString()).Append("        ")
                   .Append(r.Kills).Append("            ").Append(r.Damage).Append("          ")
                   .Append(r.Revives).Append("                ").Append(r.FriendlyFire).Append("</size>\n");
             }
@@ -385,7 +385,7 @@ namespace DeadRoute.UI
                         LifeState.Dead => " - MORTO",
                         _ => RescueCloset.IsTrapped(ally) ? " - PRESO" : string.Empty,
                     };
-                    _allyTexts[slot].text = $"Jogador {ally.OwnerClientId + 1}{state}";
+                    _allyTexts[slot].text = ally.IsCompanion ? $"Bot ajudante{state}" : $"Jogador {ally.OwnerClientId + 1}{state}";
                 }
                 slot++;
             }

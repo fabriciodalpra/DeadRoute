@@ -1181,7 +1181,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 52062988
+  GlobalObjectIdHash: 3146706522
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1607,7 +1607,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6405980944450701674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5884814875282352114
+--- !u!1 &5664419059584996929
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1615,8 +1615,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8487041123136936956}
-  - component: {fileID: 7163210289353847398}
+  - component: {fileID: 863708330500790020}
+  - component: {fileID: 3152964273010289002}
   m_Layer: 0
   m_Name: SM_Chr_Zombie_Male_01
   m_TagString: Untagged
@@ -1624,13 +1624,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8487041123136936956
+--- !u!4 &863708330500790020
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5884814875282352114}
+  m_GameObject: {fileID: 5664419059584996929}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -1639,13 +1639,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 419933263773999220}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!137 &7163210289353847398
+--- !u!137 &3152964273010289002
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5884814875282352114}
+  m_GameObject: {fileID: 5664419059584996929}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 1
@@ -1746,8 +1746,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 1410083120858846405}
   m_AABB:
-    m_Center: {x: 0.00000059604645, y: 0.8984817, z: -0.001295574}
-    m_Extent: {x: 1.0214752, y: 0.9009321, z: 0.15523615}
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
   m_DirtyAABB: 0
 --- !u!1 &6121942302278255797
 GameObject:
@@ -1972,7 +1972,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1410083120858846405}
-  - {fileID: 8487041123136936956}
+  - {fileID: 863708330500790020}
   m_Father: {fileID: 7740778093775030726}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &5803799810125039982

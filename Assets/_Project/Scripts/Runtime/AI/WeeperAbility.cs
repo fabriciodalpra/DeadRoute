@@ -193,7 +193,7 @@ namespace DeadRoute.AI
             for (var i = 0; i < players.Count; i++)
             {
                 var p = players[i];
-                if (p != null && p.OwnerClientId == damage.AttackerClientId && p.CanReceiveDamage)
+                if (p != null && p.ActorId == damage.AttackerClientId && p.CanReceiveDamage)
                 {
                     _rage = 1f;
                     Startle(p);

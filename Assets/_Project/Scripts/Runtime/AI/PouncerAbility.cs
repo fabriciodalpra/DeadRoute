@@ -184,7 +184,7 @@ namespace DeadRoute.AI
 
         public override void ServerOnDamaged(in DamageInfo damage)
         {
-            if (_victim == null || !damage.FromPlayer || damage.AttackerClientId == _victim.OwnerClientId) return;
+            if (_victim == null || !damage.FromPlayer || damage.AttackerClientId == _victim.ActorId) return;
             var away = transform.position - _victim.transform.position;
             Release();
             Zombie.Stagger(away, 2f, 1.2f);

@@ -24,12 +24,34 @@ namespace DeadRoute.Player
 
         private static readonly List<PlayerHealth> AllPlayers = new();
 
+        // Bot ajudante (0 = jogador humano; 1..3 = bot do host). Definido no host antes do spawn.
+        private readonly NetworkVariable<byte> _companion = new();
+        public const ulong CompanionActorBase = 59;
+
         private HealthModel _model;
         private float _healRemaining;
         private float _healPerSecond;
 
         /// <summary>Jogadores spawnados neste aparelho (a IA no host itera esta lista, sem Find).</summary>
         public static IReadOnlyList<PlayerHealth> All => AllPlayers;
+
+        /// <summary>Bot ajudante controlado pela IA no host.</summary>
+        public bool IsCompanion => _companion.Value != 0;
+        /// <summary>
+        /// Identidade do jogador para dano, coleta, estatisticas e cor: o id do cliente para humanos e 60+ para bots
+        /// (o bot tem o mesmo dono que o host). Cabe na mascara de 64 bits dos itens.
+        /// </summary>
+        public ulong ActorId => _companion.Value != 0 ? CompanionActorBase + _companion.Value : OwnerClientId;
+
+        /// <summary>Host, antes do spawn: marca o jogador como bot ajudante.</summary>
+        public void ServerMakeCompanion(byte index) => _companion.Value = index;
+
+        /// <summary>Jogador vivo/spawnado com esta identidade (ver ActorId).</summary>
+        public static PlayerHealth FindActor(ulong actorId)
+        {
+            for (var i = 0; i < AllPlayers.Count; i++) if (AllPlayers[i] != null && AllPlayers[i].ActorId == actorId) return AllPlayers[i];
+            return null;
+        }
 
         public float Health => _health.Value;
         public float TemporaryHealth => _temporary.Value;
@@ -122,7 +144,7 @@ namespace DeadRoute.Player
             var difficulty = GameRules.Instance != null ? GameRules.Instance.Difficulty : null;
             var amount = DamageRules.ScaleDamageToPlayer(damage.Amount, damage.Source, difficulty);
             if (amount <= 0f) return;
-            if (damage.FromPlayer && damage.AttackerClientId != OwnerClientId) Level.MatchStats.AddFriendlyFire(damage.AttackerClientId, amount);
+            if (damage.FromPlayer && damage.AttackerClientId != ActorId) Level.MatchStats.AddFriendlyFire(damage.AttackerClientId, amount);
 
             var changed = _model.TakeDamage(amount);
             Publish(force: true);

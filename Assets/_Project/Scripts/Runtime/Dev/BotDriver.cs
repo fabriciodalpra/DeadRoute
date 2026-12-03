@@ -8,10 +8,10 @@ using UnityEngine.AI;
 namespace DeadRoute.Dev
 {
     /// <summary>
-    /// Bot de teste (editor e build de desenvolvimento): dirige o jogador local SÓ pela entrada
-    /// (<see cref="PlayerInputReader.Bot"/>), entao exercita o mesmo caminho de rede de um jogador de verdade.
-    /// Segue o host, atira no zumbi mais perto, empurra, revive aliado caido, usa cura e arremessa em grupos.
-    /// Escreve um resumo no log a cada 5 s para conferir a sincronizacao.
+    /// Bot que dirige um jogador SÓ pela entrada (<see cref="PlayerInputReader.Bot"/>), pelo mesmo caminho de rede de
+    /// um jogador de verdade. Dois usos: cliente de teste (-dr-bot, build de desenvolvimento) e bot ajudante do jogo
+    /// solo (jogador extra do host, <see cref="PlayerHealth.IsCompanion"/>). Segue o lider, atira no zumbi mais perto,
+    /// empurra, revive aliado caido, usa cura, arremessa em grupos e ajuda nos pontos que exigem 2 jogadores.
     /// </summary>
     public class BotDriver : MonoBehaviour
     {
@@ -37,7 +37,10 @@ namespace DeadRoute.Dev
         private readonly Vector3[] _corners = new Vector3[32];
         private int _cornerCount;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private CoopInteractable _coop;
+        private float _nextCoopCheck;
+        private NavMeshPath _coopPath;
+
         private void Awake()
         {
             _controller = GetComponent<PlayerController>();
@@ -48,6 +51,7 @@ namespace DeadRoute.Dev
             _revive = GetComponent<PlayerRevive>();
             _input.BotControlled = true;
             _path = new NavMeshPath();
+            _coopPath = new NavMeshPath();
             _wander = Random.insideUnitSphere;
             _wander.y = 0f;
             Debug.Log("[Dead Route][Bot] Controle automatico ligado.");
@@ -68,9 +72,17 @@ namespace DeadRoute.Dev
             var downedAlly = NearestAlly(position, LifeState.Downed, out var downedDistance);
             var leader = Leader();
 
-            // Movimento: socorre caido > segue o host > anda a toa.
+            // Ponto co-op que precisa do bot (muro, alavanca, corda): vai ate ele e segura Interagir.
+            if (Time.time >= _nextCoopCheck)
+            {
+                _nextCoopCheck = Time.time + 0.5f;
+                _coop = CoopTarget(leader, position);
+            }
+
+            // Movimento: socorre caido > ajuda no ponto co-op > segue o lider > anda a toa.
             var moveTarget = position;
             if (downedAlly != null && downedDistance < 10f) moveTarget = downedAlly.transform.position;
+            else if (_coop != null) moveTarget = _coop.InteractPosition;
             else if (leader != null && (leader.transform.position - position).sqrMagnitude > FollowFar * FollowFar) moveTarget = leader.transform.position;
             else moveTarget = position + _wander * 2f;
 
@@ -78,6 +90,11 @@ namespace DeadRoute.Dev
             if (downedAlly != null && downedDistance <= 1.3f)
             {
                 frame.Interact = true; // segura reviver parado
+            }
+            else if (_coop != null && (_coop.InteractPosition - position).sqrMagnitude <= Mathf.Pow(_coop.InteractRange * 0.85f, 2f))
+            {
+                frame.Interact = true; // segura o ponto co-op parado
+                toTarget = Vector3.zero;
             }
             else if (toTarget.sqrMagnitude > 0.5f)
             {
@@ -115,6 +132,7 @@ namespace DeadRoute.Dev
                 }
             }
 
+            if (_health.IsCompanion) _wander = Vector3.zero; // ajudante fica perto do lider
             if (Time.frameCount % 600 == 0)
             {
                 _wander = Random.insideUnitSphere;
@@ -123,11 +141,13 @@ namespace DeadRoute.Dev
 
             _input.Bot = frame;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (Time.time >= _nextStats)
             {
                 _nextStats = Time.time + StatsInterval;
                 LogStats();
             }
+#endif
         }
 
         // Segue o NavMesh da cena ate o alvo (desvia de paredes, carros e alvos de treino).
@@ -214,8 +234,51 @@ namespace DeadRoute.Dev
             return best;
         }
 
+        /// <summary>
+        /// Ponto co-op para o bot ajudar (só alcançavel pelo NavMesh): o que o lider segura e ainda falta gente;
+        /// outro ponto perto quando o lider esta segurando um (alavancas em par); ou o passo seguinte de uma sequencia
+        /// (corda do muro) perto do bot. Nunca começa sozinho um evento (ex.: alarme do posto).
+        /// </summary>
+        private CoopInteractable CoopTarget(PlayerHealth leader, Vector3 position)
+        {
+            if (leader == null || !_health.IsAlive) return null;
+            var all = CoopInteractable.All;
+            var leaderHolding = false;
+            for (var i = 0; i < all.Count; i++) if (all[i].IsHeldBy(leader)) { leaderHolding = true; break; }
+
+            CoopInteractable best = null;
+            var bestSqr = float.MaxValue;
+            for (var i = 0; i < all.Count; i++)
+            {
+                var c = all[i];
+                if (!c.IsActive || (c.IsCompleted && !c.IsRepeatable)) continue;
+                if (c.IsHeldBy(_health)) return c; // continua segurando
+                var point = c.InteractPosition;
+                var leaderHolds = c.IsHeldBy(leader);
+                var nearLeader = (point - leader.transform.position).sqrMagnitude < 15f * 15f;
+                var nearBot = (point - position).sqrMagnitude < 15f * 15f;
+                var wanted = (leaderHolds && c.HolderCount < c.RequiredPlayers)
+                             || (!leaderHolds && leaderHolding && nearLeader && c.RequiredPlayers <= 2)
+                             || (!leaderHolds && !c.StartsActive && nearBot);
+                if (!wanted) continue;
+                var sqr = (point - position).sqrMagnitude;
+                if (sqr >= bestSqr) continue;
+                // Precisa chegar andando (o muro separa os lados).
+                if (NavMesh.SamplePosition(point, out var hit, 2f, NavMesh.AllAreas)
+                    && NavMesh.CalculatePath(position, hit.position, NavMesh.AllAreas, _coopPath)
+                    && _coopPath.status == NavMeshPathStatus.PathComplete)
+                {
+                    best = c;
+                    bestSqr = sqr;
+                }
+            }
+            return best;
+        }
+
         private PlayerHealth Leader()
         {
+            // Bot ajudante segue o jogador humano do host.
+            if (_health.IsCompanion && PlayerController.Local != null && PlayerController.Local.TryGetComponent<PlayerHealth>(out var human)) return human;
             var players = PlayerHealth.All;
             for (var i = 0; i < players.Count; i++)
             {
@@ -223,6 +286,5 @@ namespace DeadRoute.Dev
             }
             return null;
         }
-#endif
     }
 }

@@ -121,7 +121,7 @@ namespace DeadRoute.Interaction
         public void ServerHoldOpen(PlayerHealth opener)
         {
             if (!IsServer || !HasTrappedPlayer || opener == null || opener.NetworkObjectId == _occupant.Value) return;
-            _openerClientId = opener.OwnerClientId;
+            _openerClientId = opener.ActorId;
             _lastOpenPing = Time.time;
         }
 
