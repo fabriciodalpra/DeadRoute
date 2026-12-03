@@ -96,7 +96,7 @@ namespace DeadRoute.Player
 
             var flight = FlightBase + distance / FlightSpeed;
             _pending.Add(new PendingThrow { LandsAt = Time.time + flight, Point = landing, ItemId = item.Id });
-            ThrowFxRpc(from, landing, flight);
+            ThrowFxRpc(from, landing, flight, ThrowModel(item));
             Debug.Log($"[Dead Route] Jogador {OwnerClientId} jogou {item.DisplayName}.");
         }
 
@@ -137,9 +137,19 @@ namespace DeadRoute.Player
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void ThrowFxRpc(Vector3 from, Vector3 to, float flight)
+        private void ThrowFxRpc(Vector3 from, Vector3 to, float flight, byte model)
         {
-            if (ThrowFx.Instance != null) ThrowFx.Instance.ShowThrow(from, to, flight);
+            if (ThrowFx.Instance != null) ThrowFx.Instance.ShowThrow(from, to, flight, model);
+        }
+
+        /// <summary>Modelo no ar: 1 molotov, 2 granada, 3 bomba de barulho (ordem de ThrowFx.throwModels).</summary>
+        private static byte ThrowModel(Data.ItemData item)
+        {
+            if (item == null) return 0;
+            if (item.name.Contains("Molotov")) return 1;
+            if (item.name.Contains("Grenade")) return 2;
+            if (item.name.Contains("Noise")) return 3;
+            return 0;
         }
 
         [Rpc(SendTo.ClientsAndHost)]

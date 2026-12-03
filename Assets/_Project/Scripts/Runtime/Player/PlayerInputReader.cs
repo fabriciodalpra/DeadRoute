@@ -210,6 +210,7 @@ namespace DeadRoute.Player
             AimStick = Vector2.ClampMagnitude(_aim.ReadValue<Vector2>(), 1f);
             Sprint = _sprint.IsPressed();
             // ReadValue (e nao IsPressed): no editor, perder o foco no meio do clique deixa a acao "presa" em pressionada.
+            UI.FloatingStick.HoldToFireSeconds = holdToFireSeconds;
             FireHeld = _fire.ReadValue<float>() > 0.5f || AimStick.sqrMagnitude >= aimFireThreshold * aimFireThreshold
                        || UI.FloatingStick.AimHoldSeconds >= holdToFireSeconds;
             ReloadPressed = _reload.WasPressedThisFrame();

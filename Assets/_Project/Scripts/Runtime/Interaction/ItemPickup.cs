@@ -83,9 +83,17 @@ namespace DeadRoute.Interaction
         // Cor por tipo (contorno colorido por tipo no GDD; aqui a caixa inteira no greybox).
         private void Tint()
         {
-            if (visual == null || item != null) return; // pickups de cena ja tem material proprio
+            if (visual == null) return;
             var data = Item;
             if (data == null) return;
+            // Modelo 3D por item: filhos do Visual com o nome do asset (Item_Pills, Item_Molotov...). Liga só o certo.
+            var model = visual.transform.Find(data.name);
+            if (model != null)
+            {
+                foreach (Transform child in visual.transform) child.gameObject.SetActive(child == model);
+                return;
+            }
+            if (item != null) return; // pickups de cena ja tem material proprio
             var color = data.Kind switch
             {
                 ItemKind.Pills => new Color(0.45f, 0.85f, 0.35f),
@@ -108,6 +116,13 @@ namespace DeadRoute.Interaction
 
         private void Update()
         {
+            // Gira e flutua devagar: chama atencao no chao (em todos os aparelhos).
+            if (visual != null && visual.activeSelf)
+            {
+                var v = visual.transform;
+                v.localRotation = Quaternion.Euler(0f, Time.time * 60f, 0f);
+                v.localPosition = new Vector3(0f, 0.08f + Mathf.Sin(Time.time * 2.2f + transform.position.x) * 0.06f, 0f);
+            }
             if (!IsServer) return;
             if (_despawnAt > 0f && Time.time >= _despawnAt)
             {

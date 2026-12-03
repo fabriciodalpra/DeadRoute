@@ -365,13 +365,18 @@ namespace DeadRoute.EditorTools
             var root = new GameObject("Item_Drop");
             var visual = new GameObject("Visual");
             visual.transform.SetParent(root.transform, false);
-            var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(mesh.GetComponent<Collider>());
-            mesh.transform.SetParent(visual.transform, false);
-            mesh.transform.localPosition = new Vector3(0f, 0.3f, 0f);
-            mesh.transform.localScale = new Vector3(0.4f, 0.3f, 0.4f);
-            mesh.GetComponent<Renderer>().sharedMaterial = _drop;
-            mesh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var models = 0;
+            if (HasSynty()) foreach (var (item, _, _, _) in ItemModels) if (AddItemModel(visual.transform, item)) models++;
+            if (models == 0)
+            {
+                var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(mesh.GetComponent<Collider>());
+                mesh.transform.SetParent(visual.transform, false);
+                mesh.transform.localPosition = new Vector3(0f, 0.3f, 0f);
+                mesh.transform.localScale = new Vector3(0.4f, 0.3f, 0.4f);
+                mesh.GetComponent<Renderer>().sharedMaterial = _drop;
+                mesh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
 
             root.AddComponent<NetworkObject>();
             var pickup = root.AddComponent<ItemPickup>();
@@ -457,6 +462,15 @@ namespace DeadRoute.EditorTools
             disc.transform.localScale = new Vector3(1f, 0.02f, 1f);
             disc.GetComponent<Renderer>().sharedMaterial = material;
             disc.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            if (HasSynty())
+            {
+                // Efeito do pacote na raiz (fora do disco que o TimedArea escala pelo raio).
+                if (name == "Area_Fire") { AddLoopFx(root.transform, "FX_Fire_01", Vector3.zero, 1.2f); AddLoopFx(root.transform, "FX_Fire_02", new Vector3(0.8f, 0f, 0.5f), 1f); AddLoopFx(root.transform, "FX_Fire_03", new Vector3(-0.7f, 0f, -0.6f), 1f); }
+                else if (name == "Area_Noise") AddLoopFx(root.transform, "Fx_Road_Flare_01", Vector3.zero, 1.2f);
+                // Fogo e sinalizador já mostram a area; o disco liso some (o acido mantém a poça).
+                if (name != "Area_Acid") disc.GetComponent<Renderer>().enabled = false;
+            }
 
             root.AddComponent<NetworkObject>();
             root.AddComponent<DamageVolume>().Configure(0f, new Vector3(2f, 2f, 2f), DamageSource.Player);
@@ -1077,13 +1091,16 @@ namespace DeadRoute.EditorTools
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(go.transform, false);
-            var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(mesh.GetComponent<Collider>());
-            mesh.transform.SetParent(visual.transform, false);
-            mesh.transform.localPosition = new Vector3(0f, 0.35f, 0f);
-            mesh.transform.localScale = new Vector3(0.45f, 0.3f, 0.45f);
-            mesh.GetComponent<Renderer>().sharedMaterial = Mat("Item_" + item.Kind, color);
-            mesh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (!HasSynty() || !AddItemModel(visual.transform, itemAsset))
+            {
+                var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(mesh.GetComponent<Collider>());
+                mesh.transform.SetParent(visual.transform, false);
+                mesh.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+                mesh.transform.localScale = new Vector3(0.45f, 0.3f, 0.45f);
+                mesh.GetComponent<Renderer>().sharedMaterial = Mat("Item_" + item.Kind, color);
+                mesh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
 
             go.AddComponent<NetworkObject>();
             var pickup = go.AddComponent<ItemPickup>();
@@ -1103,6 +1120,20 @@ namespace DeadRoute.EditorTools
             so.FindProperty("sprayMaterial").objectReferenceValue = _bile;
             so.FindProperty("rockFallbackMaterial").objectReferenceValue = _rock;
             so.FindProperty("rockPrefab").objectReferenceValue = Synty("Props", "SM_Prop_Rubble_Concrete_04").FirstOrDefault();
+            if (HasSynty())
+            {
+                var models = so.FindProperty("throwModels");
+                var throwNames = new[] { "", "SM_Wep_Molotov_01", "SM_Wep_Grenade_01", "SM_Wep_PipeBomb_01" };
+                models.arraySize = throwNames.Length;
+                for (var i = 0; i < throwNames.Length; i++)
+                {
+                    models.GetArrayElementAtIndex(i).objectReferenceValue = i == 0 ? null : Art("Weapons/Misc", throwNames[i]);
+                }
+                var effects = so.FindProperty("explosionEffects");
+                var fxNames = new[] { "Fx_Sparks_01", "FX_Smoke_Small_01", "FX_Fire_01" };
+                effects.arraySize = fxNames.Length;
+                for (var i = 0; i < fxNames.Length; i++) effects.GetArrayElementAtIndex(i).objectReferenceValue = FxPrefab(fxNames[i]);
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

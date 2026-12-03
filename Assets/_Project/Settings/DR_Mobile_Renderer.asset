@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-8292071217676604672
+--- !u!114 &-375804800827837963
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -67,10 +67,10 @@ MonoBehaviour:
     probeSamplingDebugTexture: {fileID: 0}
     probeVolumeBlendStatesCS: {fileID: 0}
   m_RendererFeatures:
-  - {fileID: 7874416360710785705}
-  - {fileID: 5571073790961497203}
-  - {fileID: -8292071217676604672}
-  m_RendererFeatureMap: a9cab0a9f58b476d73b4bf97186e504d002b252a29a5ec8c
+  - {fileID: 4059779232973570901}
+  - {fileID: 490885583186348817}
+  - {fileID: -375804800827837963}
+  m_RendererFeatureMap: 55c3e5e7b33b573811cb2e4bd6f9cf06f531c55586dfc8fa
   m_UseNativeRenderPass: 0
   postProcessData: {fileID: 0}
   m_AssetVersion: 3
@@ -98,7 +98,7 @@ MonoBehaviour:
   m_DepthTextureFormat: 0
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 1
---- !u!114 &5571073790961497203
+--- !u!114 &490885583186348817
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -140,7 +140,7 @@ MonoBehaviour:
       restoreCamera: 1
       offset: {x: 0, y: 0, z: 0, w: 0}
       cameraFieldOfView: 60
---- !u!114 &7874416360710785705
+--- !u!114 &4059779232973570901
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

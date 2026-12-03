@@ -21,6 +21,16 @@ namespace DeadRoute.Presentation
         [SerializeField] private GameObject rockPrefab;
         [SerializeField] private Material rockFallbackMaterial;
         [Min(0.1f)] [SerializeField] private float rockSize = 1.1f;
+        [Tooltip("Modelos dos arremessaveis (1 = molotov, 2 = granada, 3 = bomba de barulho); 0 = bolinha (cuspe).")]
+        [SerializeField] private GameObject[] throwModels;
+        [Tooltip("Efeitos de particula tocados na explosao (faiscas, fumaca).")]
+        [SerializeField] private GameObject[] explosionEffects;
+
+        private Transform[][] _modelPool;
+        private int[] _nextModel;
+        private ParticleSystem[][] _effectPool;
+        private Transform[][] _effectRoots;
+        private int _nextEffect;
 
         public static ThrowFx Instance { get; private set; }
 
@@ -52,6 +62,8 @@ namespace DeadRoute.Presentation
         private readonly Flight[] _spray = new Flight[SprayCount * 2];
         private int _nextSpray;
         private readonly Flight[] _rocks = new Flight[4];
+        private readonly Flight[] _items = new Flight[6];
+        private int _nextItem;
         private int _nextRock;
 
         private void Awake()
@@ -61,6 +73,38 @@ namespace DeadRoute.Presentation
             {
                 _flights[i].Ball = MakeSphere("ThrowBall_" + i, projectileMaterial, 0.25f);
                 _flashes[i].Sphere = MakeSphere("Explosion_" + i, explosionMaterial, 1f);
+            }
+            // Modelos 3D dos arremessaveis (3 de cada) e efeitos da explosao (3 de cada), sem colisor nem sombra.
+            var models = throwModels ?? System.Array.Empty<GameObject>();
+            _modelPool = new Transform[models.Length][];
+            _nextModel = new int[models.Length];
+            for (var m = 0; m < models.Length; m++)
+            {
+                _modelPool[m] = new Transform[3];
+                for (var i = 0; i < 3; i++) _modelPool[m][i] = models[m] != null ? Prepare(Instantiate(models[m], transform), 0.45f) : null;
+            }
+            var effects = explosionEffects ?? System.Array.Empty<GameObject>();
+            _effectPool = new ParticleSystem[3][];
+            _effectRoots = new Transform[3][];
+            for (var i = 0; i < 3; i++)
+            {
+                _effectPool[i] = new ParticleSystem[effects.Length];
+                _effectRoots[i] = new Transform[effects.Length];
+                for (var e = 0; e < effects.Length; e++)
+                {
+                    if (effects[e] == null) continue;
+                    var fx = Instantiate(effects[e], transform);
+                    var ps = fx.GetComponentInChildren<ParticleSystem>();
+                    foreach (var p in fx.GetComponentsInChildren<ParticleSystem>())
+                    {
+                        var main = p.main;
+                        main.loop = false;
+                        main.playOnAwake = false;
+                        p.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                    }
+                    _effectPool[i][e] = ps;
+                    _effectRoots[i][e] = fx.transform;
+                }
             }
             for (var i = 0; i < _spray.Length; i++) _spray[i].Ball = MakeSphere("Vomit_" + i, sprayMaterial != null ? sprayMaterial : projectileMaterial, 0.3f);
             for (var i = 0; i < _rocks.Length; i++)
@@ -91,6 +135,22 @@ namespace DeadRoute.Presentation
             if (Instance == this) Instance = null;
         }
 
+        private static Transform Prepare(GameObject go, float size)
+        {
+            foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
+            var bounds = new Bounds(go.transform.position, Vector3.zero);
+            var first = true;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (first) { bounds = r.bounds; first = false; } else bounds.Encapsulate(r.bounds);
+            }
+            var biggest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+            if (biggest > 0.01f) go.transform.localScale *= size / biggest;
+            go.SetActive(false);
+            return go.transform;
+        }
+
         private Transform MakeSphere(string name, Material material, float scale)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -105,8 +165,29 @@ namespace DeadRoute.Presentation
             return go.transform;
         }
 
-        public void ShowThrow(Vector3 from, Vector3 to, float duration)
+        /// <param name="model">0 = bolinha (cuspe); 1+ = modelo do arremessavel (girando no ar).</param>
+        public void ShowThrow(Vector3 from, Vector3 to, float duration, int model = 0)
         {
+            if (model > 0 && _modelPool != null && model < _modelPool.Length && _modelPool[model] != null && _modelPool[model][0] != null)
+            {
+                var pool = _modelPool[model];
+                var t = pool[_nextModel[model]];
+                _nextModel[model] = (_nextModel[model] + 1) % pool.Length;
+                ref var it = ref _items[_nextItem];
+                if (it.Active && it.Ball != null) it.Ball.gameObject.SetActive(false);
+                _nextItem = (_nextItem + 1) % _items.Length;
+                it.Ball = t;
+                it.From = from;
+                it.To = to;
+                it.Start = Time.time;
+                it.Duration = Mathf.Max(0.05f, duration);
+                it.Active = true;
+                it.Arc = arcHeight;
+                it.Spin = new Vector3(Random.Range(360f, 720f), Random.Range(-180f, 180f), 0f);
+                t.position = from;
+                t.gameObject.SetActive(true);
+                return;
+            }
             ref var f = ref _flights[_nextFlight];
             _nextFlight = (_nextFlight + 1) % PoolSize;
             f.From = from;
@@ -170,6 +251,20 @@ namespace DeadRoute.Presentation
             e.Sphere.position = point + Vector3.up * 0.5f;
             e.Sphere.localScale = Vector3.one * 0.1f;
             e.Sphere.gameObject.SetActive(true);
+            // Faiscas e fumaca do pacote por cima do clarao.
+            if (_effectPool != null && _effectPool.Length > 0)
+            {
+                var set = _effectPool[_nextEffect];
+                var roots = _effectRoots[_nextEffect];
+                _nextEffect = (_nextEffect + 1) % _effectPool.Length;
+                for (var k = 0; k < set.Length; k++)
+                {
+                    if (set[k] == null) continue;
+                    roots[k].position = point;
+                    set[k].Clear(true);
+                    set[k].Play(true);
+                }
+            }
         }
 
         private void Update()
@@ -213,6 +308,22 @@ namespace DeadRoute.Presentation
             {
                 ref var f = ref _rocks[i];
                 if (!f.Active) continue;
+                var t = (now - f.Start) / f.Duration;
+                if (t >= 1f)
+                {
+                    f.Active = false;
+                    f.Ball.gameObject.SetActive(false);
+                    continue;
+                }
+                var p = Vector3.Lerp(f.From, f.To, t);
+                p.y += Mathf.Sin(t * Mathf.PI) * f.Arc;
+                f.Ball.position = p;
+                f.Ball.rotation = Quaternion.Euler(f.Spin * (now - f.Start));
+            }
+            for (var i = 0; i < _items.Length; i++)
+            {
+                ref var f = ref _items[i];
+                if (!f.Active || f.Ball == null) continue;
                 var t = (now - f.Start) / f.Duration;
                 if (t >= 1f)
                 {

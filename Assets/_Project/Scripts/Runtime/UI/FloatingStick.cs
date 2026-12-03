@@ -23,6 +23,9 @@ namespace DeadRoute.UI
 
         private static float _aimHoldStartedAt = -1f;
 
+        /// <summary>Tempo segurando para atirar sem mexer (o leitor de input define; a bolinha mostra a contagem).</summary>
+        public static float HoldToFireSeconds { get; set; } = 2f;
+
         /// <summary>Segundos com o dedo pousado no analogico de mira (0 se solto).</summary>
         public static float AimHoldSeconds => _aimHoldStartedAt < 0f ? 0f : Time.unscaledTime - _aimHoldStartedAt;
 
@@ -35,11 +38,32 @@ namespace DeadRoute.UI
         private RectTransform _area;
         private Vector2 _restPosition;
         private int _pointer = int.MinValue;
+        private UnityEngine.UI.Image _knobImage;
+        private Color _knobColor = Color.white;
 
         private void Awake()
         {
             _area = (RectTransform)transform;
             if (background != null) _restPosition = background.anchoredPosition;
+            if (knob != null && knob.TryGetComponent(out _knobImage)) _knobColor = _knobImage.color;
+        }
+
+        // Analogico de mira: a bolinha cresce e fica vermelha enquanto conta os segundos; pulsa forte quando atira.
+        private void Update()
+        {
+            if (!reportsAimHold || _knobImage == null) return;
+            var held = AimHoldSeconds;
+            if (held <= 0f)
+            {
+                if (knob.localScale != Vector3.one) { knob.localScale = Vector3.one; _knobImage.color = _knobColor; }
+                return;
+            }
+            var t = Mathf.Clamp01(held / Mathf.Max(0.1f, HoldToFireSeconds));
+            var firing = t >= 1f;
+            var pulse = firing ? 0.12f * Mathf.Sin(Time.unscaledTime * 25f) : 0f;
+            knob.localScale = Vector3.one * (1f + 0.25f * t + pulse);
+            var red = new Color(1f, 0.22f, 0.18f, Mathf.Max(_knobColor.a, 0.95f));
+            _knobImage.color = Color.Lerp(_knobColor, red, firing ? 1f : t * 0.8f);
         }
 
         public void OnPointerDown(PointerEventData eventData)
