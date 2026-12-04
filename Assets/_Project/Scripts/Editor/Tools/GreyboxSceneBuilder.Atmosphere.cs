@@ -17,24 +17,26 @@ namespace DeadRoute.EditorTools
         private static void SetupAtmosphere()
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            // Anoitecer (pedido do Fabricio: "mais dark"): ceu azul escuro, chao quase sem luz refletida, neblina fria.
-            RenderSettings.ambientSkyColor = new Color(0.30f, 0.36f, 0.52f);
-            RenderSettings.ambientEquatorColor = new Color(0.20f, 0.22f, 0.30f);
-            RenderSettings.ambientGroundColor = new Color(0.09f, 0.09f, 0.11f);
+            // Noite (pedido do Fabricio): luz da lua azulada, ambiente escuro mas legivel, postes acesos (Fase1Art).
+            // Neblina só longe, para esconder a borda do mapa (nao embaça o que esta perto).
+            RenderSettings.ambientSkyColor = new Color(0.13f, 0.16f, 0.27f);
+            RenderSettings.ambientEquatorColor = new Color(0.08f, 0.09f, 0.15f);
+            RenderSettings.ambientGroundColor = new Color(0.03f, 0.03f, 0.05f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.17f, 0.19f, 0.24f);
-            RenderSettings.fogStartDistance = 20f;
-            RenderSettings.fogEndDistance = 62f;
+            RenderSettings.fogColor = new Color(0.03f, 0.04f, 0.07f);
+            RenderSettings.fogStartDistance = 45f;
+            RenderSettings.fogEndDistance = 95f;
 
             var sun = Object.FindFirstObjectByType<Light>();
             if (sun == null) sun = new GameObject("Directional Light").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.74f, 0.58f); // ultimo sol, fraco e quente; o resto é azul do crepusculo
-            sun.intensity = 0.6f;
+            sun.name = "Moonlight";
+            sun.color = new Color(0.62f, 0.72f, 1f); // lua
+            sun.intensity = 0.5f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.75f;
-            sun.transform.rotation = Quaternion.Euler(24f, -62f, 0f);
+            sun.transform.rotation = Quaternion.Euler(55f, 150f, 0f);
 
             var cam = Camera.main;
             if (cam != null)
@@ -61,13 +63,13 @@ namespace DeadRoute.EditorTools
             AssetDatabase.CreateAsset(profile, VolumeProfilePath);
 
             var color = profile.Add<ColorAdjustments>(true);
-            color.saturation.Override(-28f);
-            color.contrast.Override(18f);
-            color.postExposure.Override(-0.15f);
-            color.colorFilter.Override(new Color(0.88f, 0.92f, 1f));
+            color.saturation.Override(-20f);
+            color.contrast.Override(15f);
+            color.postExposure.Override(0f);
+            color.colorFilter.Override(new Color(0.88f, 0.93f, 1.05f));
 
             var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.4f);
+            vignette.intensity.Override(0.45f);
             vignette.smoothness.Override(0.45f);
 
             var tone = profile.Add<Tonemapping>(true);

@@ -143,15 +143,16 @@ namespace DeadRoute.EditorTools
 
             var tiers = new[]
             {
-                Tier("DR_URP_Baixo", rendererData, scale: 0.75f, shadow: 0f, msaa: 1),
-                Tier("DR_URP_Medio", rendererData, scale: 0.9f, shadow: 20f, msaa: 2),
-                Tier("DR_URP_Alto", rendererData, scale: 1f, shadow: 35f, msaa: 4),
+                Tier("DR_URP_Baixo", rendererData, scale: 0.75f, shadow: 0f, msaa: 1, lightsPerPixel: false, lightsPerObject: 2),
+                Tier("DR_URP_Medio", rendererData, scale: 0.9f, shadow: 20f, msaa: 2, lightsPerPixel: true, lightsPerObject: 3),
+                Tier("DR_URP_Alto", rendererData, scale: 1f, shadow: 35f, msaa: 4, lightsPerPixel: true, lightsPerObject: 4),
             };
             AssetDatabase.SaveAssets();
             return tiers;
         }
 
-        private static UniversalRenderPipelineAsset Tier(string name, UniversalRendererData renderer, float scale, float shadow, int msaa)
+        private static UniversalRenderPipelineAsset Tier(string name, UniversalRendererData renderer, float scale, float shadow, int msaa,
+            bool lightsPerPixel = true, int lightsPerObject = 4)
         {
             var path = $"{SettingsFolder}/{name}.asset";
             var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
@@ -165,6 +166,11 @@ namespace DeadRoute.EditorTools
             asset.shadowDistance = shadow;
             asset.msaaSampleCount = msaa;
             asset.shadowCascadeCount = 1;
+            // Noite: postes com luz pontual. No Baixo por vertice (barato), demais por pixel; sem sombra das luzes extras.
+            var so = new SerializedObject(asset);
+            so.FindProperty("m_AdditionalLightsRenderingMode").intValue = lightsPerPixel ? 1 : 2;
+            so.FindProperty("m_AdditionalLightsPerObjectLimit").intValue = lightsPerObject;
+            so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
             return asset;
         }

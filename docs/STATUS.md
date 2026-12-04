@@ -48,6 +48,9 @@
   ativar (pontos co-op), subir pela corda, preso; gesto de pegar item. Corda do muro com o modelo do pacote. Cobertura
   do posto some quando o jogador passa por baixo (`RoofFade`). Testado no editor: preso → ação 4 → bot abriu.
 
+- **Noite** (2026-12-04, D26): lua, postes e holofotes acesos (24 luzes na Fase 1), neblina só longe. Render no editor
+  conferido; **falta medir fps no Moto G8 Plus** (celular desconectado; APK gerado).
+
 ## Testado em 2026-11-29
 
 - Pacotes instalados (versões em `Packages/packages-lock.json`). Removido `com.unity.modules.vibration` (não existe no 6.3).

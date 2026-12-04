@@ -199,6 +199,39 @@ namespace DeadRoute.EditorTools
             }
         }
 
+        private static readonly Color LampColor = new(1f, 0.78f, 0.48f);
+        private static readonly Color FloodColor = new(0.85f, 0.92f, 1f);
+
+        /// <summary>Acende um poste/holofote: luz pontual na cabeca (sem sombra) + mancha de luz no chao.</summary>
+        private static void Lit(GameObject prop, Color? color = null, float range = 10f, float intensity = 3f)
+        {
+            if (prop == null) return;
+            var bounds = new Bounds(prop.transform.position, Vector3.zero);
+            var first = true;
+            foreach (var r in prop.GetComponentsInChildren<Renderer>())
+            {
+                if (first) { bounds = r.bounds; first = false; } else bounds.Encapsulate(r.bounds);
+            }
+            var head = new Vector3(bounds.center.x, bounds.max.y - 0.3f, bounds.center.z);
+            LightAt(prop.transform, head, color ?? LampColor, range, intensity, range * 0.85f);
+        }
+
+        private static void LightAt(Transform parent, Vector3 position, Color color, float range, float intensity, float poolSize)
+        {
+            var go = new GameObject("Light");
+            go.transform.SetParent(parent, true);
+            go.transform.position = position;
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = color;
+            light.range = range;
+            light.intensity = intensity;
+            light.shadows = LightShadows.None;
+            light.renderMode = LightRenderMode.Auto;
+            // Mancha de luz no chao (barata; tambem marca o caminho iluminado no celular).
+            GlowMark(parent, "LightPool", new Vector3(position.x, -0.04f, position.z), poolSize, new Color(color.r, color.g * 0.9f, color.b * 0.7f, 0.3f), soft: true);
+        }
+
         /// <summary>Areas com asfalto ou piso (ruas, estacionamento, posto, arena): sem manchas de terra.</summary>
         private static bool IsPaved(float x, float z)
         {
@@ -292,10 +325,10 @@ namespace DeadRoute.EditorTools
             // Postes alternados, hidrantes e caixas de correio na frente das casas.
             for (var z = 6f; z < 92f; z += 20f)
             {
-                Place(art, lamp, new Vector3(5.7f, 0f, z), 180f);
-                Place(art, lamp, new Vector3(-5.7f, 0f, z + 10f), 0f);
+                Lit(Place(art, lamp, new Vector3(5.7f, 0f, z), 180f));
+                Lit(Place(art, lamp, new Vector3(-5.7f, 0f, z + 10f), 0f));
             }
-            for (var z = 210f; z < 250f; z += 18f) Place(art, lamp, new Vector3(3.6f, 0f, z), 180f);
+            for (var z = 210f; z < 250f; z += 18f) Lit(Place(art, lamp, new Vector3(3.6f, 0f, z), 180f));
             foreach (var z in new[] { 9f, 47f, 83f }) Place(art, hydrant, new Vector3(5.8f, 0f, z), 0f);
             foreach (var z in new[] { 31f, 69f }) Place(art, hydrant, new Vector3(-5.8f, 0f, z), 0f);
             foreach (var z in new[] { 14f, 28f, 42f, 56f, 70f, 84f })
@@ -427,8 +460,8 @@ namespace DeadRoute.EditorTools
             var lamp = Art("Props", "SM_Prop_LightPole_01");
             foreach (var z in new[] { 125f, 150f })
             {
-                Place(art, lamp, new Vector3(-2.8f, 0f, z), 0f);
-                Place(art, lamp, new Vector3(2.8f, 0f, z + 6f), 180f);
+                Lit(Place(art, lamp, new Vector3(-2.8f, 0f, z), 0f));
+                Lit(Place(art, lamp, new Vector3(2.8f, 0f, z + 6f), 180f));
             }
             var props = Arts("Props", "SM_Prop_ShoppingCart_01", "SM_Prop_ShoppingCart_Broken_01", "SM_Prop_Cone_01", "SM_Prop_Barrier_Plastic_01",
                 "SM_Prop_TrashBag_01", "SM_Prop_TrashBag_04", "SM_Prop_CardboardBox_02", "SM_Prop_Pallet_02", "SM_Prop_Tire_01");
@@ -473,7 +506,10 @@ namespace DeadRoute.EditorTools
             }
             Place(art, Art("Props", "SM_Prop_Dumpster_01"), new Vector3(21.5f, 0f, 189f), 90f);
             Place(art, Art("Props", "SM_Prop_Sign_Diner_01"), new Vector3(7.6f, 0f, 194.5f), 270f);
-            Place(art, Art("Props", "SM_Prop_Floodlights_01"), new Vector3(-22f, 0f, 162f), 45f);
+            Lit(Place(art, Art("Props", "SM_Prop_Floodlights_01"), new Vector3(-22f, 0f, 162f), 45f), FloodColor, 14f, 4f);
+            // Luz da loja do posto (letreiro aceso) e no meio das bombas.
+            LightAt(art, new Vector3(-3f, 4.6f, 182f), LampColor, 11f, 3f, 9f);
+            LightAt(art, new Vector3(9f, 3.5f, 186f), new Color(1f, 0.45f, 0.35f), 8f, 2f, 6f);
 
         }
 
@@ -562,8 +598,9 @@ namespace DeadRoute.EditorTools
             }
             Place(art, Art("DeadBodies", "SM_Prop_BodyBag_Pile_01"), new Vector3(-13.2f, 0f, 270f), 90f);
             Place(art, Art("Props", "SM_Prop_Decontamination_Shower_01"), new Vector3(-6f, 0f, 288f), 0f);
-            Place(art, Art("Props", "SM_Prop_Floodlights_01"), new Vector3(14.5f, 0f, 251.5f), 225f);
-            Place(art, Art("Props", "SM_Prop_Floodlights_01"), new Vector3(-14.5f, 0f, 288.5f), 45f);
+            Lit(Place(art, Art("Props", "SM_Prop_Floodlights_01"), new Vector3(14.5f, 0f, 251.5f), 225f), FloodColor, 16f, 4f);
+            Lit(Place(art, Art("Props", "SM_Prop_Floodlights_01"), new Vector3(-14.5f, 0f, 288.5f), 45f), FloodColor, 16f, 4f);
+            LightAt(art, new Vector3(0f, 5f, 270f), FloodColor, 13f, 2.5f, 12f); // centro da arena: luta legivel
             var tents = Arts("Buildings", "SM_Bld_Military_Tent_01", "SM_Bld_Military_Tent_02", "SM_Bld_Quarantine_Tent_01");
             foreach (var (x, z, yaw) in new[] { (-24f, 258f, 90f), (-24f, 276f, 90f), (24f, 262f, 270f), (24f, 282f, 270f) })
             {

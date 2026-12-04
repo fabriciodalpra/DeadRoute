@@ -126,9 +126,9 @@ namespace DeadRoute.EditorTools
         }
 
         /// <summary>Marca suave no chao (circulo de luz aditivo, cor propria) no lugar de placas/discos lisos.</summary>
-        private static GameObject GlowMark(Transform parent, string name, Vector3 position, float size, Color color)
+        private static GameObject GlowMark(Transform parent, string name, Vector3 position, float size, Color color, bool soft = false)
         {
-            var key = $"Mark_{Mathf.RoundToInt(color.r * 255)}_{Mathf.RoundToInt(color.g * 255)}_{Mathf.RoundToInt(color.b * 255)}";
+            var key = $"{(soft ? "Pool" : "Mark")}_{Mathf.RoundToInt(color.r * 255)}_{Mathf.RoundToInt(color.g * 255)}_{Mathf.RoundToInt(color.b * 255)}_{Mathf.RoundToInt(color.a * 255)}";
             var path = $"{ArtMaterialFolder}/{key}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat == null)
@@ -138,6 +138,18 @@ namespace DeadRoute.EditorTools
             }
             else mat.CopyPropertiesFromMaterial(GlowMaterial());
             mat.SetColor("_BaseColor", color);
+            if (soft)
+            {
+                // Mancha de luz: degradê suave sem anel (Art/Textures/Glow_Pool.png).
+                const string poolTex = "Assets/_Project/Art/Textures/Glow_Pool.png";
+                if (AssetImporter.GetAtPath(poolTex) is TextureImporter ti && !ti.alphaIsTransparency)
+                {
+                    ti.alphaIsTransparency = true;
+                    ti.wrapMode = TextureWrapMode.Clamp;
+                    ti.SaveAndReimport();
+                }
+                mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(poolTex));
+            }
             EditorUtility.SetDirty(mat);
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = name;
